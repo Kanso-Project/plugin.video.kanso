@@ -264,6 +264,11 @@ def clear_mirror_failures(url=None):
             malsync.clear_cache()
         except Exception:
             pass
+        try:
+            from resources.lib.pages import scraper_bridge
+            scraper_bridge.clear_external_scraper_caches()
+        except Exception:
+            pass
 
 
 def mark_mirror_failure(url, cooldown=None):

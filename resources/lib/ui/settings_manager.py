@@ -180,6 +180,7 @@ LOGIN_SETTING_IDS = CREDENTIAL_SETTING_IDS | ACCOUNT_RELATED_SETTING_IDS
 _INTERNAL_MIGRATION_SETTING_IDS = frozenset({
     'service.migrated_from_plugin_v1',
     'subtitles.migrated_from_plugin_v1',
+    'scraper.migrated_from_plugin_v1',
 })
 
 # Categories grouped under the 'subtitles' backup scope (plugin + companion subtitle service)
@@ -264,6 +265,11 @@ SUBTITLE_SETTINGS_XML_PATH = os.path.join(
     'resources',
     'settings.xml',
 ) if getattr(control, 'SUBTITLE_ADDON_PATH', '') else ''
+SCRAPER_SETTINGS_XML_PATH = os.path.join(
+    getattr(control, 'SCRAPER_ADDON_PATH', ''),
+    'resources',
+    'settings.xml',
+) if getattr(control, 'SCRAPER_ADDON_PATH', '') else ''
 
 
 def is_login_setting(setting_id: str) -> bool:
@@ -368,6 +374,14 @@ def get_canonical_settings() -> dict:
             sub_xml = os.path.join(sub_path, 'resources', 'settings.xml')
     if sub_xml and os.path.exists(sub_xml):
         _parse_settings_xml_into_map(sub_xml, getattr(control, 'SUBTITLE_ADDON_ID', 'service.subtitles.kanso'), settings_map)
+
+    scr_xml = SCRAPER_SETTINGS_XML_PATH
+    if not scr_xml or not os.path.exists(scr_xml):
+        scr_path = getattr(control, 'SCRAPER_ADDON_PATH', '')
+        if scr_path:
+            scr_xml = os.path.join(scr_path, 'resources', 'settings.xml')
+    if scr_xml and os.path.exists(scr_xml):
+        _parse_settings_xml_into_map(scr_xml, getattr(control, 'SCRAPER_ADDON_ID', 'service.scraper.kanso'), settings_map)
 
     return settings_map
 
@@ -506,6 +520,10 @@ def export_settings(scope: str, dest_dir: str) -> tuple[bool, str, int]:
         sub_ver = control.SUBTITLE_ADDON.getAddonInfo('version')
     except Exception:
         sub_ver = '1.1.0'
+    try:
+        scr_ver = control.SCRAPER_ADDON.getAddonInfo('version')
+    except Exception:
+        scr_ver = '1.0.0'
 
     payload = {
         'kanso_backup_version': 2,
@@ -516,6 +534,7 @@ def export_settings(scope: str, dest_dir: str) -> tuple[bool, str, int]:
             control.ADDON_ID: control.ADDON_VERSION,
             getattr(control, 'SERVICE_ADDON_ID', 'service.kanso'): svc_ver,
             getattr(control, 'SUBTITLE_ADDON_ID', 'service.subtitles.kanso'): sub_ver,
+            getattr(control, 'SCRAPER_ADDON_ID', 'service.scraper.kanso'): scr_ver,
         },
         'settings_count': len(active_data),
         'settings': active_data,
@@ -931,6 +950,7 @@ def wipe_addon_data(silent: bool = False) -> bool:
     for comp_id, preserve_temp in (
         (getattr(control, 'SERVICE_ADDON_ID', 'service.kanso'), False),
         (getattr(control, 'SUBTITLE_ADDON_ID', 'service.subtitles.kanso'), True),
+        (getattr(control, 'SCRAPER_ADDON_ID', 'service.scraper.kanso'), False),
     ):
         try:
             comp_profile_dir = control.xbmcvfs.translatePath(f'special://profile/addon_data/{comp_id}/')
@@ -975,6 +995,7 @@ def wipe_addon_data(silent: bool = False) -> bool:
     control.setString('addon.last_watched', '')
     control.setBool('service.migrated_from_plugin_v1', False)
     control.setBool('subtitles.migrated_from_plugin_v1', False)
+    control.setBool('scraper.migrated_from_plugin_v1', False)
 
     # 8. Evict and flush in-memory caches
     control.clearSettingsCache()

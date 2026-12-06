@@ -34,6 +34,7 @@ jobs:
           gh repo clone Kanso-Project/context.kanso context.kanso -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/service.subtitles.kanso service.subtitles.kanso -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/service.kanso.megacloud service.kanso.megacloud -- --depth=1 --branch "$BRANCH"
+          gh repo clone Kanso-Project/service.scraper.kanso service.scraper.kanso -- --depth=1 --branch "$BRANCH"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

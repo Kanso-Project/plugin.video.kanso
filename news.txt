@@ -1,48 +1,21 @@
 ========================
-[B]KANSO v1.1.0.omega.1[/B]
-Internal Kanso Symbol Refactor
+[B]KANSO v1.2.0[/B]
+Standalone Scraper Module & Fixes
 ========================
 
-v1.1.0.omega.1 Highlights:
-  * Renames internal modules & classes (KansoBrowser,
-    indexers/kanso.py, indexers/kanso_next_up.py) with
-    backward-compatible re-export shims
-  * Migrates browser.api & meta.api 'otaku' -> 'kanso',
-    activities.otaku_version -> kanso_version, and
-    otaku_backup_version -> kanso_backup_version
-  * Updates database/scraper telemetry headers & artwork
-    constants with zero-breakage v1.0.x upgrade shims
-
---------------------------------
-========================
-[B]KANSO v1.0.0.omega.4[/B]
-Speed, Tail Cap & Clean Exit
-========================
-
-v1.0.0.omega.4 Highlights:
-  * Fixes CPythonInvoker exit stall and SWIG object leaks on
-    quick movie/episode stops
-  * Cuts 23-31s HiAnime/nekoBT/AnimeTosho scrape tails via
-    lazy MALSync fallback, caching & tuned timeouts
-  * Adds opt-in, failback-safe Smart Scrape Tail Cap toggle
-    under Settings -> Scraping (OFF by default)
-  * Adds MegaPlay dead-series session negative cache (cleared
-    on Rescrape) and true lazy route-module loading
+v1.2.0 Highlights:
+  * Split all 6 Torrent & 5 Embed providers into standalone companion
+    module service.scraper.kanso (CocoScrapers/Umbrella-compatible,
+    bare-Python CLI, and optional local HTTP JSON API)
+  * Added 4-way SettingsRouter with automatic one-time provider
+    settings migration into service.scraper.kanso and a new Tools
+    shortcut (Scraper Providers Settings)
+  * Fixed Kodi 22 lazy-dispatch NameError on root menu when Watch
+    History, Last Watched, or My Cloud are enabled in Main.py
+  * Fixed Kodi C++ meta.api/browser.api "otaku" load warning by
+    rewriting stale userdata settings.xml entries to "kanso"
 
 --------------------------------
-========================
-[B]KANSO v1.0.0.omega.3[/B]
-Shared MegaCloud Module Split
-========================
-
-v1.0.0.omega.3 Highlights:
-  * Delegates MegaCloud/Rabbitstream decryption to the shared
-    service.kanso.megacloud (kanso_megacloud) Python module
-  * Removes duplicate crypto & key files from plugin.video.kanso
-  * Full Kodi 21 (Omega) & Kodi 22 (Piers) dual-channel parity
-
---------------------------------
-========================
 [B]KANSO v1.0.0[/B]
 Initial Kanso-Project Release
 ========================

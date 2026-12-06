@@ -42,11 +42,13 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         cls.addon_dir = cls.repo_root
         cls.service_addon_dir = os.path.join(os.path.dirname(cls.repo_root), 'service.kanso')
         cls.subtitle_addon_dir = os.path.join(os.path.dirname(cls.repo_root), 'service.subtitles.kanso')
+        cls.scraper_addon_dir = os.path.join(os.path.dirname(cls.repo_root), 'service.scraper.kanso')
         cls.settings_xml_path = os.path.join(cls.addon_dir, 'resources', 'settings.xml')
         cls.service_settings_xml_path = os.path.join(cls.service_addon_dir, 'resources', 'settings.xml')
         cls.subtitle_settings_xml_path = os.path.join(cls.subtitle_addon_dir, 'resources', 'settings.xml')
+        cls.scraper_settings_xml_path = os.path.join(cls.scraper_addon_dir, 'resources', 'settings.xml')
 
-        for p in (cls.settings_xml_path, cls.service_settings_xml_path, cls.subtitle_settings_xml_path):
+        for p in (cls.settings_xml_path, cls.service_settings_xml_path, cls.subtitle_settings_xml_path, cls.scraper_settings_xml_path):
             if not os.path.exists(p):
                 raise FileNotFoundError(f"settings.xml not found at: {p}")
 
@@ -56,6 +58,8 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         cls.service_root = cls.service_tree.getroot()
         cls.subtitle_tree = ET.parse(cls.subtitle_settings_xml_path)
         cls.subtitle_root = cls.subtitle_tree.getroot()
+        cls.scraper_tree = ET.parse(cls.scraper_settings_xml_path)
+        cls.scraper_root = cls.scraper_tree.getroot()
 
         # Collect declared settings per add-on and union
         cls.plugin_declared_settings = {}
@@ -76,10 +80,17 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
             if sid:
                 cls.subtitle_declared_settings[sid] = s
 
+        cls.scraper_declared_settings = {}
+        for s in cls.scraper_root.findall('.//setting'):
+            sid = s.get('id')
+            if sid:
+                cls.scraper_declared_settings[sid] = s
+
         cls.declared_settings = {}
         cls.declared_settings.update(cls.plugin_declared_settings)
         cls.declared_settings.update(cls.service_declared_settings)
         cls.declared_settings.update(cls.subtitle_declared_settings)
+        cls.declared_settings.update(cls.scraper_declared_settings)
 
         cls.strings_po_path = os.path.join(
             cls.addon_dir, 'resources', 'language', 'resource.language.en_gb', 'strings.po'
@@ -90,13 +101,17 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         cls.subtitle_strings_po_path = os.path.join(
             cls.subtitle_addon_dir, 'resources', 'language', 'resource.language.en_gb', 'strings.po'
         )
-        for p in (cls.strings_po_path, cls.service_strings_po_path, cls.subtitle_strings_po_path):
+        cls.scraper_strings_po_path = os.path.join(
+            cls.scraper_addon_dir, 'resources', 'language', 'resource.language.en_gb', 'strings.po'
+        )
+        for p in (cls.strings_po_path, cls.service_strings_po_path, cls.subtitle_strings_po_path, cls.scraper_strings_po_path):
             if not os.path.exists(p):
                 raise FileNotFoundError(f"strings.po not found at: {p}")
 
         cls.po_entries, cls.po_duplicates = cls._parse_strings_po_file(cls.strings_po_path)
         cls.service_po_entries, cls.service_po_duplicates = cls._parse_strings_po_file(cls.service_strings_po_path)
         cls.subtitle_po_entries, cls.subtitle_po_duplicates = cls._parse_strings_po_file(cls.subtitle_strings_po_path)
+        cls.scraper_po_entries, cls.scraper_po_duplicates = cls._parse_strings_po_file(cls.scraper_strings_po_path)
 
     @classmethod
     def _parse_strings_po_file(cls, po_path):
@@ -535,12 +550,13 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         user_visible_missing = []
         user_visible_invalid = []
         level4_with_help = []
-        counts = {'plugin': [0, 0], 'service': [0, 0], 'subtitles': [0, 0]}
+        counts = {'plugin': [0, 0], 'service': [0, 0], 'subtitles': [0, 0], 'scraper': [0, 0]}
 
-        for label, declared_map, po_map in (
-            ('plugin', self.plugin_declared_settings, self.po_entries),
-            ('service', self.service_declared_settings, self.service_po_entries),
-            ('subtitles', self.subtitle_declared_settings, self.subtitle_po_entries),
+        for label, declared_map, po_map, max_id in (
+            ('plugin', self.plugin_declared_settings, self.po_entries, 30999),
+            ('service', self.service_declared_settings, self.service_po_entries, 30999),
+            ('subtitles', self.subtitle_declared_settings, self.subtitle_po_entries, 30999),
+            ('scraper', self.scraper_declared_settings, self.scraper_po_entries, 32999),
         ):
             for sid, s in declared_map.items():
                 lvl_elem = s.find('level')
@@ -556,8 +572,8 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
                         user_visible_invalid.append((f"{label}:{sid}", help_val, "Non-numeric help ID"))
                         continue
                     hid_int = int(help_val)
-                    if not (30000 <= hid_int <= 30999):
-                        user_visible_invalid.append((f"{label}:{sid}", help_val, "Help ID outside #30000-#30999 range"))
+                    if not (30000 <= hid_int <= max_id):
+                        user_visible_invalid.append((f"{label}:{sid}", help_val, f"Help ID outside #30000-#{max_id} range"))
                         continue
                     if help_val not in po_map:
                         user_visible_invalid.append((f"{label}:{sid}", help_val, "Help ID not defined in strings.po"))
@@ -570,9 +586,10 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
                     if help_val and help_val.strip():
                         level4_with_help.append((f"{label}:{sid}", help_val))
 
-        self.assertEqual(counts['plugin'], [314, 119], f"Expected plugin [314 visible, 119 level-4], found {counts['plugin']}")
+        self.assertEqual(counts['plugin'], [297, 119], f"Expected plugin [297 visible, 119 level-4], found {counts['plugin']}")
         self.assertEqual(counts['service'], [53, 9], f"Expected service [53 visible, 9 level-4], found {counts['service']}")
         self.assertEqual(counts['subtitles'], [28, 1], f"Expected subtitles [28 visible, 1 level-4], found {counts['subtitles']}")
+        self.assertEqual(counts['scraper'], [30, 1], f"Expected scraper [30 visible, 1 level-4], found {counts['scraper']}")
         self.assertEqual(
             len(user_visible_missing), 0,
             f"Found {len(user_visible_missing)} user-visible (level 0-3) settings MISSING help tooltips:\n" +
@@ -734,12 +751,15 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         plugin_active_ids = clean_settings.get_active_setting_ids(self.settings_xml_path)
         service_active_ids = clean_settings.get_active_setting_ids(self.service_settings_xml_path)
         subtitle_active_ids = clean_settings.get_active_setting_ids(self.subtitle_settings_xml_path)
-        self.assertEqual(len(plugin_active_ids), 433, f"Expected 433 plugin active setting IDs, got {len(plugin_active_ids)}")
+        scraper_active_ids = clean_settings.get_active_setting_ids(self.scraper_settings_xml_path)
+        self.assertEqual(len(plugin_active_ids), 416, f"Expected 416 plugin active setting IDs, got {len(plugin_active_ids)}")
         self.assertEqual(len(service_active_ids), 62, f"Expected 62 service active setting IDs, got {len(service_active_ids)}")
         self.assertEqual(len(subtitle_active_ids), 29, f"Expected 29 subtitle active setting IDs, got {len(subtitle_active_ids)}")
+        self.assertEqual(len(scraper_active_ids), 31, f"Expected 31 scraper active setting IDs, got {len(scraper_active_ids)}")
         self.assertEqual(plugin_active_ids, set(self.plugin_declared_settings.keys()))
         self.assertEqual(service_active_ids, set(self.service_declared_settings.keys()))
         self.assertEqual(subtitle_active_ids, set(self.subtitle_declared_settings.keys()))
+        self.assertEqual(scraper_active_ids, set(self.scraper_declared_settings.keys()))
 
         legacy_compatibility_keys = [
             'regex.question',
