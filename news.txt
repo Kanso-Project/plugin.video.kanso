@@ -1,0 +1,1687 @@
+========================
+[B]KANSO v1.0.0.omega.1[/B]
+Initial Kanso-Project Release
+========================
+
+v1.0.0 Highlights:
+  * Rebranded and split into standalone Kanso-Project repositories
+    (plugin.video.kanso v1.0.0, service.kanso v1.0.0, context.kanso
+    v1.0.0, service.subtitles.kanso v1.0.0) hosted on GitHub Pages
+    (https://kanso-project.github.io/)
+  * Syncs offline anime mappings from Kanso-Project/database.anime.kanso
+  * Includes SQLite pool deferred-close refcounting and KANSO_METRIC
+    event=route timing telemetry for menus, back navigation, and widgets
+
+--------------------------------
+[B]KANSO v6.12.8[/B]
+SQLite Pool Fix & Route Metrics
+========================
+
+v6.12.8 Highlights:
+  * Fix sqlite3.ProgrammingError (Cannot operate on a closed database)
+    in ui/db/mappings.py by scoping control.cleanup() to
+    close_thread_connections(), deferring closes for active SQL checkouts
+    in kanso_service/sqlite_pool.py (v1.3.6), and self-healing closed
+    handles in SQL.__enter__ and get_mappings()
+  * Add structured KANSO_METRIC event=route telemetry in default.py,
+    router.py, and listitem_builder.py (init_ms, delay_ms, build_ms,
+    draw_ms, post_ms, total_ms, ctx, cache_disc, items) plus route_timing
+    rollups in scripts/audit_onn_logs.py to measure menu, back-button,
+    and widget latency
+
+--------------------------------
+[B]KANSO v6.12.7[/B]
+Bust Kodi Texture Cache for Episode Badge
+--------------------------------
+
+v6.12.7 Highlights:
+  * Rename bookmark_intro_end.png to bookmark_episode.png and update
+    BOOKMARK_BADGE_FILES['intro_end'] so Kodi Textures13.db loads the new
+    EPISODE badge immediately without stale cache hits
+
+--------------------------------
+[B]KANSO v6.12.6[/B]
+Episode Badge & Skip Stack Order
+--------------------------------
+
+v6.12.6 Highlights:
+  * Rename Kodi Intro-End bookmark badge thumbnail (bookmark_intro_end.png)
+    to EPISODE (MAIN EPISODE)
+  * Reorder skip-time fallback stack to AniSkip -> IntroDB -> Anime-Skip in
+    both WatchlistPlayer and pre-playback bookmark lookup
+
+--------------------------------
+[B]KANSO v6.12.5[/B]
+Kodi Native Bookmarks Sync
+--------------------------------
+
+v6.12.5 Highlights:
+  * Add opt-in Sync Intro/Outro to Kodi Bookmarks (smartplay.kodi_bookmarks)
+    writing CBookmark::STANDARD (type=0) markers to MyVideos*.db when
+    streams lack native chapters
+  * Add fast 0ms cached + 1.5s bounded pre-playback lookup before
+    setResolvedUrl with async WatchlistPlayer fallback and 70% next-episode
+    pre-warming
+  * Bundle 16:9 bookmark badge thumbnails (Intro, Intro End, Outro, Outro
+    End, Recap, Post-Credits) and auto-clean only Otaku type=0 rows on
+    teardown or native demuxer chapter detection
+
+--------------------------------
+[B]KANSO v6.12.4[/B]
+Sub Timeout & Zip Ep Matching
+--------------------------------
+
+v6.12.4 Highlights:
+  * Use non-blocking shutdown(wait=False) on timeout in search_all_services
+    and guard alt_meta retries with remaining budget so hung subtitle
+    providers never block results an extra 10-12s
+  * Cap BSPlayer SOAP search timeout to 8s and mark uses_title_query=False
+    to eliminate duplicate alt_meta calls when IMDb ID is used
+  * Support start-of-filename and worded Episode patterns (05.srt, E05.srt,
+    S01E05.srt, Episode 05.srt) in subtitles/archive.py for SubSource/zip
+    subtitle archives
+
+--------------------------------
+[B]KANSO v6.12.3[/B]
+Pack Size, WBDP & Part 2 Zips
+--------------------------------
+
+v6.12.3 Highlights:
+  * Fix Torrentio per-episode pack sizes being double-divided by 12 below
+    minGB in sortSources (restoring EMBER Part 02, Yameii, and other cached
+    packs) and deduplicate identical torrent hashes across providers
+  * Support leading episode-number filenames (e.g. '[WBDP] 15 - Title.mkv')
+    in source_utils._compile_cache_check_reg() so BD dual-audio packs
+    resolve on first attempt without failing prefetch
+  * Allow local_episode fallback inside explicit Part 2+/Cour 2+ subtitle
+    zip archives in subtitles/download.py while continuing to reject
+    unmarked Part 1 01-12 zips
+
+--------------------------------
+[B]KANSO v6.12.2[/B]
+RD/AD Split-Cour Cache & Labels
+--------------------------------
+
+v6.12.2 Highlights:
+  * Apply mappings.db split-cour episode offset and clean integer
+    normalization in Real-Debrid and AllDebrid external cache checks
+    (debrid/__init__.py, debrid_cache.py) so Part 2 single-episode torrents
+    check S01E15 instead of Part 1 S01E03
+  * Label full-season split-cour packs covering both cours with '[Part 1 /
+    Part 2]' and a PART 1/2 badge in Source Select without mutating
+    underlying release titles
+  * Add per-stage filter breakdown logging (res/size/tags/top) in
+    sortSources for instant diagnostics on filtered torrent pools
+
+--------------------------------
+[B]KANSO v6.12.1[/B]
+Split-Cour Torrents & Subtitles
+--------------------------------
+
+v6.12.1 Highlights:
+  * Pass split-cour hints (absolute_episode) across all 6 torrent scrapers
+    (torrentio, nyaa, animetosho, nekobt, bitsearch, piratebay) and add
+    base-title split-cour queries for Part 2 / Cour 2 releases
+  * Reject unmarked Part 1 single-episode leaks in filter_sources and
+    part_filter, gate nekoBT fallback media selection on strict title
+    similarity (>= 100), and add split-cour alias parity + curly-brace tag
+    stripping
+  * Preserve Torrentio absolute-episode filenames in resolver.py and
+    prioritize absolute-then-local episode matching ('14|02') in
+    source_utils.get_best_match across all Debrid resolvers
+  * Apply mappings.db split-cour episode offsets idempotently in Native
+    Subtitles (fixing Part 1 S01E02 matches on
+    OpenSubtitles/SubDL/SubSource) and migrate AnimeTosho subtitles to
+    feed.animetosho.net/json with full attachment schema parsing
+
+--------------------------------
+[B]KANSO v6.12.0[/B]
+Wave 4 DB & Scraper Overhaul
+--------------------------------
+
+v6.12.0 Highlights:
+  * Decompose ui/database.py (4,070 lines) into 8 cohesive domain stores
+    under ui/db/ behind a 100%-compatible facade
+  * fix cross-process cache_clear table-drop race
+  * Unify 6 torrent scrapers (nyaa, animetosho, bitsearch, piratebay,
+    nekobt, torrentio) onto shared TorrentScraperBase (-553 duplicate lines)
+    and add Bitsearch query cap + fail-fast circuit breaker (cutting ONN
+    tail latency from ~12.7s to ~5-7s)
+  * Fix eager dict.get() defaults in MyAnimeList, Kitsu, MalBrowser, and
+    OtakuBrowser (+ AST lint guard), guard Kitsu/MAL Page 2+ optional keys,
+    fix Player.GetChapters non-list guard, and escape raw spaces on HTTP
+    artwork URLs in service.kanso v1.3.5
+  * Add pytest-cov line/branch baseline audit (76.65% line / 63.15% branch),
+    negative-path hardening suites (1,518 main + 140 E2E tests, 100.0%
+    coverage across 182 files / 2,519 functions), and Node 24 GitHub Actions
+    workflows
+
+--------------------------------
+[B]KANSO v6.11.2[/B]
+Debrid TVDB Fix & 100% Cov
+--------------------------------
+
+v6.11.2 Highlights:
+  * Achieve 100.0% live function coverage (2517/2517) across all 4 addons
+    and raise --fail-below to 95%
+
+--------------------------------
+[B]KANSO v6.11.1[/B]
+Diagnostics & Tools Polish
+--------------------------------
+
+v6.11.1 Highlights:
+  * Streamline Tools Menu to 10 ordered items
+
+--------------------------------
+[B]KANSO v6.11.0[/B]
+Diagnostics Hub & Tools Overhaul
+--------------------------------
+
+v6.11.0 Highlights:
+  * New Diagnostics, Health & Maintenance Center: A dedicated
+    Settings-style 6-category modal (System Health, Scrapers &
+    Mirrors, Databases & Storage, Watchlist & Sync, Cache &
+    Cleanup, Backup & Reset) with live KPI tiles and instant
+    in-place refresh after every maintenance action.
+  * Real-Time Scraper Analytics Overhaul: Fixes circuit breaker
+    dashboard hydration, separates live scrape p50/p90 latency
+    and hit rates from cache hits, displays mirror cooldowns,
+    and expands DB stats & integrity checks to all 6 databases.
+  * Cleaner Tools Menu & Backup Fix: Slimmed Tools from 29 to
+    12 daily-use items (moved 17 maintenance tools to the Hub,
+    removed duplicate Browse by Year/Season) and fixed broken
+    backup_settings / restore_settings routes (service v1.3.4).
+
+--------------------------------
+[B]KANSO v6.10.3[/B]
+Widget Context & Update Fixes
+--------------------------------
+
+v6.10.3 Highlights:
+  * Home Widget Context Menu Fix (context v1.0.51): Get Watch
+    Order, Find Recommendations, Find Relations, View Reviews,
+    and View Statistics now open properly from Home Screen
+    widgets instead of silently doing nothing.
+  * Post-Update ChangeLog Popup Fix: Recognizes Kodi's standard
+    ?content_type=video launch parameter and direct top-level
+    category shortcuts so ChangeLog pops up on first launch.
+  * Mid-Upgrade Service Safety (service v1.3.3): Retries plugin
+    module imports cleanly across simultaneous quad-addon swaps.
+
+--------------------------------
+[B]KANSO v6.10.2[/B]
+ChangeLog & Service Teardown
+--------------------------------
+
+v6.10.2 Highlights:
+  * Auto ChangeLog Popup Fix: Background Home widgets and
+    modals no longer consume changelog.version before you
+    open Kanso interactively after an update.
+  * Clean Service SWIG Teardown (service v1.3.2): Releases
+    standalone SettingsRouter proxies and collects cycles on
+    service shutdown, eliminating CPythonInvoker leak warnings.
+  * AniList & ListItem Hygiene: Filters null/literal-'None'
+    country, genre, trailer, studio, and fanart entries across
+    AniList browse lists and protects OAuth refresh tokens.
+
+--------------------------------
+[B]KANSO v6.10.1[/B]
+ChangeLog & Upgrade Fixes
+--------------------------------
+
+v6.10.1 Highlights:
+  * ChangeLog & News Fix: Cleanly bounds news and changelog
+    text to a line boundary under Kodi's 64KB Window property
+    ceiling so both ChangeLog and News panels populate cleanly.
+  * Clean Companion Upgrades (service v1.3.1): Guards companion
+    AddonManager lookups via System.HasAddon() during quad-addon
+    upgrades to eliminate transient "Unknown addon id" errors.
+
+--------------------------------
+[B]KANSO v6.10.0[/B]
+Core Architecture Refactor
+--------------------------------
+
+v6.10.0 Highlights:
+  * Kodi UI & SWIG Hardening: Unified BaseWindow across all
+    dialogs with Android TV Back (216) support, in-place list
+    updates, offscreen ListItems, and batched directory adds.
+  * Shared Service Leaf Infrastructure (service v1.3.0):
+    Extracted VFS atomic writes, 3-way settings proxies, TLS
+    HTTP transport, and standalone DB sync into zero-plugin
+    leaves inside service.kanso.
+  * Modular Core Facades & Router Guard: Decomposed control,
+    player, and tools routes into clean domain modules with
+    idempotent duplicate-route protection and 100% module
+    coverage across 170 files (1,387+ main + 140 E2E tests).
+
+--------------------------------
+[B]KANSO v6.9.7[/B]
+Docs & Quad-Addon Parity
+--------------------------------
+
+v6.9.7 Highlights:
+  * Comprehensive Documentation Sync: Updated README.md, user
+    configuration guide (10+3+2 settings split), architecture,
+    algorithms, scrapers, routing, and testing docs for the
+    quad-addon v6.9.7 suite.
+  * Quad-Addon Tooling Parity: Added service.kanso to
+    coverage config and live ONN log version auditing.
+
+--------------------------------
+[B]KANSO v6.9.6[/B]
+EOF Seek & Leak Fix
+--------------------------------
+
+v6.9.6 Highlights:
+  * EOF Seek & Thread-Leak Fix: Guarded intro/outro auto-skip seeks
+    against Kodi's "not playing any media file" RuntimeError at EOF,
+    preventing aborted player cleanup and CPythonInvoker thread leaks.
+  * Binge Notification Parity: Binge-mode "Up Next" notifications now
+    show the next non-filler episode number.
+
+--------------------------------
+[B]KANSO v6.9.5[/B]
+Filler Autoplay Fix
+--------------------------------
+
+v6.9.5 Highlights:
+  * Kodi Autoplay-Next Filler Skip Fix: When Kodi's "Play next video
+    automatically" setting pre-populates the video playlist with
+    directory episodes, Otaku now trims the unfiltered queue and
+    rebuilds it with Series Profile / global filler-skipping applied.
+
+--------------------------------
+[B]KANSO v6.9.4[/B]
+Series Profile & Filler Skip
+--------------------------------
+
+v6.9.4 Highlights:
+  * Series Playback Profile Filler Auto-Skip Fix: Playlist queueing and
+    background Zero-Wait pre-scraping now share the full filler map so
+    filler episodes are cleanly skipped during binge playback.
+  * Series Profile Precedence & Fallbacks: Per-series audio, subtitle,
+    provider, release group, and filler overrides take precedence over
+    global settings, falling back safely whenever a preferred provider
+    or release group has no available sources.
+
+--------------------------------
+[B]KANSO v6.9.3[/B]
+HLS Subtitle Flush & Tuning
+--------------------------------
+
+v6.9.3 Highlights:
+  * Instant Manual Subtitle Display (service.subtitles.kanso
+    v1.1.1): Manually downloading a subtitle via Kodi's Subtitle dialog
+    now flushes the HLS overlay buffer immediately instead of waiting for
+    buffered segments to advance.
+  * 3 GB+ VmSize Guard Tuning: Raised the 3 GB+ device VmSize guard from
+    3200 MB to 3400 MB (keeping 2600 MB on <= 2 GB devices) so background
+    pre-caching stays enabled on 3 GB Android TV boxes.
+
+--------------------------------
+[B]KANSO v6.9.2[/B]
+Reliability & Memory Tuning
+--------------------------------
+
+v6.9.2 Highlights:
+  * Hardware-Aware 32-Bit Memory Guard: Keeps 900 MB RSS / 2600 MB VmSize
+    on <= 2 GB sticks and scales to 1152 MB RSS / 3200 MB VmSize on 3 GB+
+    devices so background pre-caching stays active without OOM risk.
+  * AnimePahe & Subtitle Resilience: Added AnimePahe mirror + proxy
+    rotation with 900s cooldowns (and FlareSolverr CF support), raised
+    subtitle auto-download retries to 10 with URL deduplication, and
+    hardened mid-stream buffer-stall failover.
+  * Clean Service Upgrades & Shutdown: Eliminated upgrade-time Unknown
+    Addon ID noise, lingering SWIG handle warnings, and browse None
+    string warnings.
+
+--------------------------------
+[B]KANSO v6.9.1[/B]
+Subtitle Sync & Skin Shortcuts
+--------------------------------
+
+v6.9.1 Highlights:
+  * Subtitle Timing Persistence: Adjustments made with Kodi's in-player
+    Subtitle Delay slider on external Otaku subtitles now save
+    automatically to your Series Playback Profile for subsequent episodes
+    without double-shifting on replay.
+  * OP-End Chapter Calibration: Fixed chapter marker matching, added
+    OP-at-0s calibration with title-card false-positive protection, and
+    synchronized async AniSkip markers before auto-downloading subtitles.
+  * Skin Shortcuts Fix: Creating Home menu shortcuts to plugin.video.kanso via
+    Customize Main Menu no longer closes the Skin Shortcuts dialog.
+
+--------------------------------
+[B]KANSO v6.9.0[/B]
+Subtitle Service Settings Split
+--------------------------------
+
+v6.9.0 Highlights:
+  * Dedicated Subtitle Service Settings (service.subtitles.kanso
+    v1.1.0): Moved online subtitle engine tuning, all 8 subtitle
+    providers, and API credentials into service.subtitles.kanso,
+    keeping playback & embedded subtitle selection inside Otaku Settings.
+  * 1-Click Access & Zero-Loss Migration: Open Subtitle Service settings
+    directly from Settings > Subtitles or Tools; existing providers and
+    API keys migrate automatically on upgrade.
+  * Localization & Cache Relief: Reclaimed 47 net #30000-#30999 string
+    slots with instant cross-addon settings sync.
+
+--------------------------------
+[B]KANSO v6.8.0[/B]
+Shared Core Infrastructure
+--------------------------------
+
+v6.8.0 Highlights:
+  * Shared Service Module Layer (service.kanso v1.1.0): Extracted
+    KANSO_METRIC telemetry, safe_json, ConnectivityGate,
+    AdaptiveCircuitBreaker, and thread-local SQLite connection pooling into
+    service.kanso's shared xbmc.python.module layer.
+  * Zero-Dependency Leaf Guarantees: Enforced AST-level leaf isolation and
+    100% API compatibility across all 4 add-ons.
+
+--------------------------------
+[B]KANSO v6.7.0[/B]
+Background Service Split
+--------------------------------
+
+v6.7.0 Highlights:
+  * New Companion Add-on (service.kanso v1.0.0): Extracted the
+    background maintenance daemon, Cache & SQLite PRAGMAs, Maintenance
+    tools, and Solvers/Network/Debug into a dedicated Kodi service.
+  * Zero-Data-Loss Migration: Existing Cache, Solver, Download & Debug
+    settings migrate automatically on upgrade; unified Backup/Restore
+    covers both add-ons.
+  * 1-Click Access & String Relief: Open service settings directly from
+    Tools or Settings > General; reclaimed 97+ localization slots.
+
+--------------------------------
+[B]KANSO v6.6.4[/B]
+Auto-Subtitle Ranking Fix
+--------------------------------
+
+v6.6.4 Highlights:
+  * Stop Prioritizing Season Packs: Single-episode subtitles now always
+    rank and auto-download ahead of unverified Season Packs.
+  * Long-Running Anime (S1E21+) Fix: Added standalone episode matching,
+    prioritized later SubSource seasons over Season 1, and switched
+    OpenSubtitles S1E21+ fallback to global title+episode search.
+
+--------------------------------
+[B]KANSO v6.6.3[/B]
+Multi-Season Sub Fixes
+--------------------------------
+
+v6.6.3 Highlights:
+  * OpenSubtitles & SubSource Multi-Season Fix: Removed restrictive
+    text query on IMDb fallback and expanded SubSource to query later
+    seasons for long-running S1E21+ anime (e.g. Bleach).
+  * AnimeTosho 3-Digit Padding & Budget: Gave title+episode fallback a
+    fresh detail-fetch budget and added 3-digit episode padding (060).
+  * Provider Telemetry: Added per-provider result count logging.
+
+--------------------------------
+[B]KANSO v6.6.2[/B]
+Subtitle Search & DNS Fix
+--------------------------------
+
+v6.6.2 Highlights:
+  * Subtitle DNS Gate Isolation: Prevented dead/blocked subtitle provider
+    hosts from tripping the 15s global DNS connectivity gate during
+    parallel subtitle searches.
+  * Long-Running Anime Subtitle Fallbacks: Added AnimeTosho aid ->
+    title+episode fallback and OpenSubtitles/SubDL S1E21+ seasonless
+    fallback for absolute-numbered series (e.g. Bleach).
+  * Manual Search & Diagnostics: Parsed trailing episode numbers (e.g.
+    Bleach 55), preserved anime IDs, and added auto-download summaries.
+
+--------------------------------
+[B]KANSO v6.6.1[/B]
+Multi-Select Groups & Filter
+--------------------------------
+
+v6.6.1 Highlights:
+  * Series Playback Profile Multi-Select: Multi-select Preferred & Excluded
+    Release Groups across 40 empirically harvested anime groups plus custom
+    entry, mutual exclusivity, and 1080i badge truncation.
+  * Global Sort & Filter Sub-Section: Added Release Group Sorting and
+    Filtering under Settings > Sort and Filter with default-empty lists and
+    Equal Boost vs Strict Selection Order tie-breaking.
+  * Context Menu Cleanup: Removed extra Pin Release Group context item
+    (context.kanso v1.0.50) and added Series Playback Profile toggle.
+
+--------------------------------
+[B]KANSO v6.6.0[/B]
+Group Pinning, Subs & Kodi 22
+--------------------------------
+
+v6.6.0 Highlights:
+  * Per-Series Release-Group Pinning & Exclusion: Pin preferred fansub
+    groups (+25 intra-tier boost) or exclude unwanted groups safely from
+    Series Profile (11 rows), Source Select, or the Context Menu (v1.0.49).
+  * Native Anime Subtitles (Jimaku & AnimeTosho): Added Jimaku.cc Japanese
+    subtitles (AniList/MAL/Kitsu lookup) and AnimeTosho standalone
+    .ass/.srt/.xz attachments with ASS-tag-safe SDH stripping.
+  * Kodi 22 Piers Integrations: Added Standby & CEC background throttling
+    (NF-16), muted AniChart inline trailer previews (NF-15), DV/HDR10/HLG
+    badges, and Android TV deep links with 10s stale replay protection.
+
+--------------------------------
+[B]KANSO v6.5.0[/B]
+NF-17, C-37 Guard & Hardening
+--------------------------------
+
+v6.5.0 Highlights:
+  * 32-bit ARM Memory Watermark Guard (C-37): 900 MB RSS / 2600 MB VmSize
+    guard with native heap trim fallback, <85% hysteresis, and FileCache
+    diagnostics check.
+  * 15s Shared DNS Gate & Adaptive Scrape Grace: Protect circuit breakers
+    from transient DNS drops and extend conditional p90 embed grace when
+    cached torrent yield is 0.
+  * NF-17 Debrid Quota Guard & Opt-In Lazy Probe: Auto-prune stalled
+    transfers before pinning across RD/PM/TB/AD cleanly plus opt-in Tier-3
+    lazy cache probing.
+  * Chapter-Aligned Subtitle Calibration & Telemetry: SQLite v1.0.16 per-
+    series sub_offset_ms, staged oxipng release optimization, KANSO_METRIC
+    rollups, and 75.7% function coverage.
+
+--------------------------------
+[B]KANSO v6.4.11[/B]
+Fanart.tv URL Space Sanitization
+--------------------------------
+
+v6.4.11 Highlights:
+  * Fixed unencoded spaces in Fanart.tv artwork URLs (e.g. B_74796 (0).jpg)
+    that caused libcurl CURLE_URL_MALFORMAT(3) errors in Kodi.
+
+--------------------------------
+[B]KANSO v6.4.10[/B]
+Canon Episode Badges & Filler Auto-Skip Modes
+--------------------------------
+
+v6.4.10 Highlights:
+  * Filler Auto-Skip Modes: Verified Skip Filler & Recap replays Canon and
+    Mixed while skipping Filler & Recap, and Skip All Including Mixed skips
+    Recap, Mixed, and Filler to play only Canon.
+
+--------------------------------
+[B]KANSO v6.4.9[/B]
+Fix Series Playback Profile Window Close
+--------------------------------
+
+v6.4.9 Highlights:
+  * Fixed SeriesProfileDialog setting _win_closed=True before calling
+    BaseWindow.close(), which caused Save & Apply Profile, Cancel, and Back
+    to return early without closing the dialog.
+
+--------------------------------
+[B]KANSO v6.4.8[/B]
+Scrobble Retry Hygiene & HiAnime Binge Cache
+--------------------------------
+
+v6.4.8 Highlights:
+  * HiAnime Binge Cache: Cache resolved (mirror, mal_id) -> anime_id for 24h
+    in _scrape_mirror to skip ~18s search round-trips on Ep 2+.
+
+--------------------------------
+[B]KANSO v6.4.7[/B]
+Source Select/Rescrape Parity, Widget Refresh & Subtitle Hardening
+--------------------------------
+
+v6.4.7 Highlights:
+  * Subtitle & Log Hardening: Skip mismatched/title-mismatched auto-download
+    candidates, abort auto-download on playback stop, skip sparse Signs-only
+    sidecars in Full Dialogue mode (C-11), downgrade vtt_missing_cues noise
+    to info, and add Kitsu retry and buffer-stall breadcrumbs.
+
+--------------------------------
+[B]KANSO v6.4.6[/B]
+Tighten 25fps Subtitle Rescale Duration Guard
+--------------------------------
+
+v6.4.6 Highlights:
+  * Require max subtitle cue timestamp to exceed 1.03x video duration before
+    applying 23.976->25fps rescaling, preventing false-positive rescaling on
+    25fps-tagged containers with normal 23.976fps duration.
+
+--------------------------------
+[B]KANSO v6.4.5[/B]
+Automatic 25fps Subtitle Rescaling & Resume Seek Resync
+--------------------------------
+
+v6.4.5 Highlights:
+  * Automatically rescale 23.976fps external subtitles (.srt, .vtt,
+    .ass/.ssa) when playing 25fps streams (unless tagged 25fps/PAL) to
+    prevent PAL speed-up drift
+  * nudge seekTime on mid-playback auto-attached subtitles so
+    inputstream.adaptive and CDVDSubtitlesLibass stay in sync after
+    resuming.
+
+--------------------------------
+[B]KANSO v6.4.4[/B]
+Subtitle Title Relevance & Watchlist Drift Guard
+--------------------------------
+
+v6.4.4 Highlights:
+  * Enforce title relevance scoring in native subtitle search (score_result)
+    and SubSource show lookup to prevent unrelated season packs (e.g. The
+    Four Seasons S02) from outranking target anime
+  * prioritize Exact Ep over Season Pack and rank full-dialogue .srt tracks
+    ahead of signs/forced tracks inside subtitle archives
+  * guard empty mal_id values in compute_watchlist_drift().
+
+--------------------------------
+[B]KANSO v6.4.3[/B]
+database.anime.kanso v2.8, Correlated Metadata DB & Multi-Tier Fallback
+--------------------------------
+
+v6.4.3 Highlights:
+  * Integrate anime_metadata.db dual-DB sync with ETag/SHA-256 verification
+    and System Health diagnostics
+  * add multi-tier mappings.db -> anime_metadata.db -> cache.db ->
+    AniZip/Simkl fallback across database, scrapers, filters, and Inspect ID
+    Mappings
+  * align OtakuBrowser, MalBrowser, AniListBrowser, and MetaBrowser with
+    Metadata Customization settings (titlelanguage, browser.api,
+    override.meta.api, meta.api, and all 6 Meta Episode APIs)
+  * support multi-season canonical tvdb_rules offsets (ep_start >
+    range_start).
+
+--------------------------------
+[B]KANSO v6.4.2[/B]
+Review #24 & UX Polish
+--------------------------------
+
+v6.4.2 Highlights:
+  * Startup failover when Zero-Wait Pre-Resolved HLS manifests fail to open
+  * Re-probe idle (>30m) pre-resolved URLs without adding overhead to normal
+    5-7 minute binge transitions
+  * 900s embed mirror failure cooldown, unhealthy-host deprioritization, and
+    late-finishing embed scraper source persistence
+  * Additive embed.config migration for HiAnime ryu/volt/ayame servers and
+    single-track HLS Dub audio language hint for subtitle matching
+  * Bounded <1.5s service.py shutdown & passive WAL checkpointing
+  * WindowXML D-pad navigation fixes, filter_select Clear All, in-place
+    sort_select refresh, and XML navigation-ID AST lint
+  * context.kanso v1.0.48 widget visibility, query param preservation,
+    and movie Series Profile support
+  * Tools shortcuts for Source Filter, Browse Year/Season, Drift Auditor
+    1-click reconcile, Telemetry, Scene Jump Guide, and Backup/Restore
+  * FlareSolverr jpost JSON header preservation and Bitsearch/PirateBay/
+    AnimeKAI/OpenSubtitles/Debrid polish
+
+--------------------------------
+[B]KANSO v6.4.1[/B]
+Audit & Hardening
+--------------------------------
+
+v6.4.1 Highlights:
+  * Fix NF-11 failover wiping handoff, auto_resume loss and PLAY_MOVIE zero-
+    wait handoff
+  * buffer-stall detection moved into episode monitor
+  * Publish clean script.trakt.ids before playback with TVDB season/episode
+    normalization and full UniqueIDs
+  * NF-14 scene-marker kind collisions, IntroDB recap/post-credits and skip
+    dialog fixes
+  * NF-12 staged Reset, global-default offsets, series audio/sub overrides
+    and episode_offset before cache fast-paths
+  * mappings.db FTS5 search, watch order, offline metadata and local-first
+    AniList/Kitsu/Simkl lookups
+  * Settings freeze fixes: service idle churn, settings.xml schema and
+    distinct Intro/Outro labels
+  * Debrid, nyaa and ASS subtitle fixes
+  * Estuary font remaps
+  * remaining items tracked in docs/CONCERNS.md
+
+--------------------------------
+[B]KANSO v6.4.0[/B]
+Failover, Profiles & Scenes
+--------------------------------
+
+v6.4.0 Highlights:
+  * NF-11: Mid-stream CURL-56 and stall Debrid CDN failover with auto-resume
+    reconnect and health telemetry
+  * NF-12: Dedicated WindowXML series_profile.xml editor for per-series
+    overrides
+  * NF-14: Kodi 22 native Player.GetChapters merged with AniSkip and IntroDB
+    scene-marker stepping and jump picker
+
+--------------------------------
+[B]KANSO v6.3.9[/B]
+Year/Season Filters & Idle Sync
+--------------------------------
+
+v6.3.9 Highlights:
+  * Add interactive All/TV/Movie/OVA/ONA format filter rows and counts in
+    browse_year_season and browse_year_filter/*
+  * Move daily ETag-checked update_mappings_db() sync into service.py
+    15-minute idle maintenance loop
+  * Expand scripts/test_kodi_installs.py with seeded mappings.db parity
+    checks for v6.3.1-v6.3.9 in Flatpak Kodi 21 and 22
+
+--------------------------------
+[B]KANSO v6.3.8[/B]
+Offline Year/Season Browsing
+--------------------------------
+
+v6.3.8 Highlights:
+  * Add Browse by Year & Season (Offline) submenu in Search powered by local
+    mappings.db
+  * Merge offline mappings.db title and alias matches into page 1 Search
+    results
+  * Add index-backed get_mapping_years, get_mapping_season_counts, and
+    browse_mappings_by_year_season queries
+  * Record ONN Review #23 telemetry (0 addon errors or warnings)
+
+--------------------------------
+[B]KANSO v6.3.7[/B]
+Mapping Consumers & Audit Fixes
+--------------------------------
+
+v6.3.7 Highlights:
+  * Resolve OtakuAPI.get_simkl_id() from offline mappings.db before live
+    Simkl API
+  * Add IMDb external-ID lookup fallback in tmdb.getArt() when TMDb/TVDB IDs
+    are missing
+  * Enrich subtitle VideoMeta with mappings.db imdb_id, year,
+    original_title, and thetvdb_season plus SubDL TV IMDb and SubSource
+    empty-200 fallbacks
+  * Feed mappings.db aliases pre-Debrid in source_utils.filter_sources(),
+    fallback AnimePahe/Anikoto titles, and disambiguate TMDB_HELPER remakes
+    by year
+  * Fix scripts/audit_onn_logs.py rotated EOF X-Seek-Offset tracking &
+    stack-frame third-party traceback attribution and record ONN Review #22
+
+--------------------------------
+[B]KANSO v6.3.6[/B]
+v2.4 Year/Season & Trakt Fixes
+--------------------------------
+
+v6.3.6 Highlights:
+  * Consume database.anime.kanso v2.4 year and anime_season columns across
+    offline search, franchise browsers, and Kodi metadata items (v2.3 schema
+    compatible)
+  * Add BrowserBase._resolve_target_year() mappings.db year fallback across
+    sortSources, HiAnime, Gogoanime, and Easynews when local metadata lacks
+    year
+  * Disambiguate shared Trakt show vs movie numeric IDs by media type in
+    playback.TMDB_HELPER()
+  * Surface Release Year and Cour inside Inspect ID Mappings diagnostics
+
+--------------------------------
+[B]KANSO v6.3.5[/B]
+v2.3 Bindings, Filler & Fixes
+--------------------------------
+
+v6.3.5 Highlights:
+  * Remove slow clean_settings() XML pass from service.py shutdown teardown
+  * Consume database.anime.kanso v2.3 filler_ranges across all 6 indexers,
+    player binge skip, and inspect_mappings
+  * Add dedicated Playback > Filler Episodes sub-settings area (pure
+    Filler/Recap vs Mixed Canon/Filler toggles + [MIXED] badge)
+  * Wire offline anime_aliases into HiAnime, AnimeKAI, WatchNixtoons2,
+    Gogoanime, and playback episode matching
+  * Record ONN Review #21 baseline (offset 309579, v6.3.3 + context v1.0.47)
+
+--------------------------------
+[B]KANSO v6.3.4[/B]
+database.anime.kanso v2.2 & Sequels
+--------------------------------
+
+v6.3.4 Highlights:
+  * Consume database.anime.kanso v2.2 anime_aliases (63k+ offline alternate
+    titles), franchise_links (31k+ bidirectional links), and schedule_ids
+    (13k+ Syobocal/Annict IDs)
+  * Add offline FIND_RELATIONS, WATCH_ORDER, and search_anime fallbacks
+    backed by local mappings.db
+  * Add automatic finale Sequel Episode 1 playlist queueing via
+    smartplay.continue_sequel (#30592/#30593)
+  * Feed offline anime_aliases & tvdb_rules episode offsets directly into
+    sortSources, utils.get_source_context, and part_filter
+  * Extend resolve_mappings_with_fallback() across artwork, IntroDB, Anime-
+    Skip, debrid, and indexers plus mal_dub_id dub badge fallback
+
+--------------------------------
+[B]KANSO v6.3.3[/B]
+database.anime.kanso v2.1 Client
+--------------------------------
+
+v6.3.3 Highlights:
+  * Switch automated mappings sync to Kanso-Project/database.anime.kanso v2.1
+    rolling .xz + manifest.json SHA-256 verification (1.86 MB LZMA, indexed
+    queries, 32,228 rows, 2,868 tvdb_rules)
+  * Add database.resolve_mappings_with_fallback() live cache.db -> AniZip ->
+    Simkl overlay for newly airing shows
+  * Wire tvdb_rules split-cour episode matching into
+    playback.tmdb_mapping_match() and indexed part_filter sibling discovery
+  * Surface live mapping DB row/rule/staleness metrics and INSPECT_MAPPINGS
+    overlay details in System Health Diagnostics
+
+--------------------------------
+[B]KANSO v6.3.2[/B]
+Polish, Context v1.0.47 & Metrics
+--------------------------------
+
+v6.3.2 Highlights:
+  * Harden C-37 across read-only info.db/mappings.db pools (PRAGMA mmap_size=0
+    when is_low_memory()) and verify <2s service.py worker/WAL shutdown
+  * Harden C-36 AST template scanner + round-trip backup/restore parity
+  * context.kanso v1.0.47: deduplicate 72 studio PNGs & optimize art
+    (~7.7 MB saved), guard non-Otaku videodb:// items, clear stale
+    kanso.preResolved_* on Rescrape/SourceSelect, and add Inspect ID Mappings
+  * Docs & telemetry polish: compact AGENTS.md (<18 KB), sync README.md &
+    companion changelogs, and add --metrics-out JSONL to audit_onn_logs.py
+
+--------------------------------
+[B]KANSO v6.3.1[/B]
+C-36/C-37 Fixes & QA Hardening
+--------------------------------
+
+v6.3.1 Highlights:
+  * Fix C-36: use canonical easynews.user key in System Health & Diagnostics
+    and scan indirect dotted setting literals in AST suite
+  * Harden C-37: disable SQLite mmap (mmap_size=0) on 32-bit/low-RAM devices
+    and switch service.py shutdown WAL checkpoint to non-blocking PASSIVE
+    with 1s worker join
+  * Persist v6.3.0 /learn synthesis: unconditional column migrations,
+    --fail-below 65 parity, CONCERN_PATTERNS taxonomy/PLANs linters, updated
+    AGENTS.md, docs/*, teamwork/*, and skills
+
+--------------------------------
+[B]KANSO v6.3.0[/B]
+Major v6.3.0 Release
+--------------------------------
+
+v6.3.0 Highlights:
+  * Per-Series Playback Profiles, Unified Adaptive Circuit Breaker, and
+    Multi-Tracker Conflict Engine with persistent 429 retry queue
+  * Filler/Recap episode badges, Binge Filler Auto-Skip, Per-Series OP/ED
+    offset tuning, and Cross-Watchlist Drift Auditor
+  * Subtitle Intelligence v2 (service.subtitles.kanso v1.0.3), Widget-
+    Aware Context Menu (context.kanso v1.0.46), and verified
+    mappings.db sync with .bak rollback
+  * Closed C-06, C-34, and C-35; deduplicated 530 studio logos, compressed
+    root artwork, and completed full abort-safe waitForAbort & SQLite
+    hardening
+
+--------------------------------
+[B]KANSO v6.2.19[/B]
+Auto-Sub Signs Reset Fix
+--------------------------------
+
+v6.2.19 Highlights:
+  * Fixed stale kanso.embed_sub_has_full_dialog property persisting across
+    Zero-Wait and failed-start transitions and blocking Signs-only full-
+    dialogue auto-download (C-32)
+  * Extended Signs-only full-dialogue auto-upgrade to
+    WatchlistPlayer._ensure_subtitles_available for kodi_language and
+    direct/embed paths
+  * Fixed Kodi 22 special://temp/ g_directoryCache misses on Zero-Wait
+    TemporarySubs VTT sidecars via COverrideFile::Rename vfs_path
+    registration (C-33)
+
+--------------------------------
+[B]KANSO v6.2.18[/B]
+Subtitle VFS Cache Fix
+--------------------------------
+
+v6.2.18 Highlights:
+  * Fixed Kodi 22 OnDownloadComplete and OpenStream subtitle failures caused
+    by stale C++ g_directoryCache listings (C-30)
+  * Upgraded control.atomic_write_text to register files via xbmcvfs.rename
+    and removed xbmcvfs.listdir from embed_extractor.del_subs
+  * Staged service.subtitles.kanso v1.0.2 OSD downloads in its own
+    profile temp directory with VFS visibility sync
+  * Improved SubSource season-pack and anime dash-episode auto-
+    identification badges (C-31)
+
+--------------------------------
+[B]KANSO v6.2.17[/B]
+Fix Subtitle Service & Auto-DL
+--------------------------------
+
+v6.2.17 Highlights:
+  * Fixed C-28: Bind control.ADDON_ID to plugin.video.kanso when
+    imported from companion service.subtitles.kanso /
+    context.kanso, eliminating 19x Kodi 22 Invalid setting type
+    exceptions and empty provider credentials in DialogSubtitles
+  * Fixed C-29: Detect sparse Signs-only embed sidecar VTT/SRT tracks (<45
+    cues) and automatically trigger full-dialogue external subtitle auto-
+    download when Full Dialogue is requested (e.g. English Dub with
+    dubsubtitles=true)
+
+--------------------------------
+[B]KANSO v6.2.16[/B]
+Fix Subtitle Addon Dep Cycle
+--------------------------------
+
+v6.2.16 Highlights:
+  * Fixed critical circular dependency between plugin.video.kanso and
+    service.subtitles.kanso (v1.0.1) that froze Kodi 22
+    DialogAddonInfo when installing v6.2.15
+  * Added automated test_zero_circular_addon_dependencies guardrail in
+    tests/lint/test_ast_integrity.py to prevent circular addon.xml
+    dependencies in CI
+
+--------------------------------
+[B]KANSO v6.2.15[/B]
+Native Kodi Subtitles & Auto-DL
+--------------------------------
+
+v6.2.15 Highlights:
+  * Added companion service.subtitles.kanso (v1.0.0) integrating Otaku
+    RPDev's 6 built-in online subtitle providers into Kodi OSD Subtitle
+    Settings > Download Subtitle with full manual search and Settings -
+    Kanso > Subtitles single-source config
+  * Added auto-identified subtitle indicators (Kodi SYNC badge, [AUTO •
+    Reason] / [MANUAL] tags, and playback OSD notifications) plus
+    conflicting-episode filename filtering and Kodi 22 subtitle validation
+  * Fixed automatic subtitle downloading in player.py across embed/direct
+    streams and general.kodi_language=true, added 1-click Set as Kodi
+    Default Subtitle Service & Manual Subtitle Search settings buttons, and
+    integrated 10.13.0.16 subtitle config into local Kodi 21/22 test
+    environments
+
+--------------------------------
+[B]KANSO v6.2.14[/B]
+Testing, CI & Docs Overhaul
+--------------------------------
+
+v6.2.14 Highlights:
+  * Unified scripts/verify_all.py verification gate across local pre-flight,
+    CI, and release workflows (expanded Ruff, strict project warnings-as-
+    errors, 100% module coverage)
+  * Refactored test suite to 1,014+ actionable tests removing
+    placeholders/swallowed exceptions and adding end-user settings consumer,
+    UI/WindowXML, route, and E2E journey tests
+  * Added automated test-quality and doc/skill drift linters, explicit
+    Main.py re-exports, expanded docs hub (TESTING/AUTOMATION/README), and
+    otaku-testing-and-qa agent skill
+
+--------------------------------
+[B]KANSO v6.2.13[/B]
+Scraper Host Fallback, Parallel Batching & Kodi 22 Subtitle Parser Hardening
+--------------------------------
+
+v6.2.13 Highlights:
+  * Add automatic direct <-> alt proxy host fallback with sticky switching
+    and diagnostics in animetosho.py and nyaa.py (C-24)
+  * Eliminate redundant AnimeTosho query burst, parallelize show_pack
+    searches with episode queries, and batch Debrid cache checks once per
+    scraper so both finish in ~3.5s well inside 15s timeout (C-25)
+  * Align embed_extractor.get_sub() with Kodi 22
+    CDVDFactorySubtitle::CreateParser() (byte-0 whitespace stripping, cue
+    validation for VTT/SRT/ASS, HTTP 200 error-body origin fallback, atomic
+    write verification) and pass unique per-play sub_tag nonces in
+    resolver.py & routes/playback.py (C-11)
+  * Downgrade expected SIMKLAPI.get_unique_ids missing 'ids' miss on newly
+    airing shows from warning to debug (C-26)
+  * Update docs/CONCERNS.md with ONN Review #13 (offset 184328) and
+    resolutions R-30..R-33
+
+--------------------------------
+[B]KANSO v6.2.12[/B]
+Torrent Pipeline Fix: Alt Proxy Query Join, Pre-Debrid Sequel Filtering & Parallel Season/AniDB Search
+--------------------------------
+
+v6.2.12 Highlights:
+  * Fix double '?' URL query joining in client.py that silently broke
+    translate.goog alt providers (provider.animetoshoalt, nyaaalt,
+    animepahealt) returning 0 entries on every episode (C-21)
+  * Expand arc-subtitled sequel season aliases inside
+    source_utils.filter_sources() before Debrid cache checks so Sxx/Season N
+    Dub and Dual-Audio torrents are not dropped prior to torrentCacheCheck()
+    (C-22)
+  * Add parallel franchise-base Sxx search + live domain refresh in nyaa.py
+    and local mappings.db anidb_id + parallel aids-only search in
+    animetosho.py (C-23)
+  * Live Kodi 22 verified on MAL 58516 Ep 1 (Blue Exorcist: Beyond the Snow
+    Saga): torrents increased from raw=2/relevance_gate=1 to
+    raw=66/audio_filter=22/relevance_gate=21 (total_final=27)
+  * Update docs/CONCERNS.md with ONN Review #11 (offset 545562) and
+    resolutions R-27..R-29
+
+--------------------------------
+[B]KANSO v6.2.11[/B]
+Zero-Wait Subtitle Race Fix & Sequel Arc Relevance Scoring
+--------------------------------
+
+v6.2.11 Highlights:
+  * Fix C-11 Zero-Wait external subtitle deletion race in onPlayBackEnded()
+    with episode-scoped sub_tag & WEBVTT/HTML validation, fix C-20 arc-
+    subtitled sequel Dual-Audio torrent relevance scoring (Blue Exorcist
+    S02/S03), raise AnimePahe WAF cooldown to 3600s, and graduate C-11 &
+    C-20 in docs/CONCERNS.md after live Kodi 22 Zero-Wait verification
+
+--------------------------------
+[B]KANSO v6.2.10[/B]
+Upstream PR Parity & Multi-Part/Season Hardening
+--------------------------------
+
+v6.2.10 Highlights:
+  * Fix Nyaa case-sensitive None|None season query (PR #502/#496), guard
+    AnimeTosho missing AniDB key (PR #505), migrate AnimeTosho to
+    animetosho.net + IEC KiB/MiB/GiB byte sizes (PR #507), add AniList
+    direct Media(idMal:) lookup (PR #506), strip Easynews colons & old-part
+    posts (PR #497/#501), add sequel season resolution & multi-part
+    sibling/episode-title filtering (PR #503/#501), plus live Kodi 22 fixes
+    for versioned episodes (- 02v2) and arc-subtitle S3 scoring
+
+--------------------------------
+[B]KANSO v6.2.9[/B]
+Deep Concerns Audit & Live Kodi 21/22 Verification
+--------------------------------
+
+v6.2.9 Highlights:
+  * Persist mirror cooldowns & scraper circuit breaker across invocations,
+    fix translate.goog alt URL joins, harden HLS/VTT/subtitle & failover
+    deprioritization, fix read-only mappings.db WAL checkpoint, numeric
+    playlist sorting, smartplay.preresolve getBool & EOF playback guards
+  * verified live on Kodi 21 & 22
+
+--------------------------------
+[B]KANSO v6.2.8[/B]
+Batch Torrent Relevance, Zero-Wait EOF Race & Pre-Scrape Guard
+--------------------------------
+
+v6.2.8 Highlights:
+  * Guard background pre-scraping against non-existent Ep 2 on movies and Ep
+    N+1 on season finales (C-19)
+
+--------------------------------
+[B]KANSO v6.2.7[/B]
+HiAnime Mirror Short-Circuit & Log Review
+--------------------------------
+
+v6.2.7 Highlights:
+  * Relocate CONCERNS.md to docs/CONCERNS.md and record Review #6 live
+    v6.2.6 verifications
+
+--------------------------------
+[B]KANSO v6.2.6[/B]
+Zero-Wait & Log Audit Fixes
+--------------------------------
+
+v6.2.6 Highlights:
+  * Fix Zero-Wait pre-resolved stream handoff wipe on episode transition and
+    watchlist scrobble callback
+  * Fix C-07 HLS/DASH CCurlFile::Stat error 22 on Kodi 21/22 via
+    setContentLookup(False)
+  * Fix C-03/C-09 resolver fast-fail Player.OnStop detection and pre-scraped
+    cache invalidation
+  * Fix C-08 BaseWindow/SourceSelect/Anichart setProperty None and list
+    coercion
+  * Fix C-02 remaining dynamic-list skin defaultcontrol focus warnings
+  * Fix C-05 clean_settings ordering after setSetting and C-06 async
+    changelog dispatch
+  * Add C-10 get_sub proxy-to-origin fallback and C-04 Torrentio info log
+    level
+
+--------------------------------
+[B]KANSO v6.2.5[/B]
+Fix Artwork C++ TypeError & Dialog Noise
+--------------------------------
+
+v6.2.5 Highlights:
+  * Fix C-15 ListItem_setArt TypeError crash during playback (unwrap
+    lists/tuples, clean_art_dict)
+  * Fix C-12 download action AttributeError in source select
+  * Fix C-02 dialog defaultcontrol focus noise across 1080i skins
+  * Add C-01 AnimePahe 403 circuit breaker and health cooldown
+  * Add C-13 HiAnime dead mirror fast-fail on initial search
+
+--------------------------------
+[B]KANSO v6.2.4[/B]
+Fix This Season Ranked Lists
+--------------------------------
+
+v6.2.4 Highlights:
+  * Fix MAL/Otaku Trending, Popular, Voted and Favourites This Season and
+    This Year lists returning empty
+  * Bound current-period ranked lists by start date only since Jikan
+    end_date matches aired.to which is null for airing shows
+
+--------------------------------
+[B]KANSO v6.2.3[/B]
+This Season Diagnostics
+--------------------------------
+
+v6.2.3 Highlights:
+  * Log season/format/API item counts for This Season browse lists at info
+    level
+  * Show a notification when a browse list returns zero results
+
+--------------------------------
+[B]KANSO v6.2.2[/B]
+Watchlist Pre-Cache & Paging
+--------------------------------
+
+v6.2.2 Highlights:
+  * Remove Sort & Filter multipage filtering settings, delegating full-list
+    sorting directly to Kodi native side-blade menu
+  * Add Pre-Cache All Watchlist Items and Pre-Cache Watchlist Now under
+    Watchlist General settings
+  * Enable single-page container display mode when Watchlist Paging is
+    disabled for full-list sorting
+  * Background pre-caching enriches AniList metadata, user ratings,
+    premiered dates, and artwork across all watchlist statuses
+  * Fix Catalogue browse pagination URL query string duplication and page 2
+    slicing offset in BrowserBase
+  * Fix This Season seasonal queries across OtakuBrowser, MalBrowser, and
+    AniListBrowser
+
+--------------------------------
+[B]KANSO v6.2.1[/B]
+Account Backup & Simkl Fixes
+--------------------------------
+
+v6.2.1 Highlights:
+  * Expanded logins backup scope to include all account-related settings
+    (toggles, preferences, watchlist sync, cloud inspection, auto-delete,
+    thresholds) along with API keys and authorization tokens
+  * Implemented automated post-import reconciliation ensuring authorized
+    Debrid and Watchlist services are automatically activated even when
+    restoring legacy logins backups
+  * Added Simkl and Watchlist profile healing to automatically fetch missing
+    usernames and user IDs upon restore
+  * Fixed client.post/put/patch/delete query params support resolving
+    TypeError in Simkl settings API requests
+
+--------------------------------
+[B]KANSO v6.2.0[/B]
+Anime-Skip & 3-Way Skip Engine
+--------------------------------
+
+v6.2.0 Highlights:
+  * Anime-Skip Integration: Added GraphQL client with single-trip query and
+    SQLite caching
+  * 3-Way Autoskip Chain: AniSkip -> Anime-Skip -> IntroDB fallback chain
+    boosting skip coverage to 78%
+  * Unified Settings: Master Anime-Skip and IntroDB toggles with shared API
+    key under General Playback
+  * Independent Dialog Controls: Granular sub-toggles under Skip Intro and
+    Playing Next dialog sections
+  * Fallback Resilience: Graceful fallback across missing keys, rate limits,
+    timeouts, and orphan IDs
+
+--------------------------------
+[B]KANSO v6.1.9[/B]
+Chapter Extraction & IntroDB
+--------------------------------
+
+v6.1.9 Highlights:
+  * Pure-Python MKV/MP4 HTTP range chapter extraction without external
+    binaries
+  * IntroDB (api.introdb.app) secondary skip times fallback boosting
+    coverage to 77%
+  * Settings controls for Python chapters and IntroDB fallback toggles under
+    Playback
+  * Strict AniSkip community skip time precedence and independent
+    intro/outro fallback
+
+--------------------------------
+[B]KANSO v6.1.8[/B]
+Settings Backup & Reset Suite
+--------------------------------
+
+v6.1.8 Highlights:
+  * Wipe Addon Data: Factory reset resetting runtime C++ settings, logins,
+    and databases
+  * Settings Backup & Restore: Clear Cache-styled modal with All Settings,
+    Logins Only, and Settings Only scopes
+  * Reset Category to Defaults: Action button on each of the 11 settings
+    categories
+  * Reset Settings to Defaults: Non-destructive reset in Maintenance
+    preserving all logins and credentials
+
+--------------------------------
+[B]KANSO v6.1.7[/B]
+Fix Season Pack Detection
+--------------------------------
+
+v6.1.7 Highlights:
+  * Tag package=True and BATCH badge on whole-show torrents
+  * Fix Nyaa and AnimeTosho batch query range formatting
+  * Enhance is_season_pack and is_single_episode detection
+  * Ensure season packs cover series and cache for SmartPlay continuity
+
+--------------------------------
+[B]KANSO v6.1.6[/B]
+Fix Torrent Source Filtering
+--------------------------------
+
+v6.1.6 Highlights:
+  * Preserve Dual/Multi-Audio MULTI-SUB releases under Sub/Dub filters
+  * Fix S01/Season 01, contraction, Romaji, and pipe title scoring
+  * Load full AniList/kodi_meta aliases and premiere year in sortSources
+
+--------------------------------
+[B]KANSO v6.1.5[/B]
+Publish Context Menu v1.0.45
+--------------------------------
+
+v6.1.5 Highlights:
+  * Package and sync context.kanso alongside main add-on in
+    release.yml and release_addon.py
+  * Publish context.kanso v1.0.45 with consolidated anime studio logos
+
+--------------------------------
+[B]KANSO v6.1.4[/B]
+UI/UX Polish & Studio Icons
+--------------------------------
+
+v6.1.4 Highlights:
+  * Consolidated coloured and white anime studio logos into
+    context.kanso with dynamic normalization
+  * Fixed source_select, download_manager, anichart, clear_cache,
+    sort_select, wlf_auth, get_sources, resolver, playing_next, skip_intro,
+    skip_outro, and still_watching layouts and modal close handling
+  * Guarded empty watchlist usernames, episode poster fallbacks, title
+    fallbacks, and ui_review rendering
+  * Hardcoded tag-based release workflow in AGENTS.md
+
+--------------------------------
+[B]KANSO v6.1.3[/B]
+Tooltips, SQLite Cleanup & Web-PDB
+--------------------------------
+
+v6.1.3 Highlights:
+  * Expanded Settings Tooltips: Populated 100% of user-visible settings (344
+    settings) and all 12 categories with clear configuration help tooltips
+  * SQLite Thread & Worker Cleanup: Deterministically closes all thread-local
+    and worker pool SQLite connections on script exit and prunes dead threads
+    to prevent virtual memory exhaustion on 32-bit ARM Android TV devices
+  * Web-PDB Debugger Integration: Added Web-PDB section under Settings ->
+    Maintenance (default port 5566 to avoid ADB 5555) with Post-Mortem,
+    Route-Entry, and on-demand trace modes
+  * Clean Episode Titles Fix: Fixed interface.cleantitles spoiler stripping in
+    episode indexers and non-blocking Download Manager initialization
+
+--------------------------------
+[B]KANSO v6.1.2[/B]
+Pin Next Page & Filter Rows
+--------------------------------
+
+v6.1.2 Highlights:
+  * Pinned "Next Page" rows to the bottom (SpecialSort=bottom) so active Kodi
+    sort methods no longer sort Next Page into the top or middle of watchlists
+    and browse directories
+  * Pinned [Filter List by Text...] / [Clear Filter] controls to the top
+    (SpecialSort=top) across all sort methods and orders
+
+--------------------------------
+[B]KANSO v6.1.1[/B]
+Sorting, Metadata & Simkl Paging
+--------------------------------
+
+v6.1.1 Highlights:
+  * Fixed Sort By dialog showing "Date" twice ("Default" now uses UNSORTED)
+  * Fixed Date & Rating sorts overwriting list item titles with years/ratings
+  * Populated ListItem.setDateTime() so Date sort orders chronologically
+  * Populated episode counts across browsers and watchlists for Episode sort
+  * Fixed OtakuBrowser paged menu compatibility and Simkl Page 2+ resilience
+
+--------------------------------
+[B]KANSO v6.1.0[/B]
+Multipage Sorting & Filtering
+--------------------------------
+
+[ Multipage Pre-Caching • Cross-Page Sorting • Text Filter • Kodi Native Sync ]
+• Background API Pre-Caching: Persistent MultipageWorker in service.py fetches up to 20
+  pages ahead (~1,000 items) into SQLite cache.db with API pacing (>=1.0s AniList, >=1.1s
+  Jikan), paused during video playback or standby.
+• Cross-Page Multi-Dimensional Sorting: Sorts merged multi-page windows by Default, Date,
+  Episode, or Rating (Ascending or Descending) with unrated/missing items placed at the bottom,
+  solving the issue of higher-rated items falling on subsequent pages.
+• Dual Display Modes: Mode 0 ("Paged") provides sliced navigation with inline [Filter List
+  by Text...] and [Clear Filter] actions; Mode 1 ("All Pre-Cached Items") loads all pre-cached
+  entries into Kodi's container for instant C++ native side-blade filtering.
+• Kodi Native Sort Method Synchronization: Registers SORT_METHOD_NONE first in draw_items()
+  to preserve API rankings while exposing native Date, Rating, Episode, and Playcount sorts.
+• Hardened Metadata & VideoInfoTags: setRating handles scalar scores and dictionaries;
+  setEpisode supports episode, episodes, and total_episodes counts.
+
+================================
+         KANSO v6.0.10 - TITLE ISOLATION, CANDIDATE SCORING & FILTERING
+================================
+
+[ Title Isolation • Heuristic Scoring • Derivative Rejection • Autoplay Tiering ]
+• Release Title Isolation & Episode Boundary Detection: Implemented isolate_show_title
+  and clean_title_for_matching in source_utils.py reliably stripping release groups,
+  codecs, resolutions, and file extensions while decoupling episode numbering across
+  hyphenated (- 01), space (Title 01), dot (Title.E01), S##E##, and Part notations.
+• Unified 0–200 Heuristic Candidate Scoring Engine: Replaced naive substring matching
+  with calibrated score_title_candidate prioritizing exact canonical/alias titles (>= 140)
+  and approved release descriptors (>= 110), while penalizing derivative series (<= 40)
+  and enforcing strict word-boundary token equality on ultra-short titles (<= 8 chars).
+• Derivative Title Elimination (Monster vs. Re:Monster): Fixed false-positive collisions
+  for short anime titles like "Monster" matching derivative shows ("Re:Monster", "Monster
+  Musume", "Monster Hunter") or unrelated episode titles containing the query word.
+• 4-Tier Autoplay Relevance Gating: Enhanced sortSources in pages/__init__.py to group
+  sources into 4 relevance tiers before quality/size ordering, ensuring genuine releases
+  rank #1 over higher-resolution derivative releases and protecting SmartPlay autoplay.
+• Scraper Modernization (All 7 Providers): Standardized candidate ranking and cutoffs
+  across HiAnime, GogoAnime, AnimePahe, AniKoto, WatchNixtoons2, AnimeTosho, and Nyaa.
+• 576-Title Comprehensive Dataset & Hermetic Regression Suite: Compiled a deduplicated
+  dataset spanning the Top 100 and Top 50 across 18 genres, verified via a 5-gate
+  hermetic test suite achieving 100% precision and recall across 4,379 candidate variations.
+
+
+================================
+         KANSO v6.0.9 - GOGOANIME (ANITAKU) REACTIVATION & MODERNIZATION
+================================
+
+[ GogoAnime Reactivation • Active Mirror Architecture • Multi-Server Embed Parsing ]
+• GogoAnime / Anitaku Scraper Modernization: Reactivated dormant GogoAnime scraper in
+  _EMBED_MODULES and updated primary canonical domain to active mirror (https://gogoanime.me/)
+  with fallback mirror rotation.
+• Native HTML Search & Zero-soupsieve: Replaced dead ajax.gogocdn.net endpoints with native
+  search.html parsing via Beautiful Soup .find()/.find_all(), with automatic MALSync fallback.
+• Multi-Server Embed Normalization: Added canonical normalization mapping modern GogoAnime
+  server classes (anime -> vidcdn, streamwish, mp4upload, doodstream, filemoon) to ensure
+  all enabled embed servers are collected without premature break.
+• Category Page Fallback: Added automatic fallback to #episode-items on category pages for
+  specials, movies, and non-standard episode URL schemes.
+• Sub & Dub Preference Precision: Integrated Unicode quote normalization, alias scoring,
+  and user source setting (general.source) filtering to isolate SUB vs DUB streams cleanly.
+• Schema & Settings Verification: Enabled provider.gogo and provider.gogoalt in settings.xml
+  with updated strings in strings.po ("GogoAnime (Anitaku)").
+
+
+================================
+         KANSO v6.0.8 - UNICODE QUOTE NORMALIZATION & SCRAPER MATCHING
+================================
+
+[ Unicode Quote Normalization • HiAnime MegaCloud Matching • Title Disambiguation ]
+• Unicode Quote & Punctuation Normalization: Added robust normalization in HiAnime
+  (_normalize_title_text, _score_candidate, _search_keywords) and AnimePahe (_normalize_title)
+  converting curly/Unicode quotes (’ ‘ ‚ ‛ ´ ′ ” “ „ ‟) to standard ASCII (' ") and em/en
+  dashes (— –) to standard hyphens (-).
+• HiAnime Accurate Series Resolution: Eliminates string matching failures on titles with
+  apostrophes (e.g., "Frieren: Beyond Journey’s End"). Ensures the main series (ID 481)
+  scores highest (330 vs 10) instead of falling back to mini-anime or spinoffs, reliably
+  returning HD-1 (MegaCloud) stream candidates.
+• Search Keyword Diversity: HiAnime query generator now dispatches both raw metadata titles
+  and normalized ASCII variants to maximize scraper index hit rates.
+
+
+================================
+         KANSO v6.0.7 - FLARESOLVERR DIRECT HTML & ZERO-SOUPSIEVE
+================================
+
+[ Direct HTML (JA3/JA4 Bypass) • Zero-Soupsieve Gate • WCO 2026 Protocol • WAF Fail-Fast ]
+• Zero-soupsieve Beautiful Soup Parsing: Converted all CSS selector calls across scrapers
+  (HiAnime, Nyaa, GogoAnime, AnimeKAI) to native .find()/.find_all(), eliminating runtime
+  NotImplementedError inside Kodi. Added permanent AST lint check forbidding .select().
+• FlareSolverr Direct HTML Return (JA3/JA4 Bypass): Upgraded cfcookie/ddgcookie to return
+  solved HTML directly from headless Chromium (returnOnlyCookies: False), completely
+  bypassing Cloudflare JA3/JA4 TLS fingerprint mismatch on Python urllib. Added support for
+  modern DDoS-Guard tokens (__ddg1_ to __ddg10_).
+• Hard WAF Fast-Fail & Turnstile Cooldown: Added immediate <400ms skip for unsolvable
+  Cloudflare IP bans (Attention Required! | Cloudflare) and 600s negative caching on
+  unsolvable interactive hosts.
+• WatchNixtoons2 2026 Protocol & Memory Protection: Implemented complete 2026 WCO player
+  handshake (PHPSESSID -> pre-init.js?v2 -> ad-verify -> 5.2s waitForAbort -> video-js-old.php)
+  skipping vhs paywall iframes. Added Range: bytes=0-0 to redirect resolution to avoid
+  buffering full video files into memory. Sequentialized SUB then DUB to prevent IP session
+  invalidation (HTTP 503 Servers Busy).
+• Lazy Stream Prefetch & Connectivity Probes: Stream verification in Resolver probes CDN
+  streams directly first, speeding up stream resolution by 37x (96ms vs 3575ms). Upgraded
+  is_internet_available to probe TCP 443 across HTTPS CDNs, preventing false offline triggers
+  on NextDNS/firewalled networks.
+• Airing Calendar & Lifecycle: Set isFolder=False for airing_calendar and ensured clean
+  del dlg disposal inside try...finally after modal display.
+
+
+================================
+         KANSO v6.0.6 - AST GUARDRAIL GATES & DEFENSIVE DECODING
+================================
+
+[ Static CI AST Gates • Universal Safe JSON • Immediate Teardown Abort Exits ]
+• Universal Defensive JSON Decoding: Migrated all 23 residual direct json.loads() call
+  sites across embed extractors (ok.ru, VOE, GoLoad, MegaPlay, MegaCloud), scrapers
+  (AnimeKAI, GogoAnime, HiAnime, PirateBay), AniList, ffprobe, and SQLite deserializers
+  to control.loads_json() / control.safe_json(), preventing crashes on malformed HTML/CF
+  challenge payloads.
+• Immediate Shutdown & Startup Abort Responsiveness: Eliminated all unchecked standalone
+  waitForAbort() calls in WatchlistPlayer.keepAlive(), TMDbHelper playback notifications,
+  and Premiumize OAuth slow_down polling so Kodi exits immediately without firing
+  post-abort notifications or loops.
+• Automated AGENTS.md Static AST Lint Gates: Expanded test_ast_integrity and WindowXML
+  static AST suites (578 passing tests) to block unchecked waitForAbort() calls, direct
+  json.loads() outside control.py, mutable defaults, legacy super(), raw print(), and
+  WindowXML double event dispatch.
+
+
+================================
+              KANSO v6.0.5 - ARCHITECTURE & SUBSYSTEM HARDENING
+================================
+
+[ Memory Safeguards • WindowXML Single Dispatch • Scraper & Debrid Resilience ]
+• 64KB Window Property Guard & SQLite Review Cache: Enforced a strict 64KB ceiling on
+  Kodi C++ window properties to prevent low-RAM heap fragmentation, and offloaded
+  multi-entry user review caches to SQLite WAL cache.db.
+• WindowXML Single Event Dispatch & Focus Stability: Eliminated duplicate Action ID 7/100
+  routing from onAction() across 11 dialogs and implemented in-place ListItem updates
+  in DownloadManager so list focus is never evicted.
+• Native Kodi 22 Demuxer Chapter Priority: Prioritized direct Player.GetChapters JSON-RPC
+  queries on playback start ahead of external AniSkip waits, decoupled from ffprobe.
+• Scraper Genericity & Mirror Retention: Dynamized embed API origins in WatchNixtoons2
+  and retained all candidate stream mirrors in GogoAnime for multi-server failover.
+• Debrid Transport, 429 Jitter & Proactive OAuth: Added float timeout precision, jittered
+  429 Retry-After backoff with immediate abort exit across all debrid clients, proactive
+  300s OAuth token refresh checks, and SQLite read-only URI pooling for mappings.db.
+
+
+================================
+                    KANSO v6.0.4 - UPSTREAM PARITY & ACCURACY
+================================
+
+[ TMDbHelper Integration • Season & Episode Mapping • Project Governance ]
+• TMDbHelper Season/Episode Mapping Match: Integrated upstream PR #500 innovation.
+  When playing episodes via TMDbHelper, Otaku now evaluates TMDb and TVDb season
+  layouts against mappings.db before falling back to fuzzy title matching, correctly
+  resolving multi-part seasons and absolute-numbered anime (e.g. One Piece, Naruto).
+• Workspace Governance & Rules Distribution: Packaged AGENTS.md directly in the
+  repository to enforce non-degradation invariants and domain-agnostic scraper design.
+
+
+================================
+                    KANSO v6.0.3 - DYNAMIC EMBED PROVIDERS
+================================
+
+[ Scraper Resilience • Generic Domain Decoding • Multi-Host Failover ]
+• Generalized Server Hash Decoding: Removed hardcoded restriction to 'megaplay.buzz' in
+  HiAnime's server hash decoder. All valid streaming hosts returned in base64 hashes
+  (such as zokoanime.video and future providers) are now parsed and evaluated.
+• Multi-Candidate Server Failover: Candidate servers for both SUB and DUB streams are now
+  evaluated in priority order. If one host fails or is unreachable, Otaku automatically
+  falls back to alternate servers without returning empty source sets.
+• Dynamic Embed API Extraction: Updated the embed extractor to dynamically target the
+  origin host of the embed URL for player source endpoints rather than forcing megaplay.buzz.
+
+
+================================
+                    KANSO v6.0.2 - CODE HARDENING & INTEGRITY
+================================
+
+[ Architecture Hardening • Single Source of Truth • Schema Integrity ]
+• _SettingsProxy Defensive Getters: Hardened all SettingsProxy getter methods (getInt,
+  getBool, getNumber, getString, etc.) with defensive exception handling and defaults.
+• Top-Level Module Import Fallback: Added resilient fallback defaults for xbmcaddon.Addon()
+  at control.py module initialization, preventing transient startup failures during updates.
+• Dynamic Embed Skip-Time Registry: Unified EMBED_SKIP_PREFIXES as a single source of
+  truth derived from active _EMBED_MODULES, eliminating hardcoded provider drift.
+• Debrid Diagnostics Mapping: Corrected debrid settings mapping in Tools Diagnostics to
+  query {service}.enabled instead of non-existent provider.{service} keys.
+• Enhanced AST Schema Verification: Expanded test suite to audit all setting getters/setters
+  and added explicit dynamic schema verification for skip times, debrid, and watchlists.
+
+
+================================
+                    KANSO v6.0.1 - EMERGENCY HOTFIX
+================================
+
+[ Hotfix: Scraper Initialization Freeze & Kodi 22 Setting Hardening ]
+• Scraper Initialization Fix: Removed legacy defunct 'aniwave' prefix from the embed
+  skip time initialization loop in pages/__init__.py and player.py.
+• Kodi 22 Setting Setter Resilience: Hardened control.py setters (setInt, setBool,
+  setString, setNumber) to gracefully handle undeclared setting exceptions, preventing
+  background scraper worker thread crashes and UI lockups on Kodi 22.
+
+
+================================
+                    KANSO v6.0.0 - MAJOR MILESTONE RELEASE
+================================
+
+[ Milestone v6.0.0 • Complete Codebase Maturity • Performance & Resilience ]
+
+Welcome to Kanso v6.0.0! This landmark milestone represents the culmination
+of comprehensive subsystem hardening, universal customization, and architectural
+modernization since forking from Goldenfreddy0703/Otaku v5.3.4 (with over 1,170 file
+changes and +39,000 additions cataloged in the root CHANGEREPORT.md).
+
+--------------------------------
+New in v6.0.0: Architecture Hardening & Code Maturity
+--------------------------------
+• Responsive Abort Loops in Playback: Replaced synchronous sleeps in playback
+  monitoring and skip-intro countdowns with non-blocking waitForAbort() loops.
+  Kodi shutdown, stream transitions, and manual aborts now respond instantaneously
+  with zero worker hangs or delayed process terminations.
+• Defunct Scraper Pruning: Fully stripped out dead scrapers (AniWave and AniMixPlay)
+  and their legacy settings from settings.xml and active source registries, saving
+  valuable worker threads, memory, and network bandwidth on defunct domains.
+• Universal Menu Customization Across All Categories: Completely revamped the
+  Menu Order & Customization interface into a native WindowXML dialog (menu_order.xml).
+  Provides Move Up, Move Down, Move to Top, Move to Bottom, Toggle Visibility, and
+  a single-click 'Toggle All On / Off' button across all 24 category menus (Main Menu,
+  Movies, TV Shows, TV Shorts, Specials, OVAs, ONAs, Music Videos for Main, Sub,
+  and Genre menus) with standardized "Main Menu Items" naming.
+• Strict 30-Second Scraper Timeout: Capped scraping timeouts add-on-wide to a strict
+  30-second ceiling across settings and concurrency coordinators, ensuring that slow
+  or unresponsive remote providers never freeze the scraping window.
+• Read-Only SQLite URI Connections: Enforced mode=ro URI mode on static databases
+  (info.db and mappings.db lookups) with isolated connection cache keys, guaranteeing
+  zero database lock contention between UI listings, scrapers, and sync threads.
+• Scraper Health Decoupled from Cloud CI: Scraper diagnostics are optimized for
+  local and residential/VPN execution, bypassing Cloudflare datacenter IP blocks,
+  while automated CI continues deterministic testing against 512+ offline tests.
+• Zero-Wait Stream Pre-Resolution & "Still Watching?" Binge Safeguards: Streamlined
+  background next-episode resolution (70% playback progress) and binge-watching
+  protections preventing unwatched playlist runaway.
+
+
+================================
+                    KANSO v5.8.1 - WHAT'S NEW & MILESTONES
+================================
+
+[ Changelog Reliability & Comprehensive Settings Engine Optimization ]
+
+Kanso v5.8.1 resolves the changelog update trigger and comprehensively
+wires and enforces all settings across Scraping, Cache, Playback, and Network:
+
+--------------------------------
+New in v5.8.1: Changelog Reliability & Comprehensive Settings Wiring
+--------------------------------
+• Reliable Changelog Display: Fixed root route detection and decoupled UI
+  version tracking from background service migrations, ensuring the changelog
+  reliably displays whenever the addon updates.
+• First-Time Setup Safeguard: Ensured fresh installs preserve the 'Show changelog
+  every update' setting enabled (Yes) for future releases.
+• Scraping Concurrency Workers: Scraper worker pool now dynamically obeys the
+  configured concurrency slider (scraper.concurrency.workers).
+• Early Torrent Termination: Added support for terminating scraping early when
+  torrent sources are detected (general.terminate.ontorrent).
+• Database & Cache TTL Controls: Cache durations across scrapers, metadata, and
+  airing calendar dynamically honor user-configured TTL values.
+• SQLite Engine PRAGMAs: Full user configuration for synchronous modes, RAM
+  cache size, MMAP limits, and in-memory temp tables.
+• SmartPlay Quality Continuity: Auto-play next episode prioritizes torrent and
+  hoster sources matching the previously selected resolution and release group.
+• Source Badges & Widget Delays: Respects colored badge suppression in source
+  selection and configurable widget load delays to prevent API rate limiting.
+
+================================
+                    KANSO v5.7.2 - WHAT'S NEW & MILESTONES
+================================
+
+[ Universal Watchlist & Debrid Auth Hardening • Zero-Failure Stability ]
+
+Kanso v5.7.2 delivers comprehensive hardening across all 4 watchlist flavors
+and 7 Debrid & Cloud providers, guaranteeing flawless setup and authentication:
+
+--------------------------------
+New in v5.7.2: Universal Watchlist & Debrid Auth Resilience
+--------------------------------
+• Full Watchlist Flavor Hardening: Validated and hardened AniList, MyAnimeList,
+  Kitsu, and Simkl with defensive parameter handling, empty-credential guards,
+  and graceful fallback for all API response types.
+• Universal QR Code Protection: Wrapped pyqrcode across all authentication modals
+  with automatic fallbacks so that missing graphics libraries or sandbox
+  restrictions never prevent users from seeing authorization URLs and codes.
+• Responsive Polling & Fast Cancellation: Modernized polling loops across
+  Real-Debrid, Premiumize, AllDebrid, Debrid-Link, and TorBox with 1-second ticks
+  and abort checks for instantaneous cancellation response.
+• Dialog Lifecycle Fix: Resolved Debrid-Link frozen dialog bug where the progress
+  modal was never closed on completion or timeout.
+• Automatic Provider Enablement: Authorizing any Debrid provider or Watchlist now
+  immediately activates that service in Kodi settings without requiring manual toggling.
+
+
+================================
+                    KANSO v5.7.0 - WHAT'S NEW & MILESTONES
+================================
+
+[ Kodi 22 (Piers RC) Ready • Universal Backwards Compatibility • Milestone v5.7.0 ]
+
+Welcome to Kanso v5.7.0! This milestone release introduces advanced playback
+and architecture modernizations inspired by Umbrella: zero-wait direct stream pre-
+resolution, an interactive "Still Watching?" binge safeguard, concurrency-safe request
+coalescing, provider-specific color palette branding, and an orphaned settings pruner.
+
+--------------------------------
+New in v5.7.0: Umbrella Architectural Adoptions & Playback Modernization
+--------------------------------
+• Zero-Wait Pre-Resolved Stream Handoff: During episode playback at 70% progress,
+  Otaku pre-scrapes the next episode and silently resolves the direct stream URL in the
+  background (resolve_silent). When the current episode finishes, playback of the next
+  episode starts instantly with 0 ms resolver lag and no dialog popups.
+• "Still Watching?" Binge Safeguard: Interactive StillWatchingXML countdown prompt
+  triggers after consecutive autoplayed episodes (default: 3 episodes, 30s timeout).
+  If unattended, it clears the playlist and pauses playback, protecting Debrid quotas
+  and preventing false watch history updates on AniList/MAL.
+• Concurrency-Safe Request Coalescing (get_coalesced): Eliminates SQLite database lock
+  collisions and redundant remote API requests when multiple Python invokers execute
+  simultaneously using micro-coordination SQLite locking with BEGIN IMMEDIATE.
+• Provider-Specific Color Palette Branding: Source selection lists now display vibrant
+  brand colors for each Debrid provider (Premiumize Purple, Real-Debrid Blue, TorBox
+  Orange, AllDebrid Green) and web embed sources for effortless scanning.
+• Orphaned Settings Pruner (clean_settings): Automatically sanitizes userdata
+  settings.xml upon version upgrades and provides a manual action button under
+  Settings -> Cache & Database to remove deprecated tags and eliminate Kodi 22 C++ warnings.
+
+================================
+                    KANSO v5.6.4 - WHAT'S NEW & MILESTONES
+================================
+
+[ Kodi 22 (Piers RC) Ready • Universal Backwards Compatibility • Milestone v5.6.3 ]
+
+Welcome to Kanso v5.6.3! This release delivers scraper resilience fixes across
+torrent and embed providers, adds dictionary yield counting and provider expansion
+to the automated health monitor, and certifies 263 unit tests.
+
+--------------------------------
+New in v5.6.3: Scraper Resilience & Multi-Provider Health Monitor
+--------------------------------
+• Scraper Resilience Hardening: Guarded AnimeTosho and WatchNixtoons2 against
+  NoneType exceptions when shows or episodes lack pre-cached metadata in local SQLite.
+• Automated Scraper Health Monitor: Expanded check_scraper_health.py to monitor all
+  10 providers (Nyaa, AnimeTosho, HiAnime, AnimePahe, AniKoto, AnimeKai, Gogoanime,
+  Torrentio, NekoBT, WatchNixtoons2) with accurate dict/list yield metrics.
+• Verified Embed & Debrid Streams: Validated AniKoto 1080p master HLS direct streams
+  with multi-language subtitles and intro/outro skips, alongside Premiumize debrid
+  torrent cache. 263/263 unit tests passing.
+
+--------------------------------
+New in v5.6.2: Scraper Hardening & Kodi 22 Feature Certification
+--------------------------------
+• Nyaa Batch Search Hardening: Guarded show metadata extraction during batch
+  and complete series searches against NoneType when shows are queried directly.
+• Certified 38/38 Subsystem Audits on Kodi 22: Passed 100% of route dispatches,
+  strict settings queries, SQLite WAL checks, and live Premiumize debrid stream
+  resolution (58 torrents / 39 cached streams).
+
+--------------------------------
+New in v5.6.1: Premiumize OAuth 2.0 & Device Enrollment
+--------------------------------
+• Progress Dialog Resilience: Guarded pyqrcode import and render routines so
+  missing modules or initial data directory states never prevent the authorization
+  progress dialog from rendering.
+• Instant QR Code Enrollment: Embedded user_code into the generated QR code URL
+  (https://www.premiumize.me/device?user_code=xxxx-xxxx), letting mobile devices
+  instantly navigate and confirm approval without manually typing the code.
+• Resilient Polling & HTTP 400 Handling: Fixed client response evaluation during
+  token polling so HTTP 400 authorization_pending, slow_down (+5s backoff), and
+  access_denied payloads properly update the countdown progress bar.
+• Account Expiration Hardening: Handled null and non-numeric premium_until
+  timestamps safely to avoid comparison errors during account status checks.
+
+--------------------------------
+Original Project Credit & Heartfelt Acknowledgement
+--------------------------------
+Kanso is built upon the incredible foundational work of Goldenfreddy0703
+and the original Team Otaku developers:
+  • Original Project: https://github.com/Goldenfreddy0703/Otaku
+  • Original Authors: Goldenfreddy0703, Team Otaku, and community contributors.
+We extend our deepest appreciation to Goldenfreddy0703 for creating the original
+Otaku add-on and architecture. All original licenses and contributor credits are
+proudly preserved.
+
+--------------------------------
+Major Highlights & Upgrades in v5.6.0
+--------------------------------
+
+1. Zero-Wait Fast-Path Background Pre-Caching
+   • Background pre-scraping at 70% playback progress now persists whole-episode
+     sorted sources with a 4-hour TTL directly into SQLite database cache.
+   • When starting the next episode (or auto-playing via SmartPlay), MetaBrowser
+     uses Fast-Path 2 to return the pre-cached stream immediately in 0.001s.
+   • Completely eliminates the scraping dialog (get_sources.xml) and stops
+     45-second UI freezes caused by unresponsive or failing scrapers.
+
+2. SmartPlay Web Embed Continuity (smartplay.prefer_same_embed)
+   • Hands-free binge watching on web embed providers (Anikoto/MegaPlay,
+     AnimePahe, HiAnime, etc.)!
+   • When you select an embed source for Episode 1, SmartPlay preserves your
+     chosen provider and audio language (Sub vs. Dub) across subsequent episodes.
+   • resolver.reorder_sources and pages.sortSources prioritize the matching
+     provider at index 0 and hand off directly to playback without prompting.
+
+3. Kodi 22 (Piers RC) Strict Settings Typing & Zero C++ Exceptions
+   • Kodi 22 strictly enforces declared setting types, throwing fatal C++
+     exceptions if an add-on touches an undeclared setting.
+   • All internal settings (dub.etag, mappings.etag, mappings.last_modified,
+     verify_ssl, last_played_source, last_watched_series, prefer_same_embed)
+     are now formally registered and typed in resources/settings.xml.
+   • Zero C++ setting exceptions across Kodi 20, Kodi 21, and Kodi 22 RC!
+
+4. SWIG Director Memory Leak Elimination
+   • Addressed Python invoker C++ SWIG wrapper leaks during playback transitions.
+   • WindowXMLDialog instances (SourceSelect, Resolver, SkipIntro, PlayingNext)
+     are explicitly tracked, closed, and unbound to prevent SwigDirector warnings
+     and memory accumulation during extended viewing sessions.
+
+5. Anikoto Scraper Hardening
+   • Fixed an issue where Anikoto aborted early if show records were not yet
+     indexed in the database.
+   • Added multi-tier fallbacks (shows_meta, episodes, synthetic IDs) so the
+     MegaPlay API endpoint is always queried.
+   • Scraper diagnostics elevated to info level for transparent troubleshooting.
+
+6. Upcoming Dub Release Date Badges (v5.5.20)
+   • For anime with upcoming dub releases, the exact dub broadcast date is
+     displayed right-aligned in the episode row (Label2) next to the watch icon.
+   • AnimeSchedule scraper parses ISO timezones and converts to your local time.
+
+7. Auto-Skip Chapter Resolution & Heuristics (v5.5.19)
+   • Evaluates embedded MKV/MP4 chapters with OP/ED confidence detection and a
+     90-second duration heuristic, preventing false skips during story prologues.
+
+8. Debrid Cache Availability Integrity (v5.5.21)
+   • Prevents false-negative cache poisoning by storing only confirmed positive
+     hashes in SQLite debrid_cache and generating fresh DMM request secrets.
+
+9. Multi-Option Cache & Maintenance System (v5.5.1)
+   • Context Menu "Clear Addon Cache" launches an interactive modal window.
+   • Selective Provider Cache clearing flushes torrents, embeds, season packs,
+     and debrid hashes without touching your watchlist or show metadata.
+
+10. 252 Automated CI Tests Harness (100% Error Catching)
+   • Comprehensive automated test suite in CI testing every subsystem: mock Kodi
+     environment, debrid resolvers, scrapers, indexers, windows, and lifecycles.
+
+================================
+Thank you for using Kanso! Enjoy seamless, zero-wait living-room streaming.
+================================
