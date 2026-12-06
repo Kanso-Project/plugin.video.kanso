@@ -1,3 +1,8 @@
+Changelog v1.0.0.piers.3 (2026-12-06):
+- Shared MegaCloud Module Split:
+  - Refactored ui/megacloud_extractor.py into a thin Kanso adapter importing kanso_megacloud from service.kanso.megacloud.
+  - Added service.kanso.megacloud dependency to addon.xml and removed duplicate resources/data/keys.json.
+
 Changelog v1.0.0 (2026-12-05):
 - Initial Kanso-Project Release:
   - Rebranded plugin.video.otaku.rpdev -> plugin.video.kanso v1.0.0, split from companion repos (service.kanso v1.0.0, context.kanso v1.0.0, service.subtitles.kanso v1.0.0), and migrated distribution to GitHub Releases + https://kanso-project.github.io/.
