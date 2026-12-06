@@ -103,6 +103,7 @@ GENERAL_SETTING_IDS = {
 }
 
 PROVIDERS_SETTING_IDS = {
+    "open_scraper_service_settings",
     "provider.nyaa",
     "provider.nyaaalt",
     "provider.animetosho",
@@ -113,6 +114,8 @@ PROVIDERS_SETTING_IDS = {
     "torrentio.config",
     "provider.bitsearch",
     "provider.piratebay",
+    "torrents.enable_all",
+    "torrents.disable_all",
     "provider.easynews",
     "embed.config",
     "provider.anikoto",
@@ -122,6 +125,16 @@ PROVIDERS_SETTING_IDS = {
     "provider.gogoalt",
     "provider.hianime",
     "provider.watchnixtoons2",
+    "embed.umbrella_direct_passthrough",
+    "embeds.enable_all",
+    "embeds.disable_all",
+    "http.enabled",
+    "http.host",
+    "http.port",
+    "debug.enabled",
+    "scraper.defaults",
+    "scraper.clear_cache",
+    "scraper.health_check",
     "providers.reset_category",
 }
 
@@ -612,6 +625,7 @@ MAINTENANCE_SETTING_IDS = {
     "changelog.version",
     "version",
     "service.migrated_from_plugin_v1",
+    "scraper.migrated_from_plugin_v1",
 }
 
 TESTED_SETTING_IDS = (
@@ -649,7 +663,8 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         cls.settings_xml_path = os.path.join(control.ADDON_PATH, 'resources', 'settings.xml')
         cls.service_settings_xml_path = os.path.join(control.SERVICE_ADDON_PATH, 'resources', 'settings.xml')
         cls.subtitle_settings_xml_path = os.path.join(control.SUBTITLE_ADDON_PATH, 'resources', 'settings.xml')
-        for p in (cls.settings_xml_path, cls.service_settings_xml_path, cls.subtitle_settings_xml_path):
+        cls.scraper_settings_xml_path = os.path.join(control.SCRAPER_ADDON_PATH, 'resources', 'settings.xml')
+        for p in (cls.settings_xml_path, cls.service_settings_xml_path, cls.subtitle_settings_xml_path, cls.scraper_settings_xml_path):
             if not os.path.exists(p):
                 raise FileNotFoundError(f"settings.xml not found at: {p}")
 
@@ -659,15 +674,18 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         cls.service_root = cls.service_tree.getroot()
         cls.subtitle_tree = ET.parse(cls.subtitle_settings_xml_path)
         cls.subtitle_root = cls.subtitle_tree.getroot()
+        cls.scraper_tree = ET.parse(cls.scraper_settings_xml_path)
+        cls.scraper_root = cls.scraper_tree.getroot()
 
         cls.declared_settings = {}
-        for root_el in (cls.root, cls.service_root, cls.subtitle_root):
+        for root_el in (cls.root, cls.service_root, cls.subtitle_root, cls.scraper_root):
             for s in root_el.findall('.//setting'):
                 sid = s.get('id')
                 if sid:
                     cls.declared_settings[sid] = s
 
         cls.action_pattern = re.compile(r'plugin://plugin\.video\.kanso/([^"\'\)\s]+)')
+        cls.scraper_script_pattern = re.compile(r'plugin://service\.scraper\.kanso/\?([^"\'\)\s]+)')
 
     def setUp(self):
         control._settings_cache.clear()
@@ -719,7 +737,18 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         data_elem = s.find('data')
         dtext = data_elem.text if data_elem is not None else ''
         m = self.action_pattern.search(dtext)
-        self.assertIsNotNone(m, f"Action setting '{sid}' does not contain a valid RunPlugin route: {dtext}")
+        if m is None:
+            ms = self.scraper_script_pattern.search(dtext)
+            self.assertIsNotNone(ms, f"Action setting '{sid}' does not contain a valid RunPlugin route: {dtext}")
+            import importlib.util
+            scraper_default_path = os.path.join(control.SCRAPER_ADDON_PATH, 'scraper_default.py')
+            spec = importlib.util.spec_from_file_location('_kanso_scraper_default_test', scraper_default_path)
+            scraper_default = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(scraper_default)
+            with self._get_action_mock_context():
+                res = scraper_default.dispatch(ms.group(1))
+                self.assertIsNotNone(res)
+            return
 
         url_part = m.group(1)
         parsed = urlparse(url_part)
@@ -790,16 +819,16 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         across plugin.video.kanso, service.kanso, and service.subtitles.kanso,
         ensuring 0 omitted settings.
         """
-        self.assertEqual(len(self.declared_settings), 524, f"Expected 524 declared settings, got {len(self.declared_settings)}")
-        self.assertEqual(len(TESTED_SETTING_IDS), 524, f"Expected 524 tested settings in registry, got {len(TESTED_SETTING_IDS)}")
+        self.assertEqual(len(self.declared_settings), 538, f"Expected 538 declared settings, got {len(self.declared_settings)}")
+        self.assertEqual(len(TESTED_SETTING_IDS), 538, f"Expected 538 tested settings in registry, got {len(TESTED_SETTING_IDS)}")
         self.assertEqual(
             set(self.declared_settings.keys()), TESTED_SETTING_IDS,
-            "TESTED_SETTING_IDS does not match declared_settings across plugin + service + subtitles settings.xml"
+            "TESTED_SETTING_IDS does not match declared_settings across plugin + service + subtitles + scraper settings.xml"
         )
 
         # Assert individual category counts match expectations
         self.assertEqual(len(GENERAL_SETTING_IDS), 47)
-        self.assertEqual(len(PROVIDERS_SETTING_IDS), 20)
+        self.assertEqual(len(PROVIDERS_SETTING_IDS), 33)
         self.assertEqual(len(SCRAPING_SETTING_IDS), 16)
         self.assertEqual(len(CACHE_SETTING_IDS), 16)
         self.assertEqual(len(PLAYBACK_SETTING_IDS), 47)
@@ -809,7 +838,7 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         self.assertEqual(len(WATCHLIST_SETTING_IDS), 38)
         self.assertEqual(len(MENU_CUSTOMIZATION_SETTING_IDS), 73)
         self.assertEqual(len(CONTEXT_CUSTOMIZATION_SETTING_IDS), 17)
-        self.assertEqual(len(MAINTENANCE_SETTING_IDS), 122)
+        self.assertEqual(len(MAINTENANCE_SETTING_IDS), 123)
 
     # ── Category 1: General (45 settings) ──────────────────────────────────────
 
@@ -1504,7 +1533,7 @@ class TestAllSettingsOutcomes(unittest.TestCase):
             if lvl_elem is not None and lvl_elem.text and lvl_elem.text.strip() == '4':
                 level4_settings.append(sid)
 
-        self.assertEqual(len(level4_settings), 129, f"Expected 129 level 4 settings, found {len(level4_settings)}")
+        self.assertEqual(len(level4_settings), 130, f"Expected 130 level 4 settings, found {len(level4_settings)}")
 
         # Verify all legacy compatibility keys are present in level 4
         for legacy_key in LEGACY_LEVEL_4_KEYS:
@@ -1512,9 +1541,10 @@ class TestAllSettingsOutcomes(unittest.TestCase):
 
         # Verify clean_settings.get_active_setting_ids() keeps all declared settings (including legacy keys)
         active_ids = clean_settings.get_active_setting_ids(self.settings_xml_path)
-        self.assertEqual(len(active_ids), 433)
+        self.assertEqual(len(active_ids), 416)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.service_settings_xml_path)), 62)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.subtitle_settings_xml_path)), 29)
+        self.assertEqual(len(clean_settings.get_active_setting_ids(self.scraper_settings_xml_path)), 31)
         for legacy_key in LEGACY_LEVEL_4_KEYS:
             self.assertIn(legacy_key, active_ids)
 

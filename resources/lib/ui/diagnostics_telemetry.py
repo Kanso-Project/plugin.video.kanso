@@ -267,6 +267,7 @@ def collect_hub_snapshot(include_network=False, integrity_results=None, probe_re
         'plugin': str(getattr(control, 'ADDON_VERSION', '') or 'unknown'),
         'service': _get_companion_version(getattr(control, 'SERVICE_ADDON_ID', 'service.kanso'), getattr(control, 'SERVICE_ADDON', None)),
         'subtitles': _get_companion_version(getattr(control, 'SUBTITLE_ADDON_ID', 'service.subtitles.kanso'), getattr(control, 'SUBTITLE_ADDON', None)),
+        'scraper': _get_companion_version(getattr(control, 'SCRAPER_ADDON_ID', 'service.scraper.kanso'), getattr(control, 'SCRAPER_ADDON', None)),
         'context': _get_companion_version(getattr(control, 'CONTEXT_ADDON_ID', 'context.kanso'), getattr(control, 'CONTEXT_ADDON', None)),
     }
 

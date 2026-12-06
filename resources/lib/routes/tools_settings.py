@@ -15,6 +15,7 @@ __all__ = [
     'FANART',
     'SETTINGS',
     'OPEN_SERVICE_SETTINGS',
+    'OPEN_SCRAPER_SERVICE_SETTINGS',
     'CHANGE_LOG',
     'SOLVER_INST',
     'WIPE_ADDON_DATA',
@@ -196,6 +197,14 @@ def OPEN_SERVICE_SETTINGS(payload, params):
     """Open companion service.kanso settings (Cache, Maintenance, Solvers, Network, Debug)."""
     svc_id = getattr(control, 'SERVICE_ADDON_ID', 'service.kanso')
     control.xbmc.executebuiltin(f'Addon.OpenSettings({svc_id})')
+    return control.exit_code()
+
+
+@Route('open_scraper_service_settings')
+def OPEN_SCRAPER_SERVICE_SETTINGS(payload, params):
+    """Open companion service.scraper.kanso settings (Torrent & Embed providers, External API)."""
+    scr_id = getattr(control, 'SCRAPER_ADDON_ID', 'service.scraper.kanso')
+    control.xbmc.executebuiltin(f'Addon.OpenSettings({scr_id})')
     return control.exit_code()
 
 

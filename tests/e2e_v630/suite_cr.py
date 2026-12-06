@@ -1783,8 +1783,13 @@ class TestABITriAddonAndKodiParity(unittest.TestCase):
 
             settings_obj = xbmcaddon.Addon('plugin.video.kanso').getSettings()
             with self.assertRaises(TypeError) as ctx:
-                settings_obj.getInt('provider.nyaa')
-            self.assertIn("Setting 'provider.nyaa' is of type 'boolean'", str(ctx.exception))
+                settings_obj.getInt('general.smartplay')
+            self.assertIn("Setting 'general.smartplay' is of type 'boolean'", str(ctx.exception))
+
+            scraper_settings_obj = xbmcaddon.Addon('service.scraper.kanso').getSettings()
+            with self.assertRaises(TypeError) as ctx2:
+                scraper_settings_obj.getInt('provider.nyaa')
+            self.assertIn("Setting 'provider.nyaa' is of type 'boolean'", str(ctx2.exception))
 
     @tier(2)
     @feature('ABI')

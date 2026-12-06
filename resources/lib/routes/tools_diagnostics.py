@@ -400,6 +400,8 @@ def PROBE_SETTINGS(payload, params):
             addon_pairs.append((control.SERVICE_ADDON_ID, control.SERVICE_ADDON_PATH))
         if getattr(control, 'SUBTITLE_ADDON_PATH', '') and os.path.isdir(control.SUBTITLE_ADDON_PATH):
             addon_pairs.append((control.SUBTITLE_ADDON_ID, control.SUBTITLE_ADDON_PATH))
+        if getattr(control, 'SCRAPER_ADDON_PATH', '') and os.path.isdir(control.SCRAPER_ADDON_PATH):
+            addon_pairs.append((control.SCRAPER_ADDON_ID, control.SCRAPER_ADDON_PATH))
 
         settings = []
         errors = []

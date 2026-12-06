@@ -44,6 +44,7 @@ if __name__ == "__main__":
         _route_key = plugin_url.strip('/').split('/')[0] if plugin_url else ''
         _no_delay_routes = (
             'open_settings', 'open_service_settings', 'open_subtitle_service_settings',
+            'open_scraper_service_settings',
             'open_subtitle_settings', 'set_kodi_subtitle_service',
             'clear_cache', 'clear_history', 'change_log', 'instructions',
             'diagnostics_hub', 'system_health_diagnostics', 'backup_settings', 'restore_settings',
