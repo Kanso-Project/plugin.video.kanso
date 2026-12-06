@@ -354,8 +354,8 @@ class Anichart(BaseWindow):
         anime_id = selected_item.get('mal_id') or selected_item.get('id') or selected_item.get('route')
 
         # Fetch anime data to ensure it's cached
-        from resources.lib.OtakuBrowser import OtakuBrowser
-        OtakuBrowser().get_anime_data(anime_id)
+        from resources.lib.KansoBrowser import KansoBrowser
+        KansoBrowser().get_anime_data(anime_id)
 
         control.log(f"[ANICHART] Resolved anime_id: {anime_id}", "info")
 

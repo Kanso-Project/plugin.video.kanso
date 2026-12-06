@@ -508,7 +508,7 @@ def export_settings(scope: str, dest_dir: str) -> tuple[bool, str, int]:
         sub_ver = '1.1.0'
 
     payload = {
-        'otaku_backup_version': 2,
+        'kanso_backup_version': 2,
         'scope': scope,
         'timestamp': datetime.now().isoformat(),
         'addon_version': control.ADDON_VERSION,
@@ -596,6 +596,8 @@ def import_settings(scope: str, filepath: str) -> tuple[bool, int]:
             continue
 
         stype = meta['type'] if meta else 'string'
+        if sid in ('browser.api', 'meta.api') and str(val).strip().lower() == 'otaku':
+            val = 'kanso'
         set_typed_setting(sid, val, stype)
         applied_count += 1
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    Otaku Add-on - System, Memory Watermark, Web-PDB & Kodi 22 Power/CEC Helpers
+    Kanso Add-on - System, Memory Watermark, Web-PDB & Kodi 22 Power/CEC Helpers
     Extracted from ui/control.py (Wave 3) behind direct control.py re-exports
     while preserving dynamic mock/patch targets on control.*.
 """

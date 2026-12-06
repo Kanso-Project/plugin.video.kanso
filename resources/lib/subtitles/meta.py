@@ -259,7 +259,7 @@ def get_meta_from_player(
     languages_list: Optional[List[str]] = None,
     preferred_lang: Optional[str] = None,
 ) -> VideoMeta:
-    """Extracts VideoMeta from the active Kodi player instance and Otaku active-playback context."""
+    """Extracts VideoMeta from the active Kodi player instance and Kanso active-playback context."""
     title = ''
     tvshow = ''
     original_title = ''
@@ -270,7 +270,7 @@ def get_meta_from_player(
     mal_id = ''
     filename = ''
 
-    # 0. Active Otaku playback context (rich MAL/IMDb/Romaji/release filename metadata)
+    # 0. Active Kanso playback context (rich MAL/IMDb/Romaji/release filename metadata)
     active = get_active_playback_meta()
     local_episode = ''
     episode_offset = 0
@@ -370,7 +370,7 @@ def get_meta_from_player(
             except (ValueError, TypeError):
                 filename = f"{clean_show} - E{episode}.mkv"
 
-    # Preferred language from caller (Kodi DialogSubtitles) or Otaku/Kodi settings
+    # Preferred language from caller (Kodi DialogSubtitles) or Kanso/Kodi settings
     if preferred_lang is not None and str(preferred_lang).strip():
         pref_raw = str(preferred_lang).strip()
         pref_code = 'none' if pref_raw.lower() == 'none' else languages.to_iso639_1(pref_raw)
@@ -472,7 +472,7 @@ def get_meta_for_manual_search(
 
 
 def get_meta_from_dict(video_info: Dict[str, Any], mal_id: Optional[str] = None) -> VideoMeta:
-    """Builds VideoMeta from an Otaku video_info dictionary."""
+    """Builds VideoMeta from a Kanso video_info dictionary."""
     title = video_info.get('title') or video_info.get('name') or ''
     tvshow = video_info.get('tvshowtitle') or video_info.get('showtitle') or ''
     original_title = video_info.get('originaltitle') or video_info.get('OriginalTitle') or ''

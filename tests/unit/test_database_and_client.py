@@ -113,7 +113,7 @@ class TestDatabaseAndClient(unittest.TestCase):
         """database.get_database_stats generates formatted report with tables and sizes."""
         report = database.get_database_stats()
         self.assertIsInstance(report, str)
-        self.assertIn("OTAKU DATABASE & STORAGE TELEMETRY REPORT", report)
+        self.assertIn("KANSO DATABASE & STORAGE TELEMETRY REPORT", report)
         self.assertIn("Cache Database", report)
         self.assertIn("Footprint", report)
 
@@ -121,7 +121,7 @@ class TestDatabaseAndClient(unittest.TestCase):
         """database.get_scraper_metrics_report summarizes circuit breaker and provider cache."""
         report = database.get_scraper_metrics_report()
         self.assertIsInstance(report, str)
-        self.assertIn("OTAKU SCRAPER HEALTH & LATENCY DASHBOARD", report)
+        self.assertIn("KANSO SCRAPER HEALTH & LATENCY DASHBOARD", report)
         self.assertIn("Circuit Breaker Status", report)
 
     def test_clear_scraper_metrics(self):

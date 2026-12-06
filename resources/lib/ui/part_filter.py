@@ -113,7 +113,7 @@ def _words(text):
 
 
 def episode_title_words(mal_id, episode):
-    """Return significant words of the episode's own title from Otaku's episode DB."""
+    """Return significant words of the episode's own title from Kanso's episode DB."""
     if not mal_id or episode is None:
         return set()
     try:
@@ -203,7 +203,7 @@ def _has_chinese_hardsub(title_lower):
 
 
 def _user_wants_chinese():
-    """Check if the user has Chinese subtitles configured in Kodi or Otaku."""
+    """Check if the user has Chinese subtitles configured in Kodi or Kanso."""
     try:
         from resources.lib.subtitles.languages import get_preferred_subtitle_language
         pref_code = get_preferred_subtitle_language()

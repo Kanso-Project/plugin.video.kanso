@@ -247,7 +247,7 @@ class ExecutionTracer:
 
             if tool_id is not None:
                 self.monitoring_tool_id = tool_id
-                sys.monitoring.use_tool_id(tool_id, f'otaku_coverage_{tool_id}')
+                sys.monitoring.use_tool_id(tool_id, f'kanso_coverage_{tool_id}')
 
                 def on_py_start(code, offset):
                     fn = self._normalize_filename(code.co_filename)
@@ -450,7 +450,7 @@ def generate_text_summary(report, verbose=False):
     lines = []
     s = report['summary']
     lines.append("=" * 80)
-    lines.append("  OTAKU-RPDEV FUNCTION & MODULE COVERAGE AUDIT REPORT")
+    lines.append("  KANSO FUNCTION & MODULE COVERAGE AUDIT REPORT")
     lines.append("=" * 80)
     lines.append(f"  Total Source Files:       {s['total_source_files']}")
     lines.append(f"  Covered Source Files:     {s['covered_source_files']} ({s['module_coverage_pct']}%)")

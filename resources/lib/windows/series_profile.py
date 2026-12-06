@@ -296,7 +296,7 @@ class SeriesProfileDialog(BaseWindow):
         control.closeBusyDialog()
         self.setProperty('series_title', f"Series Playback Profile: {self.show_title}")
         self.setProperty('series_subtitle', f"MAL ID #{self.mal_id or '?'}  •  Customize per-show audio, subtitles, provider, and timing offsets")
-        self.setProperty('series_poster', self.poster_art or str(getattr(control, 'OTAKU_ICON', '') or ''))
+        self.setProperty('series_poster', self.poster_art or str(getattr(control, 'ADDON_ICON', '') or ''))
         self._update_preview_property()
 
         try:

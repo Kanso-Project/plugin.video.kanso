@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 from resources.lib.AniListBrowser import AniListBrowser, _apply_mal_picture_to_anime
 from resources.lib.MalBrowser import MalBrowser
-from resources.lib.OtakuBrowser import OtakuBrowser
+from resources.lib.KansoBrowser import KansoBrowser as OtakuBrowser
 from resources.lib.ui import control, database
 
 
@@ -76,12 +76,12 @@ class TestOtakuBrowserCoverage(unittest.TestCase):
         flattened = ob._flatten_mal_data_items({'data': [{'entry': [mal_item]}, mal_item]})
         self.assertGreaterEqual(len(flattened), 1)
 
-        with patch('resources.lib.OtakuBrowser.get_meta.collect_meta'), \
-             patch('resources.lib.OtakuBrowser.database.get_show', return_value=None), \
-             patch('resources.lib.OtakuBrowser.database.update_show') as mock_upd, \
-             patch('resources.lib.OtakuBrowser.database.get_show_meta', return_value={'art': json.dumps({'banner': 'b.jpg', 'thumb': ['t.jpg'], 'clearart': ['ca.png'], 'clearlogo': ['cl.png'], 'fanart': 'fa.jpg'})}), \
-             patch('resources.lib.OtakuBrowser.database.get_unique_ids', return_value={'tvdb_id': '42'}), \
-             patch('resources.lib.OtakuBrowser.database.get_anilist_enrichment_batch', return_value={52991: al_item}), \
+        with patch('resources.lib.KansoBrowser.get_meta.collect_meta'), \
+             patch('resources.lib.KansoBrowser.database.get_show', return_value=None), \
+             patch('resources.lib.KansoBrowser.database.update_show') as mock_upd, \
+             patch('resources.lib.KansoBrowser.database.get_show_meta', return_value={'art': json.dumps({'banner': 'b.jpg', 'thumb': ['t.jpg'], 'clearart': ['ca.png'], 'clearlogo': ['cl.png'], 'fanart': 'fa.jpg'})}), \
+             patch('resources.lib.KansoBrowser.database.get_unique_ids', return_value={'tvdb_id': '42'}), \
+             patch('resources.lib.KansoBrowser.database.get_anilist_enrichment_batch', return_value={52991: al_item}), \
              patch.object(ob, 'open_completed', return_value={'52991': 1}), \
              patch.object(ob, '_merge_offline_metadata_into_kodi_meta', side_effect=lambda mid, km: km):
             res_dict = {'data': [mal_item], 'pagination': {'has_next_page': False}}
@@ -106,8 +106,8 @@ class TestOtakuBrowserCoverage(unittest.TestCase):
         mal_item = _sample_mal_anime()
         ok_resp = MagicMock(ok=True, text='{}')
         ok_resp.json.return_value = {'data': {'mal_id': 52991}}
-        with patch('resources.lib.OtakuBrowser.client.get', return_value=ok_resp), \
-             patch('resources.lib.OtakuBrowser.client.post', return_value=MagicMock(ok=True, text='{"data":{"Page":{"ANIME":[]}}}', json=MagicMock(return_value={'data': {'Page': {'ANIME': []}}}))):
+        with patch('resources.lib.KansoBrowser.client.get', return_value=ok_resp), \
+             patch('resources.lib.KansoBrowser.client.post', return_value=MagicMock(ok=True, text='{"data":{"Page":{"ANIME":[]}}}', json=MagicMock(return_value={'data': {'Page': {'ANIME': []}}}))):
             self.assertEqual(ob.get_mal_base_res('https://api.jikan.moe/v4/anime/52991'), {'data': {'mal_id': 52991}})
             self.assertEqual(ob.get_anilist_base_res({'page': 1}), [])
 
@@ -119,13 +119,13 @@ class TestOtakuBrowserCoverage(unittest.TestCase):
                 return {'data': [{'relation': 'Sequel', 'entry': [rel_entry]}], 'pagination': {'has_next_page': False}}
             return {'data': mal_item}
 
-        with patch('resources.lib.OtakuBrowser.database.get', side_effect=_ob_db_get), \
-             patch('resources.lib.OtakuBrowser.get_meta.collect_meta'), \
-             patch('resources.lib.OtakuBrowser.database.get_show', return_value={'kodi_meta': '{}'}), \
-             patch('resources.lib.OtakuBrowser.database.get_show_meta', return_value=None), \
-             patch('resources.lib.OtakuBrowser.database.get_unique_ids', return_value={}), \
-             patch('resources.lib.OtakuBrowser.database.get_anilist_enrichment_batch', return_value={}), \
-             patch('resources.lib.OtakuBrowser.control.sleep'), \
+        with patch('resources.lib.KansoBrowser.database.get', side_effect=_ob_db_get), \
+             patch('resources.lib.KansoBrowser.get_meta.collect_meta'), \
+             patch('resources.lib.KansoBrowser.database.get_show', return_value={'kodi_meta': '{}'}), \
+             patch('resources.lib.KansoBrowser.database.get_show_meta', return_value=None), \
+             patch('resources.lib.KansoBrowser.database.get_unique_ids', return_value={}), \
+             patch('resources.lib.KansoBrowser.database.get_anilist_enrichment_batch', return_value={}), \
+             patch('resources.lib.KansoBrowser.control.sleep'), \
              patch.object(ob, 'open_completed', return_value={}):
             recs = ob.get_recommendations(100, 1)
             self.assertEqual(len(recs), 1)

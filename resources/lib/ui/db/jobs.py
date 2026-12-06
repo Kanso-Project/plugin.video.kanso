@@ -341,7 +341,7 @@ def remove_scrobble_retry(service_name, action, mal_id):
         return False
 
 def _pb_failover_key(mal_id, episode):
-    return f"otaku_pb_failover_{mal_id}_{episode}"
+    return f"kanso_pb_failover_{mal_id}_{episode}"
 
 def save_playback_failover_context(mal_id, episode, payload):
     """Store compact ordered source candidates and params in cache.db for mid-stream NF-11 failover."""

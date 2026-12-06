@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-pages/torrent_base.py - Shared Base Class for Otaku Torrent Scrapers
+pages/torrent_base.py - Shared Base Class for Kanso Torrent Scrapers
 ====================================================================
 Unifies duplicated deduplication, standardized torrent source dict construction,
 single-batch Debrid cache checking, byte-size formatting, title parsing, and
@@ -179,7 +179,7 @@ class TorrentScraperBase(BrowserBase):
         mark_batch_if_pack=False,
         extra_fields=None,
     ):
-        """Build a standardized Otaku torrent source dict from a raw provider item."""
+        """Build a standardized Kanso torrent source dict from a raw provider item."""
         name = res['name']
         source = {
             'release_title': name,

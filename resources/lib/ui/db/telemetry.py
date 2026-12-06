@@ -35,7 +35,7 @@ _METADATA_CACHE_TOKENS = (
 )
 
 def _all_database_specs():
-    """Return ordered list of all 6 Otaku SQLite database descriptors (label, path, is_static_ro)."""
+    """Return ordered list of all 6 Kanso SQLite database descriptors (label, path, is_static_ro)."""
     return [
         ('Cache Database', getattr(control, 'cacheFile', None), False),
         ('Watchlist & Metadata Sync', getattr(control, 'malSyncDB', None), False),
@@ -46,7 +46,7 @@ def _all_database_specs():
     ]
 
 def get_database_telemetry():
-    """Return structured telemetry across all 6 Otaku SQLite databases (sizes, pages, tables, rows)."""
+    """Return structured telemetry across all 6 Kanso SQLite databases (sizes, pages, tables, rows)."""
     entries = []
     total_storage = 0
     total_rows = 0
@@ -120,14 +120,14 @@ def get_database_telemetry():
 
 def get_database_stats():
     """
-    Generate structured telemetry report on all Otaku SQLite databases,
+    Generate structured telemetry report on all Kanso SQLite databases,
     table row counts, page allocations, and storage footprint.
     """
     telemetry = _db().get_database_telemetry()
 
     lines = []
     lines.append("═══════════════════════════════════════════════════════════════════")
-    lines.append("       OTAKU DATABASE & STORAGE TELEMETRY REPORT")
+    lines.append("       KANSO DATABASE & STORAGE TELEMETRY REPORT")
     lines.append("═══════════════════════════════════════════════════════════════════")
     lines.append("")
 
@@ -169,7 +169,7 @@ def get_database_stats():
 
     lines.append("───────────────────────────────────────────────────────────────────")
     lines.append(
-        f"Total Otaku Database Footprint: {_db()._format_db_bytes(telemetry['total_bytes'])} "
+        f"Total Kanso Database Footprint: {_db()._format_db_bytes(telemetry['total_bytes'])} "
         f"({telemetry['initialized_count']}/{telemetry['total_count']} DBs, {telemetry['total_rows']:,} rows)"
     )
     lines.append("═══════════════════════════════════════════════════════════════════")
@@ -428,7 +428,7 @@ def get_scraper_metrics_report():
     """
     lines = []
     lines.append("═══════════════════════════════════════════════════════════════════")
-    lines.append("       OTAKU SCRAPER HEALTH & LATENCY DASHBOARD")
+    lines.append("       KANSO SCRAPER HEALTH & LATENCY DASHBOARD")
     lines.append("═══════════════════════════════════════════════════════════════════")
     lines.append("")
 
@@ -566,7 +566,7 @@ def clear_scraper_metrics():
 
 def vacuum_all_databases():
     """
-    Run SQLite VACUUM and WAL checkpoints across all Otaku databases,
+    Run SQLite VACUUM and WAL checkpoints across all Kanso databases,
     reclaiming fragmented space and returning the total bytes reclaimed.
     """
     db_paths = [
@@ -599,7 +599,7 @@ def vacuum_all_databases():
 
 def check_database_integrity():
     """
-    Run PRAGMA integrity_check across all 6 Otaku SQLite databases.
+    Run PRAGMA integrity_check across all 6 Kanso SQLite databases.
     Returns (all_ok: bool, results: dict of {db_name: status_str}).
     """
     results = {}

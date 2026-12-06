@@ -118,7 +118,7 @@ def main():
     args = parser.parse_args()
 
     t0 = time.perf_counter()
-    with tempfile.TemporaryDirectory(prefix='otaku_branch_cov_') as tmpdir:
+    with tempfile.TemporaryDirectory(prefix='kanso_branch_cov_') as tmpdir:
         cov_json_path = os.path.join(tmpdir, 'coverage.json')
         cov_data_file = os.path.join(tmpdir, '.coverage')
         env = os.environ.copy()
@@ -172,7 +172,7 @@ def main():
     summary['duration_s'] = elapsed
 
     print("=" * 80)
-    print("  OTAKU-RPDEV LINE & BRANCH COVERAGE AUDIT REPORT (pytest-cov)")
+    print("  KANSO LINE & BRANCH COVERAGE AUDIT REPORT (pytest-cov)")
     print("=" * 80)
     print(f"  Tracked Source Files:  {summary['total_files']}")
     print(f"  Line Coverage:         {summary['covered_lines']:,} / {summary['statements']:,} ({summary['line_coverage_pct']:.2f}%)")

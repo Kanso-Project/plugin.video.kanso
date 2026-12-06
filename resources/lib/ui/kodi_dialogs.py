@@ -207,7 +207,7 @@ def yesnocustom_dialog(title, text, customlabel='', nolabel='', yeslabel='', aut
 def notify(title, text, icon=None, time=5000, sound=False):
     ctrl = _ctrl()
     if icon is None:
-        icon = ctrl.OTAKU_LOGO3_PATH
+        icon = ctrl.KANSO_LOGO3_PATH
     s = ctrl.sanitize_dialog_text
     xbmcgui.Dialog().notification(s(title), s(text), icon, time, sound)
 

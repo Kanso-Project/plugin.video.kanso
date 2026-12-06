@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    Otaku Add-on - Watch Progress Scrobble Dispatch, Resume Bookmarks & Trakt IDs
+    Kanso Add-on - Watch Progress Scrobble Dispatch, Resume Bookmarks & Trakt IDs
     Extracted from ui/player.py (Wave 3) behind backwards-compatible re-exports
     while preserving WatchlistPlayer state contracts and mock targets.
 """

@@ -236,10 +236,10 @@
             <group id="3" label="30128">
                 <setting id="browser.api" type="string" label="30129" help="30730">
                     <level>3</level>
-                    <default>otaku</default>
+                    <default>kanso</default>
                     <constraints>
                         <options>
-                            <option label="Kanso">otaku</option>
+                            <option label="Kanso">kanso</option>
                             <option label="Anilist">anilist</option>
                             <option label="MAL">mal</option>
                         </options>
@@ -261,7 +261,7 @@
                             <option label="jikanmoe">jikanmoe</option>
                             <option label="anidb">anidb</option>
                             <option label="kitsu">kitsu</option>
-                            <option label="otaku">otaku</option>
+                            <option label="Kanso">kanso</option>
                         </options>
                     </constraints>
                     <control type="spinner" format="string" />
@@ -309,7 +309,7 @@
                         <dependency type="visible">
                             <or>
                                 <condition operator="is" setting="browser.api">mal</condition>
-                                <condition operator="is" setting="browser.api">otaku</condition>
+                                <condition operator="is" setting="browser.api">kanso</condition>
                             </or>
                         </dependency>
                     </dependencies>
@@ -2046,7 +2046,7 @@
                             <and>
                                 <or>
                                     <condition operator="is" setting="browser.api">mal</condition>
-                                    <condition operator="is" setting="browser.api">otaku</condition>
+                                    <condition operator="is" setting="browser.api">kanso</condition>
                                 </or>
                                 <condition operator="is" setting="contentstatus.bool">true</condition>
                             </and>
@@ -2061,7 +2061,7 @@
                         <dependency type="visible">
                             <or>
                                 <condition operator="is" setting="browser.api">mal</condition>
-                                <condition operator="is" setting="browser.api">otaku</condition>
+                                <condition operator="is" setting="browser.api">kanso</condition>
                             </or>
                         </dependency>
                     </dependencies>
@@ -2085,7 +2085,7 @@
                             <and>
                                 <or>
                                     <condition operator="is" setting="browser.api">mal</condition>
-                                    <condition operator="is" setting="browser.api">otaku</condition>
+                                    <condition operator="is" setting="browser.api">kanso</condition>
                                 </or>
                                 <condition operator="is" setting="contentrating.bool">true</condition>
                             </and>

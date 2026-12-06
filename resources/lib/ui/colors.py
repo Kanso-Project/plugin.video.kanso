@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-colors.py - Otaku Provider Color Palette & Branding
+colors.py - Kanso Provider Color Palette & Branding
 ===================================================
 Defines consistent visual branding and HEX colors for Debrid and Embed providers
 across Source Select dialogs, list items, and player overlays.

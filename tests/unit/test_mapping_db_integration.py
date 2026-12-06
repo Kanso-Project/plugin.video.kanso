@@ -591,7 +591,7 @@ class TestMappingDbIntegration(unittest.TestCase):
 
             # 4. Playback Trakt namespace disambiguation: trakt_id=8630 resolves MOVIE 2264 for movie item_type
             played_movies = []
-            with patch('resources.lib.OtakuBrowser.OtakuBrowser.get_anime_data'), \
+            with patch('resources.lib.KansoBrowser.KansoBrowser.get_anime_data'), \
                  patch.object(playback, 'PLAY_MOVIE', side_effect=lambda u, p: played_movies.append(u)), \
                  patch('resources.lib.ui.control.monitor.waitForAbort', return_value=False):
                 playback.TMDB_HELPER('movie', {'actionArgs': json.dumps({'item_type': 'movie', 'trakt_id': 8630})})
@@ -628,7 +628,7 @@ class TestMappingDbIntegration(unittest.TestCase):
 
             # 1. OtakuAPI.get_simkl_id hits offline mappings.db with 0 HTTP requests
             api = OtakuAPI()
-            with patch('resources.lib.indexers.otaku.client.get', side_effect=AssertionError('unexpected HTTP call')):
+            with patch('resources.lib.indexers.kanso.client.get', side_effect=AssertionError('unexpected HTTP call')):
                 self.assertEqual(api.get_simkl_id(1001), 77001)
 
             # 2. endpoints.tmdb.getArt falls back to /find/{imdb_id}?external_source=imdb_id
@@ -743,7 +743,7 @@ class TestMappingDbIntegration(unittest.TestCase):
             conn2.close()
             database.close_all_connections(db_path)
             picked = []
-            with patch('resources.lib.OtakuBrowser.OtakuBrowser.get_anime_data'), \
+            with patch('resources.lib.KansoBrowser.KansoBrowser.get_anime_data'), \
                  patch.object(playback, 'PLAY_MOVIE', side_effect=lambda u, p: picked.append(u)), \
                  patch('resources.lib.ui.control.monitor.waitForAbort', return_value=False):
                 playback.TMDB_HELPER('movie', {'actionArgs': json.dumps({'item_type': 'movie', 'title': 'Classic Film Remake', 'year': 2024})})
