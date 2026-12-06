@@ -1,5 +1,5 @@
 ---
-name: otaku-teamwork-and-audit
+name: kanso-teamwork-and-audit
 description: >-
   End-to-end plugin.video.kanso engineering lifecycle combining /plan, /teamwork (or
   in-session fallback on quota/request), Stage 3 Adversarial Claim-to-Code Closure,

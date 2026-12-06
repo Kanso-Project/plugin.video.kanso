@@ -1,5 +1,5 @@
 ---
-name: otaku-testing-and-qa
+name: kanso-testing-and-qa
 description: >-
   Authoring, refactoring, and triaging high-signal offline tests across all 6
   plugin.video.kanso quad-addon testing silos using the default pytest runner,
@@ -46,7 +46,7 @@ Run all commands from `/mnt/sharedroot/projects/Kanso-Project/plugin.video.kanso
   - `tests/lint/test_ast_integrity.py`: Enforces `test_zero_circular_addon_dependencies` (acyclic 4-addon manifest graph) and `test_kanso_service_leaf_modules_zero_plugin_imports` (zero `resources.*` / 3rd-party imports across all **10** `kanso_service` leaf modules).
 - **2:1 Negative/Edge-to-Happy Quota for New Features (`NF-*`)**: For every happy-path test, include at least two negative/edge-case tests:
   - **Scrobble Queue Backoff (`NF-01`)**: Test `Retry-After` parsing/clamping, attempt increment on failed replay, and pruning after 5 attempts.
-  - **Widget & Non-Otaku Item Safety (`NF-02`)**: Test `InfoTagVideo.getUniqueIDs()` (`mal`/`mal_id`) fallback AND empty/non-Otaku `videodb://` items returning `[]`.
+  - **Widget & Non-Kanso Item Safety (`NF-02`)**: Test `InfoTagVideo.getUniqueIDs()` (`mal`/`mal_id`) fallback AND empty/non-Kanso `videodb://` items returning `[]`.
   - **Mappings `.bak` Rollback (`NF-05`)**: Test corrupted live `mappings.db` recovery from `.bak` on failed sync download, plus SHA-256 mismatch rejection.
   - **Scraper-Only `episode_offset` & Migration Idempotency (`NF-06`)**: Test `episode_offset` altering `actionArgs['episode']` while leaving `canonical_episode` / scrobble callbacks untouched, `SettingsBackup` round-trip, and `SyncDatabase()` adding missing columns via `_ensure_column_migrations()` even when `SCHEMA_VERSION` matches.
   - **SDH Tag Preservation & Drift Confirmation (`NF-07`/`NF-08`)**: Test ASS `{\an8}` override preservation during SDH tag stripping and `watchlist_drift_auditor` dry-run mutation counts + cancelled `yesno_dialog` (`MockDialog.yesno_response = False`) preventing bulk writes.

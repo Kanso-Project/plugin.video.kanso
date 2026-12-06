@@ -1,5 +1,5 @@
 ---
-name: otaku-release-and-verification
+name: kanso-release-and-verification
 description: >-
   Quad-addon lockstep pre-flight gate and automated GitHub Actions release pipeline
   for plugin.video.kanso (plugin.video.kanso, service.kanso,
@@ -37,7 +37,7 @@ python3 scripts/test_kodi_installs.py --versions 21 22 --mode hermetic
 
 ## 2. Quad-Addon Packaging, Staged `oxipng` Optimization & Dry-Run ZIP Audit
 Before tagging a release:
-1. Verify all **4 `addon.xml` manifests** (`plugin.video.kanso v6.11.0`, `service.kanso v1.3.4`, `service.subtitles.kanso v1.1.2`, `context.kanso v1.0.51`) form an acyclic DAG (`context.kanso` and `service.subtitles.kanso` import only `xbmc.python`; `service.kanso` imports only `xbmc.python` + standard Kodi script modules with zero intra-Otaku dependencies and zero plugin/3rd-party imports across all **10** `kanso_service` leaf modules), and confirm `plugin.video.kanso/addon.xml` lockstep `<import>` versions match all 3 companion manifests and `changelog.txt` headers.
+1. Verify all **4 `addon.xml` manifests** (`plugin.video.kanso v6.11.0`, `service.kanso v1.3.4`, `service.subtitles.kanso v1.1.2`, `context.kanso v1.0.51`) form an acyclic DAG (`context.kanso` and `service.subtitles.kanso` import only `xbmc.python`; `service.kanso` imports only `xbmc.python` + standard Kodi script modules with zero intra-Kanso dependencies and zero plugin/3rd-party imports across all **10** `kanso_service` leaf modules), and confirm `plugin.video.kanso/addon.xml` lockstep `<import>` versions match all 3 companion manifests and `changelog.txt` headers.
 2. **Staged PNG Optimization (`release.yml`)**: Prior to ZIP assembly, `.github/workflows/release.yml` copies all 4 add-ons into `dist/stage/` and executes lossless `oxipng -o 4 --strip safe` optimization via:
    ```bash
    python3 scripts/optimize_addon_assets.py --apply --target-dir dist/stage

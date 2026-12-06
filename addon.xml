@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.kanso" name="Kanso" provider-name="Kanso Project" version="1.0.0.omega.1">
+<addon id="plugin.video.kanso" name="Kanso" provider-name="Kanso Project" version="1.0.0.omega.2">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="script.module.beautifulsoup4"/>
@@ -7,9 +7,9 @@
     <import addon="script.module.web-pdb" optional="true"/>
     <import addon="script.module.inputstreamhelper"/>
     <import addon="script.module.pyqrcode"/>
-    <import addon="context.kanso" version="1.0.0.omega.1"/>
-    <import addon="service.subtitles.kanso" version="1.0.0.omega.1"/>
-    <import addon="service.kanso" version="1.0.0.omega.1"/>
+    <import addon="context.kanso" version="1.0.0.omega.2"/>
+    <import addon="service.subtitles.kanso" version="1.0.0.omega.2"/>
+    <import addon="service.kanso" version="1.0.0.omega.2"/>
   </requires>
   <extension library="default.py" point="xbmc.python.pluginsource">
         <provides>video</provides>
@@ -21,6 +21,7 @@
     <platform>all</platform>
     <disclaimer lang="en_GB">Kanso is free and open-source software free and open-source software. None of its code or resources may be sold or redistributed for commercial purposes.[CR]This add-on and its developers DO NOT host, create, or distribute any of the content displayed; it simply queries public websites. Users are responsible for adhering to all local laws.</disclaimer>
     <license>GPL-3.0-or-later</license>
+    <website>https://kanso-project.github.io/</website>
     <source>https://github.com/Kanso-Project/plugin.video.kanso</source>
     <assets>
       <icon>icon.png</icon>

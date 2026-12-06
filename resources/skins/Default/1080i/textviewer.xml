@@ -32,7 +32,7 @@
 					<align>left</align>
 					<aligny>bottom</aligny>
 					<aspectratio aligny="top">keep</aspectratio>
-					<texture>common/trans-goku.png</texture>
+					<texture>common/kanso-logo.png</texture>
 				</control>
 				<control type="label">
 					<top>40</top>

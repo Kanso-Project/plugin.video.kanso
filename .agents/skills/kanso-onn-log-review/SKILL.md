@@ -1,5 +1,5 @@
 ---
-name: otaku-onn-log-review
+name: kanso-onn-log-review
 description: >-
   Strictly read-only telemetry audit workflow for ONN 4K Pro (10.13.0.16) via
   scripts/audit_onn_logs.py, canonical concern taxonomy (C-06, C-11, C-14,

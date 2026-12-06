@@ -1,5 +1,5 @@
 ========================
-[B]KANSO v1.0.0.omega.1[/B]
+[B]KANSO v1.0.0.omega.2[/B]
 Initial Kanso-Project Release
 ========================
 
