@@ -261,9 +261,9 @@ kodi_advancedsettings_path = os.path.join(kodi_userdata_path, 'advancedsettings.
 
 # — Image / artwork paths —
 IMAGES_PATH = os.path.join(ADDON_PATH, 'resources', 'images')
-OTAKU_LOGO_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'trans-goku.png')
-OTAKU_LOGO2_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'trans-goku-small.png')
-OTAKU_LOGO3_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'trans-goku-large.png')
+OTAKU_LOGO_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'kanso-logo.png')
+OTAKU_LOGO2_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'kanso-logo-small.png')
+OTAKU_LOGO3_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'kanso-logo-large.png')
 try:
     _icons_theme = ADDON.getSetting("interface.icons") or ''
 except Exception:
