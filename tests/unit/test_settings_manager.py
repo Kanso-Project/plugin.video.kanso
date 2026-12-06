@@ -152,7 +152,7 @@ class TestSettingsManager(unittest.TestCase):
             with open(filepath, 'r', encoding='utf-8') as f:
                 data = json.load(f)
 
-            self.assertEqual(data.get('otaku_backup_version'), 2)
+            self.assertEqual(data.get('kanso_backup_version'), 2)
             self.assertIn('addon_versions', data)
             self.assertIn('service.kanso', data['addon_versions'])
             self.assertIn('service.subtitles.kanso', data['addon_versions'])

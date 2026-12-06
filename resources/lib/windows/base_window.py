@@ -128,7 +128,7 @@ class BaseWindow(xbmcgui.WindowXMLDialog):
         artwork_fanart_enabled = control.getBool('artwork.fanart')
         fanart = self.item_information.get('fanart')
         if not fanart or not artwork_fanart_enabled:
-            fanart = control.OTAKU_FANART
+            fanart = control.KANSO_FANART
         else:
             if isinstance(fanart, list):
                 if control.getBool('context.kanso.fanartselect') and self._mal_id:
@@ -159,9 +159,9 @@ class BaseWindow(xbmcgui.WindowXMLDialog):
 
         # Handle clearlogo with new artwork.clearlogo setting
         artwork_clearlogo_enabled = control.getBool('artwork.clearlogo')
-        clearlogo = self.item_information.get('clearlogo') or control.OTAKU_LOGO2_PATH
+        clearlogo = self.item_information.get('clearlogo') or control.KANSO_LOGO2_PATH
         if not artwork_clearlogo_enabled:
-            clearlogo = control.OTAKU_LOGO2_PATH
+            clearlogo = control.KANSO_LOGO2_PATH
         elif isinstance(clearlogo, list):
             if clearlogo:
                 # This shouldn't happen with new code, but handle legacy data
@@ -172,7 +172,7 @@ class BaseWindow(xbmcgui.WindowXMLDialog):
                     clearlogo = random.choice(clearlogo)
                     _artwork_cache[cache_key] = clearlogo
             else:
-                clearlogo = control.OTAKU_LOGO2_PATH
+                clearlogo = control.KANSO_LOGO2_PATH
         # If clearlogo is already a string (pre-selected), use it directly
 
         # Set properties in batch

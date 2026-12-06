@@ -447,8 +447,8 @@ def PLAY_MOVIE(payload, params):
     # Populate params with movie metadata from database if not already present
     # This ensures metadata is available even when playing from Information dialog
     if not params.get('name'):
-        from resources.lib.OtakuBrowser import OtakuBrowser
-        OtakuBrowser().get_anime_data(mal_id)
+        from resources.lib.KansoBrowser import KansoBrowser
+        KansoBrowser().get_anime_data(mal_id)
         anime_meta = database.get_show_meta(mal_id)
         anime_data = database.get_show(mal_id)
         if not anime_data or not anime_meta:
@@ -514,7 +514,7 @@ def _prefer_rows_by_year(rows, target_year):
 @Route('tmdb_helper')
 def TMDB_HELPER(payload, params):
     # --- Extract all relevant parameters from params and actionArgs ---
-    from resources.lib.OtakuBrowser import OtakuBrowser
+    from resources.lib.KansoBrowser import KansoBrowser
     from resources.lib.endpoints import tmdb
 
     action_args = params.pop('actionArgs', {})
@@ -608,7 +608,7 @@ def TMDB_HELPER(payload, params):
                         break
 
             if mal_id:
-                OtakuBrowser().get_anime_data(mal_id)
+                KansoBrowser().get_anime_data(mal_id)
 
                 if source_select:
                     control.setInt('general.playstyle.movie', 1)
@@ -669,7 +669,7 @@ def TMDB_HELPER(payload, params):
                     episode_num = match['episode_number']
                     matched_title = match['matched_title']
                     control.log(f"Matched MAL ID: {mal_id} for Episode {episode_num} titled '{matched_title}'")
-                    OtakuBrowser().get_anime_data(mal_id)
+                    KansoBrowser().get_anime_data(mal_id)
                     MetaBrowser.get_anime_init(mal_id)
 
                     if source_select:

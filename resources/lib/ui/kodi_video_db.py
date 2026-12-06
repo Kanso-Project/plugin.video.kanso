@@ -29,10 +29,11 @@ BOOKMARK_BADGE_FILES = {
     'post_credits': 'bookmark_post_credits.png',
 }
 
-OTAKU_BOOKMARK_THUMB_PATTERNS = (
+KANSO_BOOKMARK_THUMB_PATTERNS = (
     '%/resources/images/bookmarks/bookmark_%.png',
     '%\\resources\\images\\bookmarks\\bookmark_%.png',
 )
+OTAKU_BOOKMARK_THUMB_PATTERNS = KANSO_BOOKMARK_THUMB_PATTERNS
 
 
 def get_bookmark_badge_path(kind):
@@ -186,7 +187,7 @@ def sync_kodi_bookmarks(
         # Idempotent replace: remove only prior Kanso-owned type=0 rows for this idFile
         cur.execute(
             "DELETE FROM bookmark WHERE idFile = ? AND type = ? AND (thumbNailImage LIKE ? OR thumbNailImage LIKE ?)",
-            (id_file, BOOKMARK_TYPE_STANDARD, OTAKU_BOOKMARK_THUMB_PATTERNS[0], OTAKU_BOOKMARK_THUMB_PATTERNS[1]),
+            (id_file, BOOKMARK_TYPE_STANDARD, KANSO_BOOKMARK_THUMB_PATTERNS[0], KANSO_BOOKMARK_THUMB_PATTERNS[1]),
         )
 
         # Preserve any user-created manual type=0 bookmarks already on this file
@@ -288,7 +289,7 @@ def cleanup_kodi_bookmarks(
         if sweep_orphans:
             cur.execute(
                 "DELETE FROM bookmark WHERE type = ? AND (thumbNailImage LIKE ? OR thumbNailImage LIKE ?)",
-                (BOOKMARK_TYPE_STANDARD, OTAKU_BOOKMARK_THUMB_PATTERNS[0], OTAKU_BOOKMARK_THUMB_PATTERNS[1]),
+                (BOOKMARK_TYPE_STANDARD, KANSO_BOOKMARK_THUMB_PATTERNS[0], KANSO_BOOKMARK_THUMB_PATTERNS[1]),
             )
             deleted += max(0, int(cur.rowcount or 0))
 

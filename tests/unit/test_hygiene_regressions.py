@@ -115,7 +115,7 @@ class TestHygieneRegressions(unittest.TestCase):
             'studios': [],
         }
         captured = {}
-        with patch('resources.lib.OtakuBrowser.database.update_show', side_effect=lambda mid, payload: captured.setdefault('meta', payload)):
+        with patch('resources.lib.KansoBrowser.database.update_show', side_effect=lambda mid, payload: captured.setdefault('meta', payload)):
             ob.database_update_show(mal_res=mal_res, anilist_res=None)
         self.assertIn('2026', str(captured['meta']))
 

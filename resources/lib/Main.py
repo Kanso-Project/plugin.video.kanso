@@ -30,8 +30,9 @@ from resources.lib.WatchlistIntegration import add_watchlist
 BROWSER = MetaBrowser.BROWSER
 plugin_url = control.get_plugin_url(sys.argv[0])
 
-# --- Browser list routes (mal/otaku vs AniList format codes) ------------------
-_MAL_OTAKU_APIS = frozenset(('mal', 'otaku'))
+# --- Browser list routes (mal/kanso vs AniList format codes) ------------------
+_MAL_KANSO_APIS = frozenset(('mal', 'kanso', 'otaku'))
+_MAL_OTAKU_APIS = _MAL_KANSO_APIS
 
 _BROWSER_ROUTE_SUFFIXES = ('tv_show', 'movie', 'tv_short', 'special', 'ova', 'ona', 'music')
 
@@ -73,7 +74,7 @@ def _resolve_browser_format(route_prefix):
     pair = _suffix_route_mapping(route_prefix).get(base_key)
     if not pair:
         return None
-    return pair[0] if control.getStr('browser.api') in _MAL_OTAKU_APIS else pair[1]
+    return pair[0] if control.getStr('browser.api') in _MAL_KANSO_APIS else pair[1]
 
 
 def _draw_browser_page(browser_method, route_prefix, params):
@@ -91,7 +92,7 @@ def _draw_browser_page(browser_method, route_prefix, params):
             mp_settings = multipage.get_multipage_settings()
             precache_pages = mp_settings.get('precache_pages', 20)
             if precache_pages > 1:
-                provider = 'mal' if control.getStr('browser.api') in _MAL_OTAKU_APIS else 'anilist'
+                provider = 'mal' if control.getStr('browser.api') in _MAL_KANSO_APIS else 'anilist'
                 req_params = {'format': fmt, 'prefix': prefix}
                 database.enqueue_multipage_job(
                     provider=provider,
@@ -345,7 +346,7 @@ def add_next_up(items):
 
 
 def draw_anime_reviews_listing(mal_id, page, path, eps_watched):
-    """Build reviews listing via BROWSER (Jikan on mal/otaku, AniList on anilist)."""
+    """Build reviews listing via BROWSER (Jikan on mal/kanso, AniList on anilist)."""
     result = BROWSER.get_reviews_page(str(mal_id), int(page), path, eps_watched)
     if result is None:
         control.notify(control.ADDON_NAME, control.lang(30461))
@@ -356,7 +357,7 @@ def draw_anime_reviews_listing(mal_id, page, path, eps_watched):
         control.notify(control.ADDON_NAME, control.lang(30461))
         control.draw_items([], 'addons')
         return
-    database.cache_insert(f'otaku_reviews_{mal_id}', json.dumps(reviews))
+    database.cache_insert(f'kanso_reviews_{mal_id}', json.dumps(reviews))
     control.setGlobalProp('kanso.reviews.mal_id', str(mal_id))
     control.setGlobalProp('kanso.reviews.page', str(page))
     items = result.get('items') or []
@@ -466,7 +467,7 @@ def VIEW_REVIEW(payload, params):
         return control.exit_code()
     cached = ''
     if control.getGlobalProp('kanso.reviews.mal_id') == str(mal_id):
-        cache_row = database.cache_get(f'otaku_reviews_{mal_id}')
+        cache_row = database.cache_get(f'kanso_reviews_{mal_id}')
         if cache_row:
             cached = cache_row.get('value') if isinstance(cache_row, dict) else cache_row[1]
     if not cached:
@@ -671,7 +672,7 @@ def GENRES(payload, params):
     format = None
     base_key = plugin_url.split('/', 1)[0] + '//'
     if base_key in mapping:
-        format = mapping[base_key][0] if control.getStr('browser.api') in _MAL_OTAKU_APIS else mapping[base_key][1]
+        format = mapping[base_key][0] if control.getStr('browser.api') in _MAL_KANSO_APIS else mapping[base_key][1]
     if genres or tags:
         prefix = plugin_url.split('/', 1)[0]
         items = BROWSER.genres_payload(genres, tags, page, format, prefix)

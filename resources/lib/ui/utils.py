@@ -31,8 +31,8 @@ def _get_artwork_path(filename):
     if filename in _artwork_path_cache:
         return _artwork_path_cache[filename]
 
-    genre_path = os.path.join(control.OTAKU_GENRE_PATH, filename)
-    art_path = os.path.join(control.OTAKU_ICONS_PATH, filename)
+    genre_path = os.path.join(control.KANSO_GENRE_PATH, filename)
+    art_path = os.path.join(control.KANSO_ICONS_PATH, filename)
     result = genre_path if os.path.exists(genre_path) else art_path
     _artwork_path_cache[filename] = result
     return result

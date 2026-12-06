@@ -1,5 +1,5 @@
 """
-client.py - Otaku HTTP Client Plugin Adapter & Challenge Bypass Layer
+client.py - Kanso HTTP Client Plugin Adapter & Challenge Bypass Layer
 ======================================================================
 Wraps shared transport leaf `kanso_service.http_client` with plugin-bound
 `ConnectivityGate`, disk cookie storage (`control.dataPath`), and
@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 
 from resources.lib.ui import control
-from kanso_service import http_client as _http, sync as _otaku_sync
+from kanso_service import http_client as _http, sync as _kanso_sync
 from kanso_service.connectivity import (
     _DNS_ERROR_SUBSTRINGS,
     _DNS_ERRNOS,
@@ -747,4 +747,4 @@ _http.configure_hooks(
     ssl_context_fn=lambda verify=True: _get_ssl_context(verify=verify),
     request_fn=lambda *a, **kw: request(*a, **kw),
 )
-_otaku_sync.configure_hooks(http_get_fn=lambda url, **kw: get(url, **kw))
+_kanso_sync.configure_hooks(http_get_fn=lambda url, **kw: get(url, **kw))

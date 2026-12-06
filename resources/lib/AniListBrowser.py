@@ -412,7 +412,7 @@ class AniListBrowser(BrowserBase):
     def _normalize_anilist_review_node(node):
         user = node.get('user') or {}
         name = user.get('name') or 'Anonymous'
-        avatar = (user.get('avatar') or {}).get('large') or control.OTAKU_LOGO3_PATH
+        avatar = (user.get('avatar') or {}).get('large') or control.KANSO_LOGO3_PATH
         body = node.get('body') or node.get('summary') or ''
         body = re.sub(r'<br\s*/?>', '\n', body, flags=re.I)
         body = re.sub(r'<[^>]+>', '', body)
@@ -615,7 +615,7 @@ class AniListBrowser(BrowserBase):
                 'plot': preview,
                 'mediatype': 'video',
             }
-            art_url = user.get('images', {}).get('jpg', {}).get('image_url') or control.OTAKU_LOGO3_PATH
+            art_url = user.get('images', {}).get('jpg', {}).get('image_url') or control.KANSO_LOGO3_PATH
             items.append(utils.allocate_item(
                 title,
                 f'view_review/{mal_id}/{idx}/',

@@ -95,7 +95,7 @@ try:
     ADDON_NAME = _target_addon.getAddonInfo('name')
     ADDON_VERSION = _target_addon.getAddonInfo('version')
     ADDON_ICON = _target_addon.getAddonInfo('icon')
-    OTAKU_FANART = _target_addon.getAddonInfo('fanart')
+    KANSO_FANART = _target_addon.getAddonInfo('fanart')
     ADDON_PATH = _target_addon.getAddonInfo('path')
     dataPath = xbmcvfs.translatePath(_target_addon.getAddonInfo('profile'))
     del _target_addon
@@ -104,9 +104,10 @@ except Exception:
     ADDON_NAME = 'Kanso'
     ADDON_VERSION = '6.0.2'
     ADDON_ICON = ''
-    OTAKU_FANART = ''
+    KANSO_FANART = ''
     ADDON_PATH = xbmcvfs.translatePath(f'special://home/addons/{ADDON_ID}/')
     dataPath = xbmcvfs.translatePath(f'special://profile/addon_data/{ADDON_ID}/')
+OTAKU_FANART = KANSO_FANART
 
 try:
     _kodi_addon = xbmcaddon.Addon('xbmc.addon')
@@ -185,29 +186,29 @@ def _ensure_kanso_service_on_path():
 
 _ensure_kanso_service_on_path()
 from kanso_service import (  # noqa: E402
-    metrics as _otaku_metrics,
-    safe_json as _otaku_safe_json,
-    settings_proxy as _otaku_settings,
-    sync as _otaku_sync,
-    vfs as _otaku_vfs,
+    metrics as _kanso_metrics,
+    safe_json as _kanso_safe_json,
+    settings_proxy as _kanso_settings,
+    sync as _kanso_sync,
+    vfs as _kanso_vfs,
 )
 
-_SettingsProxy = _otaku_settings._SettingsProxy
-_AddonProxy = _otaku_settings._AddonProxy
-_WindowProxy = _otaku_settings._WindowProxy
-_PlayListProxy = _otaku_settings._PlayListProxy
-_ProgressDialogProxy = _otaku_settings._ProgressDialogProxy
-_MonitorProxy = _otaku_settings._MonitorProxy
+_SettingsProxy = _kanso_settings._SettingsProxy
+_AddonProxy = _kanso_settings._AddonProxy
+_WindowProxy = _kanso_settings._WindowProxy
+_PlayListProxy = _kanso_settings._PlayListProxy
+_ProgressDialogProxy = _kanso_settings._ProgressDialogProxy
+_MonitorProxy = _kanso_settings._MonitorProxy
 
-SERVICE_NATIVE_SETTING_IDS = _otaku_settings.SERVICE_NATIVE_SETTING_IDS
-SUBTITLE_NATIVE_SETTING_IDS = _otaku_settings.SUBTITLE_NATIVE_SETTING_IDS
-SERVICE_SETTING_IDS = _otaku_settings.SERVICE_SETTING_IDS
-SUBTITLE_SETTING_IDS = _otaku_settings.SUBTITLE_SETTING_IDS
+SERVICE_NATIVE_SETTING_IDS = _kanso_settings.SERVICE_NATIVE_SETTING_IDS
+SUBTITLE_NATIVE_SETTING_IDS = _kanso_settings.SUBTITLE_NATIVE_SETTING_IDS
+SERVICE_SETTING_IDS = _kanso_settings.SERVICE_SETTING_IDS
+SUBTITLE_SETTING_IDS = _kanso_settings.SUBTITLE_SETTING_IDS
 
-_UNSET_STAT = _otaku_settings._UNSET_STAT
-_SERVICE_SETTINGS_EPOCH_PROP = _otaku_settings._SERVICE_SETTINGS_EPOCH_PROP
+_UNSET_STAT = _kanso_settings._UNSET_STAT
+_SERVICE_SETTINGS_EPOCH_PROP = _kanso_settings._SERVICE_SETTINGS_EPOCH_PROP
 _last_service_settings_epoch = ''
-_SUBTITLE_SETTINGS_EPOCH_PROP = _otaku_settings._SUBTITLE_SETTINGS_EPOCH_PROP
+_SUBTITLE_SETTINGS_EPOCH_PROP = _kanso_settings._SUBTITLE_SETTINGS_EPOCH_PROP
 _last_subtitle_settings_epoch = ''
 _last_subtitle_settings_stat = _UNSET_STAT
 _last_subtitle_stat_check_ts = 0.0
@@ -261,16 +262,24 @@ kodi_advancedsettings_path = os.path.join(kodi_userdata_path, 'advancedsettings.
 
 # — Image / artwork paths —
 IMAGES_PATH = os.path.join(ADDON_PATH, 'resources', 'images')
-OTAKU_LOGO_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'kanso-logo.png')
-OTAKU_LOGO2_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'kanso-logo-small.png')
-OTAKU_LOGO3_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'kanso-logo-large.png')
+KANSO_LOGO_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'kanso-logo.png')
+KANSO_LOGO2_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'kanso-logo-small.png')
+KANSO_LOGO3_PATH = os.path.join(ADDON_PATH, 'resources', 'images', 'kanso-logo-large.png')
 try:
     _icons_theme = ADDON.getSetting("interface.icons") or ''
 except Exception:
     _icons_theme = ''
-OTAKU_ICONS_PATH = os.path.join(CONTEXT_ADDON_PATH, 'resources', 'images', 'icons', _icons_theme)
-OTAKU_GENRE_PATH = os.path.join(CONTEXT_ADDON_PATH, 'resources', 'images', 'genres')
-OTAKU_STUDIOS_PATH = os.path.join(CONTEXT_ADDON_PATH, 'resources', 'images', 'studios')
+KANSO_ICONS_PATH = os.path.join(CONTEXT_ADDON_PATH, 'resources', 'images', 'icons', _icons_theme)
+KANSO_GENRE_PATH = os.path.join(CONTEXT_ADDON_PATH, 'resources', 'images', 'genres')
+KANSO_STUDIOS_PATH = os.path.join(CONTEXT_ADDON_PATH, 'resources', 'images', 'studios')
+
+# Backward-compatible aliases for legacy OTAKU_* artwork constants
+OTAKU_LOGO_PATH = KANSO_LOGO_PATH
+OTAKU_LOGO2_PATH = KANSO_LOGO2_PATH
+OTAKU_LOGO3_PATH = KANSO_LOGO3_PATH
+OTAKU_ICONS_PATH = KANSO_ICONS_PATH
+OTAKU_GENRE_PATH = KANSO_GENRE_PATH
+OTAKU_STUDIOS_PATH = KANSO_STUDIOS_PATH
 
 # — Kodi GUI objects —
 dialogWindow = xbmcgui.WindowDialog
@@ -347,12 +356,12 @@ def log(msg, level="debug"):
     xbmc.log(f'{ADDON_NAME.upper()} ({HANDLE}): {sanitized}', level)
 
 
-_METRIC_TOKEN_RE = _otaku_metrics._METRIC_TOKEN_RE
+_METRIC_TOKEN_RE = _kanso_metrics._METRIC_TOKEN_RE
 
 
 def log_metric(event, level='info', **fields):
     """Emit a single-line structured KANSO_METRIC key=value telemetry marker via log()."""
-    line = _otaku_metrics.format_metric_line(event, **fields)
+    line = _kanso_metrics.format_metric_line(event, **fields)
     log(line, level=level)
     return line
 
@@ -393,7 +402,7 @@ def enabled_watchlists():
 #  Settings - Cached Getters & Setters
 # ═══════════════════════════════════════════════════════════════════════════
 
-_settings_router = _otaku_settings.SettingsRouter(state_host=sys.modules[__name__])
+_settings_router = _kanso_settings.SettingsRouter(state_host=sys.modules[__name__])
 
 _settings_target = _settings_router._settings_target
 bump_service_settings_epoch = _settings_router.bump_service_settings_epoch
@@ -457,8 +466,8 @@ def process_context():
     for s_id in context_settings:
         try:
             val_str = str(settings.getBool(s_id)).lower()
-            for prefix in ('context.otaku', 'context.kanso.testing', 'context.kanso'):
-                prop_id = s_id.replace('context.otaku', prefix)
+            for prefix in ('context.kanso', 'context.kanso.testing'):
+                prop_id = s_id.replace('context.kanso', prefix)
                 if homeWindow.getProperty(prop_id) != val_str:
                     homeWindow.setProperty(prop_id, val_str)
                 if s_id == 'context.kanso.markedaswatched':
@@ -513,12 +522,38 @@ kodi_get_setting = _kodi_dialogs.kodi_get_setting
 #  Session Lifecycle & Proxy Cleanup
 # ═══════════════════════════════════════════════════════════════════════════
 
+_LEGACY_API_MIGRATED_PROP = 'kanso.migrated_legacy_api'
+
+
+def migrate_legacy_api_settings(force=False):
+    """One-time upgrade shim: migrate stored browser.api/meta.api 'otaku' -> 'kanso'."""
+    try:
+        if not force and homeWindow.getProperty(_LEGACY_API_MIGRATED_PROP) == '1':
+            return False
+    except Exception:
+        pass
+    migrated = False
+    for sid in ('browser.api', 'meta.api'):
+        try:
+            if getSetting(sid) == 'otaku':
+                setSetting(sid, 'kanso')
+                migrated = True
+        except Exception:
+            pass
+    try:
+        homeWindow.setProperty(_LEGACY_API_MIGRATED_PROP, '1')
+    except Exception:
+        pass
+    return migrated
+
+
 def init_session():
     """Refresh session state (HANDLE, _directory_ended, companion settings epochs) on script entry."""
     global HANDLE, _directory_ended
     _directory_ended = False
     _sync_service_settings_epoch()
     _sync_subtitle_settings_epoch(force_stat=True)
+    migrate_legacy_api_settings()
     try:
         HANDLE = int(sys.argv[1])
     except (IndexError, ValueError):
@@ -527,14 +562,14 @@ def init_session():
 
 def release_kodi_proxies():
     """Release cached Kodi SWIG proxy handles (Window, Addon, Settings, PlayList, Monitor)."""
-    _otaku_settings.release_proxies((
+    _kanso_settings.release_proxies((
         progressDialog, homeWindow, playerWindow, playList,
         ADDON, CONTEXT_ADDON, SERVICE_ADDON, SUBTITLE_ADDON,
         settings, service_settings, subtitle_settings, monitor,
         _settings_router,
     ))
     try:
-        _otaku_sync.cleanup_proxies()
+        _kanso_sync.cleanup_proxies()
     except Exception:
         pass
 
@@ -563,7 +598,7 @@ def cleanup():
 #  Directory Listing - draw_items / bulk_dir_list / xbmc_add_dir
 # ═══════════════════════════════════════════════════════════════════════════
 
-clean_art_dict = _otaku_vfs.clean_art_dict
+clean_art_dict = _kanso_vfs.clean_art_dict
 
 _directory_ended = False
 
@@ -638,9 +673,9 @@ def safe_call(func, *args, default=None, log_msg='', **kwargs):
         return default
 
 
-_JSON_DEFAULT_SENTINEL = _otaku_safe_json._JSON_DEFAULT_SENTINEL
-safe_json = _otaku_safe_json.safe_json
-loads_json = _otaku_safe_json.loads_json
+_JSON_DEFAULT_SENTINEL = _kanso_safe_json._JSON_DEFAULT_SENTINEL
+safe_json = _kanso_safe_json.safe_json
+loads_json = _kanso_safe_json.loads_json
 
 
 def safe_next(iterable, default=None):
@@ -651,9 +686,9 @@ def safe_next(iterable, default=None):
         return default
 
 
-atomic_write_json = _otaku_vfs.atomic_write_json
-atomic_write_text = _otaku_vfs.atomic_write_text
-atomic_write_bytes = _otaku_vfs.atomic_write_bytes
+atomic_write_json = _kanso_vfs.atomic_write_json
+atomic_write_text = _kanso_vfs.atomic_write_text
+atomic_write_bytes = _kanso_vfs.atomic_write_bytes
 
 
 def print(string, *args):
@@ -676,4 +711,4 @@ def timeIt(func):
 
 
 # Wire plugin host hooks into kanso_service.sync leaf so dynamic test patches on control.* stay transparent
-_otaku_sync.configure_hooks(settings_host=sys.modules[__name__])
+_kanso_sync.configure_hooks(settings_host=sys.modules[__name__])

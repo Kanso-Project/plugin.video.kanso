@@ -302,7 +302,7 @@ class MalBrowser(BrowserBase):
         url = f"{self._BASE_URL}/seasons/{year}/{season}"
         airing = database.get(self.get_base_res, 24, url, params)
         control.log(
-            f"season browse (mal/otaku) {route_slug}: url={url} params={params} "
+            f"season browse (mal/kanso) {route_slug}: url={url} params={params} "
             f"api_items={len((airing or {}).get('data') or [])}", 'info')
 
         def peek_page(p):
@@ -501,7 +501,7 @@ class MalBrowser(BrowserBase):
                 'plot': preview,
                 'mediatype': 'video',
             }
-            art_url = user.get('images', {}).get('jpg', {}).get('image_url') or control.OTAKU_LOGO3_PATH
+            art_url = user.get('images', {}).get('jpg', {}).get('image_url') or control.KANSO_LOGO3_PATH
             items.append(utils.allocate_item(
                 title,
                 f'view_review/{mal_id}/{idx}/',
@@ -863,6 +863,7 @@ class MalBrowser(BrowserBase):
         return selected_genres_mal, selected_genres_anilist, selected_tags
 
     get_mal_base_res = get_base_res
+    process_kanso_view = process_mal_view
     process_otaku_view = process_mal_view
 
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-database.py - Otaku Database & Caching Layer (Domain Store Facade)
+database.py - Kanso Database & Caching Layer (Domain Store Facade)
 ==================================================================
 Thin backward-compatible facade re-exporting cohesive domain stores under
 `resources.lib.ui.db.*` so all production callers and test monkeypatches

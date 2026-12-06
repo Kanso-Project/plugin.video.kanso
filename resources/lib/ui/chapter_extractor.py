@@ -1,5 +1,5 @@
 """
-Pure-Python container chapter and skip time extraction for Otaku.
+Pure-Python container chapter and skip time extraction for Kanso.
 
 Zero external binaries: parses Matroska/WebM EBML and MP4/MOV ISO BMFF container
 chapters over seekable HTTP Range requests or local files without requiring ffprobe.

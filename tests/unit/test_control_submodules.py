@@ -54,7 +54,7 @@ class TestKodiDialogsSubmodule(unittest.TestCase):
     def test_notify_uses_dynamic_default_icon_and_sanitizes_inputs(self):
         mock_dlg = MagicMock()
         with patch('xbmcgui.Dialog', return_value=mock_dlg), \
-             patch.object(control, 'OTAKU_LOGO3_PATH', '/mock/logo3.png'):
+             patch.object(control, 'KANSO_LOGO3_PATH', '/mock/logo3.png'):
             kodi_dialogs.notify('Title\x00', 'Body\x07')
         mock_dlg.notification.assert_called_once_with('Title', 'Body', '/mock/logo3.png', 5000, False)
 

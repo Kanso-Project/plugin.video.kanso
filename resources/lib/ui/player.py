@@ -946,7 +946,7 @@ class WatchlistPlayer(player):
             filler_loader=self._load_merged_filler_map,
         )
 
-    def _ensure_otaku_playlist(self):
+    def _ensure_kanso_playlist(self):
         """Build or rebuild the Kanso playlist when Kodi's autoplaynextitem pre-populated it."""
         if not self.episodes or self.media_type != 'episode':
             return
@@ -983,6 +983,8 @@ class WatchlistPlayer(player):
                 'info'
             )
             self.build_playlist()
+
+    _ensure_otaku_playlist = _ensure_kanso_playlist
 
     def build_playlist(self):
         control.playerWindow.setProperty('kanso.playlist.built_mal_id', str(self.mal_id or ''))
@@ -1222,7 +1224,7 @@ class WatchlistPlayer(player):
             self._ensure_subtitles_available()
 
         # Handle different media types
-        self._ensure_otaku_playlist()
+        self._ensure_kanso_playlist()
 
         if self.media_type != 'movie':
             # Demuxer Chapter Fallback Chain:
