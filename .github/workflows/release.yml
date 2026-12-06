@@ -27,8 +27,8 @@ jobs:
           TAG="${GITHUB_REF_NAME:-}"
           BRANCH="main"
           case "$TAG" in
-            *+omega*|*-omega*|omega) BRANCH="omega" ;;
-            *+piers*|*-piers*|piers) BRANCH="piers" ;;
+            *+omega*|*-omega*|*.omega*|omega) BRANCH="omega" ;;
+            *+piers*|*-piers*|*.piers*|piers) BRANCH="piers" ;;
           esac
           gh repo clone Kanso-Project/service.kanso service.kanso -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/context.kanso context.kanso -- --depth=1 --branch "$BRANCH"
