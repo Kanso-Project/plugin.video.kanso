@@ -254,6 +254,16 @@ def clear_mirror_failures(url=None):
             control.homeWindow.clearProperty(_FAILED_MIRRORS_PROP)
         except Exception:
             pass
+        try:
+            from resources.lib.ui.megaplay_extractor import clear_dead_megaplay_cache
+            clear_dead_megaplay_cache()
+        except Exception:
+            pass
+        try:
+            from resources.lib.endpoints import malsync
+            malsync.clear_cache()
+        except Exception:
+            pass
 
 
 def mark_mirror_failure(url, cooldown=None):

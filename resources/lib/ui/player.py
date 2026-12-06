@@ -301,21 +301,37 @@ class WatchlistPlayer(player):
 
         def _process():
             try:
+                def _stopped():
+                    return bool(getattr(self, '_playback_stopped', False)) or control.abort_requested()
+
+                if _stopped():
+                    return
                 if self.provider in EMBED_SKIP_PREFIXES:
                     self.process_embed(self.provider)
+                if _stopped():
+                    return
                 self.process_aniskip()
+                if _stopped():
+                    return
                 if self.introdb_enable:
                     self.process_introdb()
+                if _stopped():
+                    return
                 if self.animeskip_enable:
                     self.process_animeskip()
+                if _stopped():
+                    return
                 self._skip_processed = True
                 self._publish_scene_markers()
             except Exception as e:
-                control.log(f'Error processing skip times: {e}', 'error')
+                if not getattr(self, '_playback_stopped', False):
+                    control.log(f'Error processing skip times: {e}', 'error')
             finally:
                 done_event.set()
 
-        threading.Thread(target=_process, daemon=True).start()
+        t = threading.Thread(target=_process, name="Kanso-SkipTimesThread", daemon=True)
+        self._skip_thread = t
+        t.start()
 
     @staticmethod
     def _clear_subtitle_sync_properties():
@@ -1098,13 +1114,42 @@ class WatchlistPlayer(player):
             if control.monitor.waitForAbort(5):
                 break
 
+    def _finalize_keepalive_cleanup(self):
+        """Signal background skip workers to stop and release SWIG proxies cleanly."""
+        self._playback_stopped = True
+        done_event = getattr(self, '_skip_done_event', None)
+        if done_event is not None and not done_event.is_set():
+            done_event.wait(timeout=1.5)
+        skip_thread = getattr(self, '_skip_thread', None)
+        if skip_thread is not None and skip_thread.is_alive():
+            skip_thread.join(timeout=0.5)
+        self._skip_thread = None
+
+        if getattr(self, 'vtag', None) is not None:
+            self.vtag = None
+        if getattr(self, '_monitor', None) is not None:
+            del self._monitor
+            self._monitor = None
+
+        # Clear pre-resolved stream properties only on explicit stop/error or single-item playback
+        # (never wipe fresh preResolved_* properties prepared by active mid-stream NF-11 failover).
+        if not getattr(self, '_failover_triggered', False) and (
+            getattr(self, '_user_stopped_or_errored', False) or playList.size() <= 1
+        ):
+            self._clear_preresolved_properties()
+
+        try:
+            control.release_kodi_proxies()
+        except Exception:
+            pass
+
     def keepAlive(self):
         # Monitor the Playback with optimized wait
         self._monitor = Monitor()
         for i in range(40):  # Increased attempts but shorter waits
             if self._monitor.playbackerror:
-                del self._monitor
                 self._cleanup_kodi_bookmarks()
+                self._finalize_keepalive_cleanup()
                 return control.log('playbackerror', 'warning')
             if self.isPlayingVideo() and self.getTotalTime() != 0:
                 break
@@ -1113,9 +1158,8 @@ class WatchlistPlayer(player):
 
         # Check if the player is playing a video
         if not self.isPlayingVideo():
-            if self._monitor:
-                del self._monitor
             self._cleanup_kodi_bookmarks()
+            self._finalize_keepalive_cleanup()
             control.log('Failed to start video playback', 'warning')
             return
 
@@ -1232,16 +1276,8 @@ class WatchlistPlayer(player):
                     break
                 xbmc.sleep(200)
 
-        # Cleanup
-        if self._monitor:
-            del self._monitor
-
-        # Clear pre-resolved stream properties only on explicit stop/error or single-item playback
-        # (never wipe fresh preResolved_* properties prepared by active mid-stream NF-11 failover).
-        if not getattr(self, '_failover_triggered', False) and (
-            getattr(self, '_user_stopped_or_errored', False) or playList.size() <= 1
-        ):
-            self._clear_preresolved_properties()
+        # Cleanup — signal background skip workers to stop before releasing SWIG proxies
+        self._finalize_keepalive_cleanup()
 
     # ── Skip Intro / Outro / Playing Next ──────────────────────────────
 

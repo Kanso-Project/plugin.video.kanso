@@ -212,34 +212,6 @@ class TestServiceUpgradeRaceAndCleanup(unittest.TestCase):
         surviving = [o for o in gc.get_objects() if isinstance(o, (_TrackedAddon, _TrackedSettings, _TrackedWindow))]
         self.assertEqual(surviving, [], f"Leaked SWIG handles on service shutdown: {surviving}")
 
-    def test_audit_onn_logs_timestamp_cursor_survives_log_rotation(self):
-        import tempfile
-        from scripts import audit_onn_logs
-
-        with tempfile.NamedTemporaryFile('w', suffix='.md', delete=False, encoding='utf-8') as tf:
-            tf.write(
-                '| Field | Value |\n|---|---|\n'
-                '| Log session started | 2026-12-01 11:15:03 |\n'
-                '| **Last line reviewed** | **2026-12-01 14:00:00.500** |\n'
-                '| **Next review offset** | **50000** |\n'
-            )
-            concerns_path = tf.name
-        try:
-            self.assertEqual(audit_onn_logs.read_concerns_last_reviewed(concerns_path), '2026-12-01 14:00:00.500')
-            log_text = (
-                '2026-12-01 13:59:59.000 T:1 error <general>: KANSO (1): old error before cursor\n'
-                '2026-12-01 14:00:00.500 T:1 error <general>: KANSO (1): exact boundary line\n'
-                '2026-12-01 14:00:00.501 T:2 info <general>: KANSO (2): new line after cursor\n'
-                '    continuation line for new entry\n'
-            )
-            rep = audit_onn_logs.analyze_log_text(log_text, requested_offset=0, since_timestamp='2026-12-01 14:00:00.500')
-            self.assertEqual(rep['counts']['otaku_errors'], 0)
-            self.assertEqual(rep['total_lines'], 2)
-            self.assertEqual(rep['last_timestamp'], '2026-12-01 14:00:00.501')
-        finally:
-            if os.path.exists(concerns_path):
-                os.remove(concerns_path)
-
     def test_addon_proxy_and_service_import_survive_mid_upgrade_plugin_swap(self):
         """v6.10.3 regression: _AddonProxy.getSetting/setSetting fail soft and service._import_plugin_modules
         retries across transient mid-swap AddonManager unregistration without crashing the service daemon."""

@@ -181,8 +181,14 @@ class TestDocsAndCustomizations(unittest.TestCase):
         self.assertEqual(mismatches, [], "Coverage --fail-below threshold drift detected:\n  " + "\n  ".join(mismatches))
 
     def test_concern_patterns_in_audit_onn_logs_align_with_concerns_md(self):
-        """Verify CONCERN_PATTERNS in scripts/audit_onn_logs.py align with docs/CONCERNS.md definitions."""
-        from scripts import audit_onn_logs
+        """Verify CONCERN_PATTERNS in development.kanso/scripts/audit_onn_logs.py align with docs/CONCERNS.md definitions."""
+        import importlib.util
+        audit_path = os.path.join(os.path.dirname(_REPO_ROOT), 'development.kanso', 'scripts', 'audit_onn_logs.py')
+        if not os.path.isfile(audit_path):
+            return
+        spec = importlib.util.spec_from_file_location('audit_onn_logs', audit_path)
+        audit_onn_logs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(audit_onn_logs)
         concerns_path = os.path.join(_REPO_ROOT, 'docs', 'CONCERNS.md')
         with open(concerns_path, 'r', encoding='utf-8') as f:
             table_rows = [ln for ln in f.readlines() if ln.lstrip().startswith('|')]

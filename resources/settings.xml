@@ -1247,6 +1247,11 @@
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
+                <setting id="general.smart_tail_cap" type="boolean" label="30974" help="30975">
+                    <level>1</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
             </group>
             <group id="3" label="30319" help="">
                 <setting id="show.uncached" type="boolean" label="30157" help="30772">

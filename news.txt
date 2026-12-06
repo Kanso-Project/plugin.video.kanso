@@ -1,4 +1,20 @@
 ========================
+[B]KANSO v1.0.0.omega.4[/B]
+Speed, Tail Cap & Clean Exit
+========================
+
+v1.0.0.omega.4 Highlights:
+  * Fixes CPythonInvoker exit stall and SWIG object leaks on
+    quick movie/episode stops
+  * Cuts 23-31s HiAnime/nekoBT/AnimeTosho scrape tails via
+    lazy MALSync fallback, caching & tuned timeouts
+  * Adds opt-in, failback-safe Smart Scrape Tail Cap toggle
+    under Settings -> Scraping (OFF by default)
+  * Adds MegaPlay dead-series session negative cache (cleared
+    on Rescrape) and true lazy route-module loading
+
+--------------------------------
+========================
 [B]KANSO v1.0.0.omega.3[/B]
 Shared MegaCloud Module Split
 ========================

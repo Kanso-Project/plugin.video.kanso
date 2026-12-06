@@ -1,9 +1,13 @@
 import re
+import time
 
 from functools import partial
 from resources.lib.debrid import Debrid
 from resources.lib.pages.torrent_base import TorrentScraperBase
 from resources.lib.ui import database, source_utils, control, client, utils, domains
+
+_MEDIA_ID_CACHE = {}
+_MEDIA_ID_TTL_SECS = 24 * 3600
 
 
 class Sources(TorrentScraperBase):
@@ -32,6 +36,11 @@ class Sources(TorrentScraperBase):
 
     def _resolve_media_id(self, titles, mal_id):
         """Search nekoBT /media/search by title and match by TVDB ID or strict title score (>= 100)."""
+        cache_key = str(mal_id) if mal_id is not None else None
+        if cache_key and not getattr(self, 'rescrape', False):
+            cached = _MEDIA_ID_CACHE.get(cache_key)
+            if cached and cached[0] > time.monotonic():
+                return cached[1]
         tvdb_id = self._get_tvdb_id(mal_id)
         search_titles = list(titles or [])
         for base in self._strip_part_titles(search_titles):
@@ -40,7 +49,7 @@ class Sources(TorrentScraperBase):
         best_fallback_id = None
         best_fallback_score = 0
         for title in search_titles:
-            response = client.get(f"{self._BASE_URL.rstrip('/')}/media/search", params={'query': title, 'limit': 10}, timeout=10)
+            response = client.get(f"{self._BASE_URL.rstrip('/')}/media/search", params={'query': title, 'limit': 10}, timeout=6)
             if not response or response.status_code != 200:
                 continue
             try:
@@ -53,6 +62,8 @@ class Sources(TorrentScraperBase):
                     for media in results:
                         if media.get('tvdbId') == tvdb_id:
                             control.log(f"nekoBT: Resolved media_id={media['id']} via TVDB {tvdb_id} for '{title}'")
+                            if cache_key:
+                                _MEDIA_ID_CACHE[cache_key] = (time.monotonic() + _MEDIA_ID_TTL_SECS, media['id'])
                             return media['id']
                 # Fallback: only accept a candidate passing strict title similarity (>= 100)
                 for media in results:
@@ -63,10 +74,15 @@ class Sources(TorrentScraperBase):
                     if score >= 100 and score > best_fallback_score:
                         best_fallback_score = score
                         best_fallback_id = media.get('id')
+                # Early exit on exact/high-confidence match instead of looping all remaining aliases
+                if best_fallback_id and best_fallback_score >= 140:
+                    break
             except Exception as e:
                 control.log(f"nekoBT: Media search failed for '{title}': {e}")
         if best_fallback_id:
             control.log(f"nekoBT: Using verified title match media_id={best_fallback_id} (score={best_fallback_score})")
+            if cache_key:
+                _MEDIA_ID_CACHE[cache_key] = (time.monotonic() + _MEDIA_ID_TTL_SECS, best_fallback_id)
             return best_fallback_id
         return None
 

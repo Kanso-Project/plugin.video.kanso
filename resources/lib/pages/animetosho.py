@@ -31,7 +31,7 @@ class Sources(TorrentScraperBase):
         """Fetch AnimeTosho search page with automatic direct <-> alt proxy fallback and diagnostics."""
         def _try_host(base_url):
             url = domains.join_url(base_url, 'search')
-            resp = client.get(url, params=params)
+            resp = client.get(url, params=params, timeout=8)
             if not resp:
                 return None, 'no_response'
             status = getattr(resp, 'status_code', 200)

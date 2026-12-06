@@ -242,6 +242,9 @@ class Sources(GetSources):
         effective_deadline = float(timeout)
         embed_grace_s = 0.0
         embed_grace_applied = False
+        smart_tail_cap = bool(control.getBool('general.smart_tail_cap', default=False))
+        tail_cap_applied = False
+        tail_grace_s = 8.0 if (rescrape or source_select) else 5.0
         embed_provider_ids = {row[0] for row in _EMBED_MODULES}
         start_time = time.perf_counter()
         runtime = 0.0
@@ -249,7 +252,7 @@ class Sources(GetSources):
         try:
             while True:
                 if runtime >= effective_deadline:
-                    if not (rescrape or source_select) and not embed_grace_applied:
+                    if not (rescrape or source_select) and not embed_grace_applied and not tail_cap_applied:
                         with self._results_lock:
                             cached_yield = len(self.torrentCacheSources) + len(self.cloud_files) + len(self.local_files)
                             remaining_embeds = [p for p in self.remainingProviders if p in embed_provider_ids]
@@ -285,7 +288,34 @@ class Sources(GetSources):
                     has_cloud = len(self.cloud_files) > 0
                     has_local = len(self.local_files) > 0
                     has_torrent = len(self.torrentSources) > 0
+                    cached_yield = (
+                        len(self.torrentCacheSources)
+                        + len(self.hosterSources)
+                        + len(self.cloud_files)
+                        + len(self.local_files)
+                    )
+                    embed_yield = len(self.embedSources)
                     remaining_embeds = [p for p in self.remainingProviders if p in embed_provider_ids]
+                    remaining_non_embeds = [p for p in self.remainingProviders if p not in embed_provider_ids]
+
+                if smart_tail_cap and not tail_cap_applied and not no_remaining:
+                    # Each active source bucket (torrents/cloud/local/hosters vs embeds) is satisfied
+                    # once it has yielded >=1 playable source OR has 0 remaining workers (disabled,
+                    # no debrid, circuit-tripped, or already finished). Require >=1 usable source overall.
+                    any_usable = (cached_yield > 0) or (embed_yield > 0)
+                    non_embed_ready = (cached_yield > 0) or (not remaining_non_embeds)
+                    embed_ready = (embed_yield > 0) or (not remaining_embeds)
+                    if any_usable and non_embed_ready and embed_ready:
+                        tail_cap_applied = True
+                        capped_deadline = runtime + tail_grace_s
+                        if capped_deadline < effective_deadline:
+                            effective_deadline = capped_deadline
+                            control.log(
+                                f"SmartTailCap: usable sources ready (cached={cached_yield}, embeds={embed_yield}, "
+                                f"remaining_non_embeds={len(remaining_non_embeds)}, remaining_embeds={len(remaining_embeds)}); "
+                                f"capping remaining stragglers at {effective_deadline:.1f}s",
+                                'info',
+                            )
 
                 early_terminate = (
                     not (rescrape or source_select)

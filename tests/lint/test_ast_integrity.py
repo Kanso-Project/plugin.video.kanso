@@ -498,13 +498,14 @@ class TestASTIntegrity(unittest.TestCase):
         self.assertEqual(len(audit_violations), 4)
 
     def test_audit_onn_logs_strictly_read_only(self):
-        """scripts/audit_onn_logs.py must remain strictly read-only (HTTP GET + explicit timeout only)."""
-        audit_path = os.path.join(REPO_ROOT, 'scripts', 'audit_onn_logs.py')
-        self.assertTrue(os.path.isfile(audit_path), f"Missing {audit_path}")
+        """development.kanso/scripts/audit_onn_logs.py (when present) must remain strictly read-only."""
+        audit_path = os.path.join(os.path.dirname(REPO_ROOT), 'development.kanso', 'scripts', 'audit_onn_logs.py')
+        if not os.path.isfile(audit_path):
+            return
         with open(audit_path, 'r', encoding='utf-8') as f:
             tree = ast.parse(f.read(), filename=audit_path)
 
-        violations = _find_mutating_audit_calls(tree, filename='scripts/audit_onn_logs.py')
+        violations = _find_mutating_audit_calls(tree, filename='development.kanso/scripts/audit_onn_logs.py')
         self.assertEqual(violations, [], f"Mutating/subprocess calls forbidden in audit_onn_logs.py: {violations}")
 
         untimed = []

@@ -1129,22 +1129,48 @@ def _register_ui_menu_routes():
 _register_ui_menu_routes()
 
 # --- Re-export domain route modules for single-import-surface compatibility ---
-from resources.lib.routes.cloud import *  # noqa: F401,F403,E402
-from resources.lib.routes.cloud import _draw_cloud_directory, add_my_cloud  # noqa: F401,E402
-from resources.lib.routes.history import *  # noqa: F401,F403,E402
-from resources.lib.routes.history import add_last_watched, add_watch_history  # noqa: F401,E402
-from resources.lib.routes.playback import *  # noqa: F401,F403,E402
-from resources.lib.routes.search import *  # noqa: F401,F403,E402
-from resources.lib.routes.search import (  # noqa: F401,E402
-    _SEARCH_ROUTE_META,
-    _SEARCH_HISTORY_ROUTE_NAMES,
-    _SEARCH_WILDCARD_ROUTES,
-    _CLEAR_SEARCH_HISTORY_ROUTES,
-    _CLEAR_SEARCH_HISTORY_MAP,
+# During default.py lazy single-module dispatch, skip eager re-exports so menu/widget
+# routes never pay the import cost of playback/player/tools/search/cloud/subtitles.
+from resources.lib.ui import router as _router_mod  # noqa: E402
+
+_LAZY_SUBMODULES = (
+    'resources.lib.routes.cloud',
+    'resources.lib.routes.history',
+    'resources.lib.routes.playback',
+    'resources.lib.routes.search',
+    'resources.lib.routes.tools',
+    'resources.lib.routes.subtitles',
 )
-from resources.lib.routes.tools import *  # noqa: F401,F403,E402
-from resources.lib.routes.tools import (  # noqa: F401,E402
-    _get_advancedsettings_status,
-    _update_network_status,
-)
-from resources.lib.routes.subtitles import *  # noqa: F401,F403,E402
+
+if not _router_mod.is_lazy_dispatch():
+    from resources.lib.routes.cloud import *  # noqa: F401,F403,E402
+    from resources.lib.routes.cloud import _draw_cloud_directory, add_my_cloud  # noqa: F401,E402
+    from resources.lib.routes.history import *  # noqa: F401,F403,E402
+    from resources.lib.routes.history import add_last_watched, add_watch_history  # noqa: F401,E402
+    from resources.lib.routes.playback import *  # noqa: F401,F403,E402
+    from resources.lib.routes.search import *  # noqa: F401,F403,E402
+    from resources.lib.routes.search import (  # noqa: F401,E402
+        _SEARCH_ROUTE_META,
+        _SEARCH_HISTORY_ROUTE_NAMES,
+        _SEARCH_WILDCARD_ROUTES,
+        _CLEAR_SEARCH_HISTORY_ROUTES,
+        _CLEAR_SEARCH_HISTORY_MAP,
+    )
+    from resources.lib.routes.tools import *  # noqa: F401,F403,E402
+    from resources.lib.routes.tools import (  # noqa: F401,E402
+        _get_advancedsettings_status,
+        _update_network_status,
+    )
+    from resources.lib.routes.subtitles import *  # noqa: F401,F403,E402
+
+
+def __getattr__(name):
+    """PEP 562 lazy attribute fallback if a caller accesses a re-exported route symbol in lazy mode."""
+    import importlib
+    for mod_path in _LAZY_SUBMODULES:
+        mod = importlib.import_module(mod_path)
+        if hasattr(mod, name):
+            val = getattr(mod, name)
+            globals()[name] = val
+            return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

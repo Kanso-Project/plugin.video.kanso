@@ -22,18 +22,25 @@ import time
 _t_entry = time.perf_counter()
 
 from resources.lib.ui import control
-from resources.lib.ui.router import emit_route_metric, get_last_matched_route, router_process
+from resources.lib.ui.router import (
+    emit_route_metric,
+    ensure_route_loaded,
+    get_last_matched_route,
+    router_process,
+    set_lazy_dispatch,
+)
 
 
 if __name__ == "__main__":
     try:
         control.init_session()
         control.reset_route_timing()
-        from resources.lib import Main  # noQA
-        _t_after_init = time.perf_counter()
-        _init_ms = int(round((_t_after_init - _t_entry) * 1000))
         plugin_url = control.get_plugin_url(sys.argv[0])
         plugin_params = control.get_plugin_params(sys.argv[2])
+        set_lazy_dispatch(True)
+        ensure_route_loaded(plugin_url)
+        _t_after_init = time.perf_counter()
+        _init_ms = int(round((_t_after_init - _t_entry) * 1000))
         _route_key = plugin_url.strip('/').split('/')[0] if plugin_url else ''
         _no_delay_routes = (
             'open_settings', 'open_service_settings', 'open_subtitle_service_settings',
@@ -154,4 +161,5 @@ if __name__ == "__main__":
 
         control.log(f'Finished Running: {plugin_url=} {plugin_params=}')
     finally:
+        set_lazy_dispatch(False)
         control.cleanup()

@@ -3462,3 +3462,11 @@ msgstr ""
 msgctxt "#30488"
 msgid "Write Intro, Outro, Recap, and Post-Credits markers as temporary Kodi video bookmarks (type=0) in MyVideos*.db when streams lack native chapters. Enables seekbar ticks, Up/Down stepping, and VideoOSDBookmarks entries without affecting resume points. Auto-cleaned on stop (Default: Disabled)."
 msgstr ""
+
+msgctxt "#30974"
+msgid "Smart Scrape Tail Cap (Fast Finish)"
+msgstr ""
+
+msgctxt "#30975"
+msgid "Finish scraping 5-8s after active providers return usable sources instead of waiting the full timeout for slow stragglers. Waits for both a cached source and an embed fallback when both groups are active, or starts immediately once embeds/torrents return if the other group is disabled (Default: Disabled)."
+msgstr ""
