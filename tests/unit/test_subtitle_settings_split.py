@@ -117,7 +117,7 @@ class TestSubtitleSettingsSplit(unittest.TestCase):
                 f.write(
                     '<settings version="1"><section id="service.subtitles.kanso">'
                     '<category id="general" label="30001"><group id="1" label="30001">'
-                    '<setting id="open_otaku_settings" type="action" label="30002"/>'
+                    '<setting id="open_kanso_settings" type="action" label="30002"/>'
                     '</group></category></section></settings>'
                 )
             plugin_xml = os.path.join(tmp, 'plugin_settings.xml')

@@ -34,7 +34,7 @@ class WatchlistFlavorAuth(BaseWindow):
             return
         stop_event.clear()
         self._reset_idle_timer()
-        t = threading.Thread(target=self._idle_watchdog, name='Otaku-WlfAuthIdleGuard', daemon=True)
+        t = threading.Thread(target=self._idle_watchdog, name='Kanso-WlfAuthIdleGuard', daemon=True)
         self._idle_thread = t
         t.start()
 

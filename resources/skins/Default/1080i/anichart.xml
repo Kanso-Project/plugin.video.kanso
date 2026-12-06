@@ -57,7 +57,7 @@
             <colordiffuse>CC000000</colordiffuse>
         </control>
 
-        <!-- Otaku Logo (hidden off-screen with negative top) -->
+        <!-- Kanso Logo (hidden off-screen with negative top) -->
         <control type="image" id="1001">
             <top>-990</top>
             <left>913</left>

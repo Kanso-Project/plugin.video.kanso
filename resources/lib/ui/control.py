@@ -1,5 +1,5 @@
 """
-control.py - Otaku Addon Control & Settings Facade
+control.py - Kanso Addon Control & Settings Facade
 ==================================================
 Central hub for addon-wide constants, settings routing, logging,
 and backwards-compatible re-exports of extracted UI/service helpers.

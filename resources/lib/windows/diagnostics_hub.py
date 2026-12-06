@@ -152,7 +152,7 @@ class DiagnosticsHubDialog(BaseWindow):
         self.setProperty(
             'hub.header_summary',
             f"Kodi {sy['kodi_version']}  •  Python {sy['python_version']}  •  "
-            f"Otaku v{sy['addon_versions']['plugin']}  •  "
+            f"Kanso v{sy['addon_versions']['plugin']}  •  "
             f"{dbs['initialized_count']}/{dbs['total_count']} DBs ({dbs['total_bytes_str']})  •  "
             f"{sc['tripped_count']} Tripped  •  {wl['drift_count']} Drifts",
         )
@@ -699,7 +699,7 @@ class DiagnosticsHubDialog(BaseWindow):
             },
             {
                 'label': 'DANGER ZONE: Wipe Addon Data (Factory Reset)',
-                'subtitle': 'Irreversibly deletes all settings, logins, databases, caches & history across Otaku add-ons',
+                'subtitle': 'Irreversibly deletes all settings, logins, databases, caches & history across Kanso add-ons',
                 'badge': 'WIPE DATA',
                 'tone': 'danger',
                 'action_id': 'wipe_addon_data',
@@ -1112,11 +1112,11 @@ def open_diagnostics_hub(initial_category='overview', ui_review=False):
             ],
         )
         if choice == 0:
-            control.textviewer_dialog('Otaku System Health & Diagnostics', generate_diagnostics_report())
+            control.textviewer_dialog('Kanso System Health & Diagnostics', generate_diagnostics_report())
         elif choice == 1:
-            control.textviewer_dialog('Otaku Scraper Health & Latency Dashboard', database.get_scraper_metrics_report())
+            control.textviewer_dialog('Kanso Scraper Health & Latency Dashboard', database.get_scraper_metrics_report())
         elif choice == 2:
-            control.textviewer_dialog('Otaku Database & Storage Telemetry', database.get_database_stats())
+            control.textviewer_dialog('Kanso Database & Storage Telemetry', database.get_database_stats())
         elif choice == 3:
             execute_system_repair()
         return None

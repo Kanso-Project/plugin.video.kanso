@@ -1,5 +1,5 @@
 """
-database_sync.py - Otaku Database Schema Manager
+database_sync.py - Kanso Database Schema Manager
 =================================================
 Handles table creation and schema versioning.
 Called from ``service.py`` on every addon startup.
@@ -429,7 +429,7 @@ class SyncDatabase:
                 control.setSetting('version', control.ADDON_VERSION)
                 choice = control.yesno_dialog(
                     f'{control.ADDON_NAME} - {control.lang(30415)}',
-                    "Welcome to Otaku!!!\n"
+                    "Welcome to Kanso!!!\n"
                     "Would you like to go through the setup wizard?",
                     "No", "Yes")
 
