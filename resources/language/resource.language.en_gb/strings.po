@@ -1,7 +1,7 @@
 # Kodi Media Center language file
-# Addon Name: Otaku
-# Addon id: plugin.video.otaku
-# Addon Provider: TeamOtaku
+# Addon Name: Kanso
+# Addon id: plugin.video.kanso
+# Addon Provider: Kanso-Project
 # String ID Ranges:
 # 30000-30999: Plugin strings and settings
 # 31000-31999: Skin strings
@@ -9,11 +9,11 @@
 # 33000-33999: Common addon strings
 msgid ""
 msgstr ""
-"Project-Id-Version: plugin.video.otaku\n"
-"Report-Msgid-Bugs-To: TeamOtaku\n"
+"Project-Id-Version: plugin.video.kanso\n"
+"Report-Msgid-Bugs-To: Kanso-Project\n"
 "POT-Creation-Date: 2025-11-12 00:00+0000\n"
 "PO-Revision-Date: 2025-11-12 00:00+0000\n"
-"Last-Translator: TeamOtaku\n"
+"Last-Translator: Kanso-Project\n"
 "Language-Team: English\n"
 "Language: en_gb\n"
 "MIME-Version: 1.0\n"
@@ -2276,7 +2276,7 @@ msgid "Number of anime items displayed per page in watchlist directories (10-50 
 msgstr ""
 
 msgctxt "#30645"
-msgid "How often Otaku checks metadata services for newly aired episodes of shows in your watchlist."
+msgid "How often Kanso checks metadata services for newly aired episodes of shows in your watchlist."
 msgstr ""
 
 msgctxt "#30646"

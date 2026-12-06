@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Clear Cache Dialog for Otaku.
+"""Clear Cache Dialog for Kanso.
 
 Provides a multi-option modal dialog allowing users to choose between:
 1. Provider Cache (torrents, embeds, season packs, debrid availability hashes, circuit breaker)
@@ -170,7 +170,7 @@ def show_clear_cache_dialog():
         "All Cache & Database",
         "Cancel"
     ]
-    choice = control.select_dialog("Otaku - Clear Cache", options)
+    choice = control.select_dialog("Kanso - Clear Cache", options)
     if choice == 0:
         return 'providers'
     elif choice == 1:

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Settings Manager for Otaku.
+"""Settings Manager for Kanso.
 
 Provides core settings management facilities:
 1. Canonical schema inspection and default value extraction from resources/settings.xml.
@@ -495,7 +495,7 @@ def export_settings(scope: str, dest_dir: str) -> tuple[bool, str, int]:
 
     active_data = get_active_settings(scope=scope)
     timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"otaku_backup_{scope}_{timestamp_str}.json"
+    filename = f"kanso_backup_{scope}_{timestamp_str}.json"
     dest_path = os.path.join(dest_dir, filename)
 
     try:
@@ -981,7 +981,7 @@ def wipe_addon_data(silent: bool = False) -> bool:
     if not silent:
         control.ok_dialog(
             control.ADDON_NAME,
-            "Addon data wiped successfully.\nOtaku has been reset to factory defaults as if it was just installed."
+            "Addon data wiped successfully.\nKanso has been reset to factory defaults as if it was just installed."
         )
 
     control.log("wipe_addon_data: Full factory reset complete.", 'info')

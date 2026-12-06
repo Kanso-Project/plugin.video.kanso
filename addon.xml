@@ -17,14 +17,14 @@
   <extension point="xbmc.addon.metadata">
     <reuselanguageinvoker>false</reuselanguageinvoker> <!-- You can enable this if you want, expect some instability but much faster menu speeds -->
     <summary lang="en_GB">Hardened, Kodi 20/21/22 anime streaming add-on for Kanso Project</summary>
-    <description lang="en_GB">Kanso is a hardened, resilient, high-performance anime streaming add-on for Kodi 20 (Nexus), Kodi 21 (Omega), and Kodi 22 (Piers). Built upon the foundational work of Goldenfreddy0703 and Team Otaku, featuring zero-wait background pre-caching, SmartPlay web embed continuity, multi-debrid auto-failover, native stream decryption, SWIG memory management, and automated test coverage.</description>
+    <description lang="en_GB">Kanso is a hardened, resilient, high-performance anime streaming add-on for Kodi 20 (Nexus), Kodi 21 (Omega), and Kodi 22 (Piers). featuring zero-wait background pre-caching, SmartPlay web embed continuity, multi-debrid auto-failover, native stream decryption, SWIG memory management, and automated test coverage.</description>
     <platform>all</platform>
-    <disclaimer lang="en_GB">Kanso is free and open-source software built upon the foundational work of Goldenfreddy0703 and Team Otaku. None of its code or resources may be sold or redistributed for commercial purposes.[CR]This add-on and its developers DO NOT host, create, or distribute any of the content displayed; it simply queries public websites. Users are responsible for adhering to all local laws.</disclaimer>
+    <disclaimer lang="en_GB">Kanso is free and open-source software free and open-source software. None of its code or resources may be sold or redistributed for commercial purposes.[CR]This add-on and its developers DO NOT host, create, or distribute any of the content displayed; it simply queries public websites. Users are responsible for adhering to all local laws.</disclaimer>
     <license>GPL-3.0-or-later</license>
     <source>https://github.com/Kanso-Project/plugin.video.kanso</source>
     <assets>
       <icon>icon.png</icon>
-      <fanart>fanart.jpg</fanart>
+      <fanart>fanart.png</fanart>
       <clearlogo>logo.png</clearlogo>
       <poster>poster.png</poster>
       <screenshot>resources/screenshots/screenshot-01.jpg</screenshot>

@@ -123,7 +123,7 @@ class TestSubtitleServiceAndAutoDownload(unittest.TestCase):
         # Settings schema points back to Settings - Kanso > Subtitles
         stree = ET.parse(SUB_SETTINGS_XML_PATH)
         sroot = stree.getroot()
-        open_btn = sroot.find(".//setting[@id='open_otaku_settings']/data")
+        open_btn = sroot.find(".//setting[@id='open_kanso_settings']/data")
         self.assertIsNotNone(open_btn)
         self.assertIn('open_subtitle_settings', open_btn.text or '')
 

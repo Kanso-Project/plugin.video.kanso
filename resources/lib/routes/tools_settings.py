@@ -523,7 +523,7 @@ def SETUP_WIZARD(payload, params):
 
     # Step 1: Hardware Performance Preset
     hw_choice = control.select_dialog(
-        "Otaku Setup: Hardware Performance Preset",
+        "Kanso Setup: Hardware Performance Preset",
         [
             "[High-End] Nvidia Shield Pro / PC / Apple TV (16 workers, 20s timeout, 32MB cache)",
             "[Balanced] Onn 4K Pro / Fire TV 4K Max / Chromecast (8 workers, 15s timeout, 16MB cache)",
@@ -535,7 +535,7 @@ def SETUP_WIZARD(payload, params):
 
     # Step 2: Playback & Language Profile
     play_choice = control.select_dialog(
-        "Otaku Setup: Playback & Language Profile",
+        "Kanso Setup: Playback & Language Profile",
         [
             "[Subbed] Original Japanese Audio + English Subtitles",
             "[Dubbed] English Audio + Signs/Songs Subtitles"
@@ -554,7 +554,7 @@ def SETUP_WIZARD(payload, params):
 
     # Step 4: Torrent Providers Setup (None / All / Recommended)
     torrent_choice = control.select_dialog(
-        "Otaku Setup: Torrent Providers",
+        "Kanso Setup: Torrent Providers",
         [
             "[Recommended] Nyaa, AnimeTosho, Bitsearch, ThePirateBay (Fast & reliable)",
             "[All] Enable all 6 torrent indexers (Includes Torrentio & NekoBT)",
@@ -566,7 +566,7 @@ def SETUP_WIZARD(payload, params):
 
     # Step 5: Embed Providers Setup (None / All / Recommended)
     embed_choice = control.select_dialog(
-        "Otaku Setup: Embed Streaming Providers",
+        "Kanso Setup: Embed Streaming Providers",
         [
             "[Recommended] HiAnime, AnimePahe, AniKoto, WatchNixtoons2 (Fast & 1080p)",
             "[All] Enable all active embed scrapers",
@@ -578,7 +578,7 @@ def SETUP_WIZARD(payload, params):
 
     # Step 6: Debrid Account Authorization (Optional)
     debrid_choice = control.select_dialog(
-        "Otaku Setup: Debrid Account Authorization (Optional)",
+        "Kanso Setup: Debrid Account Authorization (Optional)",
         [
             "Real-Debrid",
             "TorBox",
@@ -599,7 +599,7 @@ def SETUP_WIZARD(payload, params):
 
     # Step 7: Watchlist Synchronization (Optional)
     watch_choice = control.select_dialog(
-        "Otaku Setup: Watchlist Synchronization (Optional)",
+        "Kanso Setup: Watchlist Synchronization (Optional)",
         [
             "AniList",
             "MyAnimeList",

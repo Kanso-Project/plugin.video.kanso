@@ -172,7 +172,7 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
     def test_section_structure_and_mandatory_attributes(self):
         """Kodi CSettingSection::Deserialize strictly enforces non-empty id on section, category, group, setting."""
         for label, root_el, expected_sec_id, min_cats, min_groups in (
-            ('plugin', self.root, 'otaku', 10, 20),
+            ('plugin', self.root, 'kanso', 10, 20),
             ('service', self.service_root, 'service.kanso', 3, 5),
             ('subtitles', self.subtitle_root, 'service.subtitles.kanso', 2, 4),
         ):

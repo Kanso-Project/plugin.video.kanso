@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <settings version="1">
-    <section id="otaku">
+    <section id="kanso">
         <category id="general" label="30098" help="30959">
             <group id="1" label="30415">
                 <setting id="setup.wizard" type="action" label="30416" help="30716">
@@ -239,7 +239,7 @@
                     <default>otaku</default>
                     <constraints>
                         <options>
-                            <option label="Otaku">otaku</option>
+                            <option label="Kanso">otaku</option>
                             <option label="Anilist">anilist</option>
                             <option label="MAL">mal</option>
                         </options>

@@ -211,7 +211,7 @@ def generate_diagnostics_report():
 
 def execute_system_repair():
     progress = control.progressDialog
-    progress.create(control.ADDON_NAME, "Executing Otaku System Repair...")
+    progress.create(control.ADDON_NAME, "Executing Kanso System Repair...")
     try:
         progress.update(20, "Checkpointing SQLite databases...")
         database.checkpoint_databases(truncate=True)
@@ -273,7 +273,7 @@ def SYSTEM_HEALTH_DIAGNOSTICS(payload, params):
     )
     if choice == 0:
         report = generate_diagnostics_report()
-        control.textviewer_dialog('Otaku System Health & Diagnostics', report)
+        control.textviewer_dialog('Kanso System Health & Diagnostics', report)
     elif choice == 1:
         execute_system_repair()
     return control.exit_code()

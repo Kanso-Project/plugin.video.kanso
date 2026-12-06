@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    Otaku Add-on - Menu Order & Visibility Customization Dialog
+    Kanso Add-on - Menu Order & Visibility Customization Dialog
     Allows reordering and toggling visibility of Main Menu, Sub Menu, and Genre Menu items
     across all categories (Main Menus, Movies, TV Shows, TV Shorts, Specials, OVAs, ONAs, Music).
 """
@@ -258,7 +258,7 @@ def move_item(items, from_idx, to_idx):
 class MenuOrderDialog(BaseWindow):
     """
     Interactive full GUI Window for arranging item order and toggling visibility
-    across all categories and sub-menus in Otaku.
+    across all categories and sub-menus in Kanso.
     """
 
     def __init__(self, xml_file, location, menu_key='menu.mainmenu'):

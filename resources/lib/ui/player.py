@@ -1,4 +1,4 @@
-"""player.py - Otaku Playback & Playlist Manager
+"""player.py - Kanso Playback & Playlist Manager
 ================================================
 Manages video playback lifecycle, skip-time processing,
 audio/subtitle preferences, watchlist updates, and playlist building.
@@ -143,7 +143,7 @@ def prepare_preplayback_kodi_bookmarks(
 
 
 def cleanup_preplayback_kodi_bookmarks():
-    """Remove any tracked pre-playback Otaku type=0 bookmarks (e.g., on playback startup abort)."""
+    """Remove any tracked pre-playback Kanso type=0 bookmarks (e.g., on playback startup abort)."""
     raw = control.playerWindow.getProperty(_KODI_BOOKMARKS_STATE_PROP)
     control.playerWindow.clearProperty(_KODI_BOOKMARKS_STATE_PROP)
     state = control.loads_json(raw, default={}) if raw else {}
@@ -395,7 +395,7 @@ class WatchlistPlayer(player):
 
     def _persist_kodi_subtitle_delay(self):
         """Persist Kodi's in-player SubtitleDelay adjustment (from MyVideos*.db ?mode=ro) into
-        series_overrides.sub_offset_ms for external Otaku subtitles so subsequent episodes
+        series_overrides.sub_offset_ms for external Kanso subtitles so subsequent episodes
         inherit the user's sync adjustment automatically without double-shifting on replay."""
         if control.getGlobalProp('kanso.preview_mode') == 'true':
             return False
@@ -589,7 +589,7 @@ class WatchlistPlayer(player):
         return ids
 
     def _cleanup_kodi_bookmarks(self):
-        """Remove only Otaku-created type=0 bookmarks on playback teardown or native-chapter override."""
+        """Remove only Kanso-created type=0 bookmarks on playback teardown or native-chapter override."""
         tracked = list(getattr(self, '_kodi_bookmark_ids', None) or [])
         raw = control.playerWindow.getProperty(_KODI_BOOKMARKS_STATE_PROP)
         control.playerWindow.clearProperty(_KODI_BOOKMARKS_STATE_PROP)
@@ -931,7 +931,7 @@ class WatchlistPlayer(player):
         )
 
     def _ensure_otaku_playlist(self):
-        """Build or rebuild the Otaku playlist when Kodi's autoplaynextitem pre-populated it."""
+        """Build or rebuild the Kanso playlist when Kodi's autoplaynextitem pre-populated it."""
         if not self.episodes or self.media_type != 'episode':
             return
         pl_size = playList.size()
@@ -1406,7 +1406,7 @@ class WatchlistPlayer(player):
                         target=fetch_skip_windows_for_bookmarks,
                         args=(self.mal_id, next_ep),
                         kwargs={'budget_s': 4.0},
-                        name="Otaku-SkipWarmThread",
+                        name="Kanso-SkipWarmThread",
                         daemon=True,
                     ).start()
                 return
@@ -1442,7 +1442,7 @@ class WatchlistPlayer(player):
                 except Exception as e:
                     control.log(f"Player: Pre-scrape background task error: {e}", level='warning')
 
-            t = threading.Thread(target=prescrape_worker, name="Otaku-PreScrapeThread", daemon=True)
+            t = threading.Thread(target=prescrape_worker, name="Kanso-PreScrapeThread", daemon=True)
             t.start()
         except Exception as e:
             control.log(f"Player: Failed to launch pre-scrape: {e}", level='warning')

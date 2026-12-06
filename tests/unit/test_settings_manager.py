@@ -147,7 +147,7 @@ class TestSettingsManager(unittest.TestCase):
             self.assertTrue(success)
             self.assertTrue(os.path.isfile(filepath))
             self.assertGreater(count, 0)
-            self.assertIn(f"otaku_backup_{scope}_", os.path.basename(filepath))
+            self.assertIn(f"kanso_backup_{scope}_", os.path.basename(filepath))
 
             with open(filepath, 'r', encoding='utf-8') as f:
                 data = json.load(f)

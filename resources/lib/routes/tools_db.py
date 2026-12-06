@@ -118,13 +118,13 @@ def REBUILD_DATABASE(payload, params):
 @Route('database_stats')
 def DATABASE_STATS(payload, params):
     stats = database.get_database_stats()
-    control.textviewer_dialog('Otaku Database & Storage Telemetry', stats)
+    control.textviewer_dialog('Kanso Database & Storage Telemetry', stats)
 
 
 @Route('scraper_stats')
 def SCRAPER_STATS(payload, params):
     report = database.get_scraper_metrics_report()
-    control.textviewer_dialog('Otaku Scraper Health & Latency Dashboard', report)
+    control.textviewer_dialog('Kanso Scraper Health & Latency Dashboard', report)
 
 
 @Route('clear_scraper_metrics')

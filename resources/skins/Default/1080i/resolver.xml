@@ -1,5 +1,5 @@
 <window type="dialog">
-<onload>Skin.SetString(otakufile,$INFO[Window().Property(release_title)])</onload>
+<onload>Skin.SetString(kansofile,$INFO[Window().Property(release_title)])</onload>
     <controls>
         <!-- Background Texture -->
         <control type="image">

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    Otaku Add-on - Per-Series Playback Profile Editor WindowXML (NF-12)
+    Kanso Add-on - Per-Series Playback Profile Editor WindowXML (NF-12)
     Provides an interactive GUI editor over SQLite series_overrides supporting
     audio/subtitle/provider/filler overrides alongside per-cour episode_offset
     and visual intro/outro skip offset tuning.
