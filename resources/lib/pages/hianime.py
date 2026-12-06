@@ -243,12 +243,6 @@ class Sources(BrowserBase):
         if len(words) >= 2:
             add(words[-1])
 
-        try:
-            zoro_title = malsync.get_title(mal_id, site='Zoro')
-            add(zoro_title)
-        except Exception:
-            pass
-
         return keywords
 
     @staticmethod
@@ -344,14 +338,36 @@ class Sources(BrowserBase):
         if keywords and not had_response:
             raise ConnectionError(f"Mirror {mirror} returned no response for search requests")
 
+        # Only fall back to remote MALSync API if primary local title/alias search found 0 candidates
+        zoro_fallback_title = None
+        if not candidates and mal_id is not None:
+            try:
+                zoro_title = malsync.get_title(mal_id, site='Zoro')
+            except Exception:
+                zoro_title = None
+            if zoro_title:
+                zoro_norm = self._normalize_title_text(zoro_title)
+                existing_lower = {k.lower() for k in keywords}
+                if zoro_norm and zoro_norm.lower() not in existing_lower:
+                    search_url = f"{mirror}search?keyword={urllib.parse.quote_plus(zoro_norm)}"
+                    html = database.get(self._get_request, 8, search_url, headers=headers)
+                    if html:
+                        for item in self._parse_search_results(html):
+                            if item['id'] not in candidates:
+                                candidates[item['id']] = item['name']
+                        if candidates:
+                            zoro_fallback_title = zoro_title
+
         if not candidates:
             control.log(f"HiAnime: No search matches on {mirror} for '{title}'", level='info')
             return None
 
-        scored_candidates = [
-            (c_id, c_name, self._score_candidate(c_name, title, kodi_meta=kodi_meta, mal_id=mal_id))
-            for c_id, c_name in candidates.items()
-        ]
+        scored_candidates = []
+        for c_id, c_name in candidates.items():
+            score = self._score_candidate(c_name, title, kodi_meta=kodi_meta, mal_id=mal_id)
+            if zoro_fallback_title:
+                score = max(score, self._score_candidate(c_name, zoro_fallback_title, kodi_meta=kodi_meta, mal_id=mal_id))
+            scored_candidates.append((c_id, c_name, score))
         if not scored_candidates:
             return None
 
