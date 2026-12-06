@@ -23,9 +23,13 @@ jobs:
 
       - name: Checkout companion repositories
         run: |
-          gh repo clone Kanso-Project/service.kanso service.kanso -- --depth=1
-          gh repo clone Kanso-Project/context.kanso context.kanso -- --depth=1
-          gh repo clone Kanso-Project/service.subtitles.kanso service.subtitles.kanso -- --depth=1
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          if [ "$BRANCH" != "omega" ] && [ "$BRANCH" != "piers" ]; then
+            BRANCH="main"
+          fi
+          gh repo clone Kanso-Project/service.kanso service.kanso -- --depth=1 --branch "$BRANCH"
+          gh repo clone Kanso-Project/context.kanso context.kanso -- --depth=1 --branch "$BRANCH"
+          gh repo clone Kanso-Project/service.subtitles.kanso service.subtitles.kanso -- --depth=1 --branch "$BRANCH"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
