@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog">
+    <coordinates>
+        <left>0</left>
+        <top>0</top>
+        <width>1920</width>
+        <height>1080</height>
+    </coordinates>
+    <controls>
+        <!-- Background Dimmer -->
+        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>1920</width>
+            <height>1080</height>
+            <texture>white.png</texture>
+            <colordiffuse>D0000000</colordiffuse>
+        </control>
+
+        <!-- Main Dialog Frame (Centered: 1360x680) -->
+        <control type="group">
+            <left>280</left>
+            <top>200</top>
+            <width>1360</width>
+            <height>680</height>
+
+            <!-- Card Background -->
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>1360</width>
+                <height>680</height>
+                <texture border="10">white.png</texture>
+                <colordiffuse>FF181C24</colordiffuse>
+            </control>
+
+            <!-- Top Accent Bar -->
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>1360</width>
+                <height>6</height>
+                <texture>white.png</texture>
+                <colordiffuse>FF00BFFF</colordiffuse>
+            </control>
+
+            <!-- Dialog Header -->
+            <control type="label">
+                <left>50</left>
+                <top>30</top>
+                <width>1260</width>
+                <height>40</height>
+                <font>font14</font>
+                <textcolor>FFFFFFFF</textcolor>
+                <label>[B]$INFO[Window.Property(backup.header)][/B]</label>
+            </control>
+
+            <!-- Dialog Subtitle -->
+            <control type="label">
+                <left>50</left>
+                <top>75</top>
+                <width>1260</width>
+                <height>25</height>
+                <font>font12</font>
+                <textcolor>88FFFFFF</textcolor>
+                <label>$INFO[Window.Property(backup.subtitle)]</label>
+            </control>
+
+            <!-- Left Panel: Options List (Control ID: 1000) -->
+            <control type="list" id="1000">
+                <left>50</left>
+                <top>125</top>
+                <width>560</width>
+                <height>440</height>
+                <onup>1000</onup>
+                <ondown>3001</ondown>
+                <onright>3001</onright>
+                <pagecontrol></pagecontrol>
+                <scrolltime>200</scrolltime>
+
+                <itemlayout height="90" width="560">
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>560</width>
+                        <height>80</height>
+                        <texture border="8">white.png</texture>
+                        <colordiffuse>20FFFFFF</colordiffuse>
+                    </control>
+                    <control type="label">
+                        <left>25</left>
+                        <top>15</top>
+                        <width>510</width>
+                        <height>28</height>
+                        <font>font12</font>
+                        <textcolor>DDFFFFFF</textcolor>
+                        <label>[B]$INFO[ListItem.Label][/B]</label>
+                    </control>
+                    <control type="label">
+                        <left>25</left>
+                        <top>45</top>
+                        <width>510</width>
+                        <height>22</height>
+                        <font>font10</font>
+                        <textcolor>88FFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(subtitle)]</label>
+                    </control>
+                </itemlayout>
+
+                <focusedlayout height="90" width="560">
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>560</width>
+                        <height>80</height>
+                        <texture border="8">white.png</texture>
+                        <colordiffuse>FF00BFFF</colordiffuse>
+                    </control>
+                    <control type="image">
+                        <left>2</left>
+                        <top>2</top>
+                        <width>556</width>
+                        <height>76</height>
+                        <texture border="8">white.png</texture>
+                        <colordiffuse>FF222834</colordiffuse>
+                    </control>
+                    <control type="label">
+                        <left>25</left>
+                        <top>15</top>
+                        <width>510</width>
+                        <height>28</height>
+                        <font>font12</font>
+                        <textcolor>FF00BFFF</textcolor>
+                        <label>[B]$INFO[ListItem.Label][/B]</label>
+                    </control>
+                    <control type="label">
+                        <left>25</left>
+                        <top>45</top>
+                        <width>510</width>
+                        <height>22</height>
+                        <font>font10</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(subtitle)]</label>
+                    </control>
+                </focusedlayout>
+            </control>
+
+            <!-- Right Panel: Description Card -->
+            <control type="group">
+                <left>640</left>
+                <top>125</top>
+                <width>670</width>
+                <height>440</height>
+
+                <control type="image">
+                    <left>0</left>
+                    <top>0</top>
+                    <width>670</width>
+                    <height>440</height>
+                    <texture border="8">white.png</texture>
+                    <colordiffuse>14FFFFFF</colordiffuse>
+                </control>
+
+                <!-- Header for Description -->
+                <control type="label">
+                    <left>30</left>
+                    <top>25</top>
+                    <width>610</width>
+                    <height>30</height>
+                    <font>font13</font>
+                    <textcolor>FF00BFFF</textcolor>
+                    <visible>Control.HasFocus(1000)</visible>
+                    <label>[B]$INFO[Container(1000).ListItem.Property(title)][/B]</label>
+                </control>
+
+                <control type="label">
+                    <left>30</left>
+                    <top>25</top>
+                    <width>610</width>
+                    <height>30</height>
+                    <font>font13</font>
+                    <textcolor>FFFF6B6B</textcolor>
+                    <visible>Control.HasFocus(3001)</visible>
+                    <label>[B]Cancel Operation[/B]</label>
+                </control>
+
+                <!-- Separator line -->
+                <control type="image">
+                    <left>30</left>
+                    <top>65</top>
+                    <width>610</width>
+                    <height>1</height>
+                    <texture>white.png</texture>
+                    <colordiffuse>25FFFFFF</colordiffuse>
+                </control>
+
+                <!-- Detailed Description Textbox -->
+                <control type="textbox">
+                    <left>30</left>
+                    <top>80</top>
+                    <width>610</width>
+                    <height>340</height>
+                    <font>font12</font>
+                    <textcolor>DDFFFFFF</textcolor>
+                    <wrapmultiline>true</wrapmultiline>
+                    <visible>Control.HasFocus(1000)</visible>
+                    <label>$INFO[Container(1000).ListItem.Property(description)]</label>
+                </control>
+
+                <control type="textbox">
+                    <left>30</left>
+                    <top>80</top>
+                    <width>610</width>
+                    <height>340</height>
+                    <font>font12</font>
+                    <textcolor>DDFFFFFF</textcolor>
+                    <wrapmultiline>true</wrapmultiline>
+                    <visible>Control.HasFocus(3001)</visible>
+                    <label>Exits this backup dialog without performing any export or import operations. Your settings and files will remain untouched.</label>
+                </control>
+            </control>
+
+            <!-- Bottom Action: Cancel Button (Control ID: 3001) -->
+            <control type="button" id="3001">
+                <left>1090</left>
+                <top>595</top>
+                <width>220</width>
+                <height>50</height>
+                <label>Cancel</label>
+                <font>font13</font>
+                <align>center</align>
+                <onup>1000</onup>
+                <onleft>1000</onleft>
+                <texturenofocus colordiffuse="40FFFFFF">white.png</texturenofocus>
+                <texturefocus colordiffuse="FF00BFFF">white.png</texturefocus>
+            </control>
+        </control>
+    </controls>
+</window>

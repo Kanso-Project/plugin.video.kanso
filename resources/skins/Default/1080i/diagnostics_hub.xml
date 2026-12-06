@@ -1,0 +1,816 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog">
+    <coordinates>
+        <left>0</left>
+        <top>0</top>
+        <width>1920</width>
+        <height>1080</height>
+    </coordinates>
+    <controls>
+        <!-- Background Dimmer -->
+        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>1920</width>
+            <height>1080</height>
+            <texture>white.png</texture>
+            <colordiffuse>D8000000</colordiffuse>
+        </control>
+
+        <!-- Main Settings-Style Hub Frame (Centered: 1740x960) -->
+        <control type="group">
+            <left>90</left>
+            <top>60</top>
+            <width>1740</width>
+            <height>960</height>
+
+            <!-- Card Background -->
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>1740</width>
+                <height>960</height>
+                <texture border="10">white.png</texture>
+                <colordiffuse>FF181C24</colordiffuse>
+            </control>
+
+            <!-- Top Accent Stripe -->
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>1740</width>
+                <height>6</height>
+                <texture>white.png</texture>
+                <colordiffuse>FF00BFFF</colordiffuse>
+            </control>
+
+            <!-- Header Title & Live Summary -->
+            <control type="label">
+                <left>36</left>
+                <top>22</top>
+                <width>1400</width>
+                <height>38</height>
+                <font>font14</font>
+                <textcolor>FFFFFFFF</textcolor>
+                <label>[B]Kanso — Diagnostics, Health &amp; Maintenance Center[/B]</label>
+            </control>
+
+            <control type="label">
+                <left>36</left>
+                <top>64</top>
+                <width>1400</width>
+                <height>28</height>
+                <font>font12</font>
+                <textcolor>99FFFFFF</textcolor>
+                <label>$INFO[Window.Property(hub.header_summary)]</label>
+            </control>
+
+            <!-- Overall Health Pill Badge (Healthy / Degraded / Attention) -->
+            <control type="image">
+                <left>1460</left>
+                <top>26</top>
+                <width>244</width>
+                <height>48</height>
+                <texture border="6">white.png</texture>
+                <colordiffuse>354ADE80</colordiffuse>
+                <visible>String.IsEqual(Window.Property(hub.health_state),HEALTHY)</visible>
+            </control>
+            <control type="image">
+                <left>1460</left>
+                <top>26</top>
+                <width>244</width>
+                <height>48</height>
+                <texture border="6">white.png</texture>
+                <colordiffuse>35FBBF24</colordiffuse>
+                <visible>String.IsEqual(Window.Property(hub.health_state),DEGRADED)</visible>
+            </control>
+            <control type="image">
+                <left>1460</left>
+                <top>26</top>
+                <width>244</width>
+                <height>48</height>
+                <texture border="6">white.png</texture>
+                <colordiffuse>40FF6B6B</colordiffuse>
+                <visible>String.IsEqual(Window.Property(hub.health_state),ATTENTION)</visible>
+            </control>
+            <control type="label">
+                <left>1460</left>
+                <top>26</top>
+                <width>244</width>
+                <height>48</height>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>font13</font>
+                <textcolor>FFFFFFFF</textcolor>
+                <label>[B]$INFO[Window.Property(hub.health_badge)][/B]</label>
+            </control>
+
+            <!-- Header Divider -->
+            <control type="image">
+                <left>30</left>
+                <top>104</top>
+                <width>1680</width>
+                <height>1</height>
+                <texture>white.png</texture>
+                <colordiffuse>25FFFFFF</colordiffuse>
+            </control>
+
+            <!-- Left Rail: Settings-Style Category Sidebar (Control ID: 1000) -->
+            <control type="list" id="1000">
+                <left>30</left>
+                <top>120</top>
+                <width>390</width>
+                <height>720</height>
+                <onup>1000</onup>
+                <ondown>3001</ondown>
+                <onleft>3003</onleft>
+                <onright>2000</onright>
+                <scrolltime>150</scrolltime>
+
+                <itemlayout height="116" width="390">
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>390</width>
+                        <height>106</height>
+                        <texture border="6">white.png</texture>
+                        <colordiffuse>14FFFFFF</colordiffuse>
+                        <visible>!String.IsEqual(ListItem.Property(is_active),true)</visible>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>390</width>
+                        <height>106</height>
+                        <texture border="6">white.png</texture>
+                        <colordiffuse>2600BFFF</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(is_active),true)</visible>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>5</width>
+                        <height>106</height>
+                        <texture>white.png</texture>
+                        <colordiffuse>FF00BFFF</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(is_active),true)</visible>
+                    </control>
+                    <control type="label">
+                        <left>20</left>
+                        <top>16</top>
+                        <width>240</width>
+                        <height>30</height>
+                        <font>font13</font>
+                        <textcolor>E0FFFFFF</textcolor>
+                        <label>[B]$INFO[ListItem.Label][/B]</label>
+                    </control>
+                    <control type="label">
+                        <left>20</left>
+                        <top>52</top>
+                        <width>350</width>
+                        <height>42</height>
+                        <font>font10</font>
+                        <textcolor>88FFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(subtitle)]</label>
+                    </control>
+                    <!-- Category Status Badge -->
+                    <control type="image">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>304ADE80</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),ok)</visible>
+                    </control>
+                    <control type="image">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>35FBBF24</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),warn)</visible>
+                    </control>
+                    <control type="image">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>40FF6B6B</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="image">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>24FFFFFF</colordiffuse>
+                        <visible>!String.IsEqual(ListItem.Property(tone),ok) + !String.IsEqual(ListItem.Property(tone),warn) + !String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="label">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <font>font10</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>[B]$INFO[ListItem.Property(badge)][/B]</label>
+                    </control>
+                </itemlayout>
+
+                <focusedlayout height="116" width="390">
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>390</width>
+                        <height>106</height>
+                        <texture border="6">white.png</texture>
+                        <colordiffuse>FF00BFFF</colordiffuse>
+                    </control>
+                    <control type="image">
+                        <left>2</left>
+                        <top>2</top>
+                        <width>386</width>
+                        <height>102</height>
+                        <texture border="6">white.png</texture>
+                        <colordiffuse>FF222834</colordiffuse>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>6</width>
+                        <height>106</height>
+                        <texture>white.png</texture>
+                        <colordiffuse>FF00BFFF</colordiffuse>
+                    </control>
+                    <control type="label">
+                        <left>20</left>
+                        <top>16</top>
+                        <width>240</width>
+                        <height>30</height>
+                        <font>font13</font>
+                        <textcolor>FF00BFFF</textcolor>
+                        <label>[B]$INFO[ListItem.Label][/B]</label>
+                    </control>
+                    <control type="label">
+                        <left>20</left>
+                        <top>52</top>
+                        <width>350</width>
+                        <height>42</height>
+                        <font>font10</font>
+                        <textcolor>DDFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(subtitle)]</label>
+                    </control>
+                    <control type="image">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>454ADE80</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),ok)</visible>
+                    </control>
+                    <control type="image">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>45FBBF24</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),warn)</visible>
+                    </control>
+                    <control type="image">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>50FF6B6B</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="image">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>4000BFFF</colordiffuse>
+                        <visible>!String.IsEqual(ListItem.Property(tone),ok) + !String.IsEqual(ListItem.Property(tone),warn) + !String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="label">
+                        <left>268</left>
+                        <top>16</top>
+                        <width>106</width>
+                        <height>30</height>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <font>font10</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>[B]$INFO[ListItem.Property(badge)][/B]</label>
+                    </control>
+                </focusedlayout>
+            </control>
+
+            <!-- Vertical Rail Separator -->
+            <control type="image">
+                <left>434</left>
+                <top>120</top>
+                <width>1</width>
+                <height>720</height>
+                <texture>white.png</texture>
+                <colordiffuse>25FFFFFF</colordiffuse>
+            </control>
+
+            <!-- Right Pane: Top 3 Live Telemetry KPI Cards -->
+            <control type="group">
+                <left>450</left>
+                <top>120</top>
+                <width>1260</width>
+                <height>136</height>
+
+                <!-- KPI Card 1 -->
+                <control type="image">
+                    <left>0</left>
+                    <top>0</top>
+                    <width>408</width>
+                    <height>136</height>
+                    <texture border="6">white.png</texture>
+                    <colordiffuse>16FFFFFF</colordiffuse>
+                </control>
+                <control type="image">
+                    <left>0</left>
+                    <top>0</top>
+                    <width>408</width>
+                    <height>4</height>
+                    <texture>white.png</texture>
+                    <colordiffuse>FF00BFFF</colordiffuse>
+                </control>
+                <control type="label">
+                    <left>20</left>
+                    <top>14</top>
+                    <width>368</width>
+                    <height>24</height>
+                    <font>font10</font>
+                    <textcolor>99FFFFFF</textcolor>
+                    <label>[UPPERCASE]$INFO[Window.Property(hub.kpi1_label)][/UPPERCASE]</label>
+                </control>
+                <control type="label">
+                    <left>20</left>
+                    <top>44</top>
+                    <width>368</width>
+                    <height>40</height>
+                    <font>font14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <label>[B]$INFO[Window.Property(hub.kpi1_value)][/B]</label>
+                </control>
+                <control type="label">
+                    <left>20</left>
+                    <top>94</top>
+                    <width>368</width>
+                    <height>28</height>
+                    <font>font10</font>
+                    <textcolor>AAFFFFFF</textcolor>
+                    <label>$INFO[Window.Property(hub.kpi1_sub)]</label>
+                </control>
+
+                <!-- KPI Card 2 -->
+                <control type="image">
+                    <left>426</left>
+                    <top>0</top>
+                    <width>408</width>
+                    <height>136</height>
+                    <texture border="6">white.png</texture>
+                    <colordiffuse>16FFFFFF</colordiffuse>
+                </control>
+                <control type="image">
+                    <left>426</left>
+                    <top>0</top>
+                    <width>408</width>
+                    <height>4</height>
+                    <texture>white.png</texture>
+                    <colordiffuse>FF00BFFF</colordiffuse>
+                </control>
+                <control type="label">
+                    <left>446</left>
+                    <top>14</top>
+                    <width>368</width>
+                    <height>24</height>
+                    <font>font10</font>
+                    <textcolor>99FFFFFF</textcolor>
+                    <label>[UPPERCASE]$INFO[Window.Property(hub.kpi2_label)][/UPPERCASE]</label>
+                </control>
+                <control type="label">
+                    <left>446</left>
+                    <top>44</top>
+                    <width>368</width>
+                    <height>40</height>
+                    <font>font14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <label>[B]$INFO[Window.Property(hub.kpi2_value)][/B]</label>
+                </control>
+                <control type="label">
+                    <left>446</left>
+                    <top>94</top>
+                    <width>368</width>
+                    <height>28</height>
+                    <font>font10</font>
+                    <textcolor>AAFFFFFF</textcolor>
+                    <label>$INFO[Window.Property(hub.kpi2_sub)]</label>
+                </control>
+
+                <!-- KPI Card 3 -->
+                <control type="image">
+                    <left>852</left>
+                    <top>0</top>
+                    <width>408</width>
+                    <height>136</height>
+                    <texture border="6">white.png</texture>
+                    <colordiffuse>16FFFFFF</colordiffuse>
+                </control>
+                <control type="image">
+                    <left>852</left>
+                    <top>0</top>
+                    <width>408</width>
+                    <height>4</height>
+                    <texture>white.png</texture>
+                    <colordiffuse>FF00BFFF</colordiffuse>
+                </control>
+                <control type="label">
+                    <left>872</left>
+                    <top>14</top>
+                    <width>368</width>
+                    <height>24</height>
+                    <font>font10</font>
+                    <textcolor>99FFFFFF</textcolor>
+                    <label>[UPPERCASE]$INFO[Window.Property(hub.kpi3_label)][/UPPERCASE]</label>
+                </control>
+                <control type="label">
+                    <left>872</left>
+                    <top>44</top>
+                    <width>368</width>
+                    <height>40</height>
+                    <font>font14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <label>[B]$INFO[Window.Property(hub.kpi3_value)][/B]</label>
+                </control>
+                <control type="label">
+                    <left>872</left>
+                    <top>94</top>
+                    <width>368</width>
+                    <height>28</height>
+                    <font>font10</font>
+                    <textcolor>AAFFFFFF</textcolor>
+                    <label>$INFO[Window.Property(hub.kpi3_sub)]</label>
+                </control>
+            </control>
+
+            <!-- Active Category Section Heading -->
+            <control type="label">
+                <left>450</left>
+                <top>268</top>
+                <width>1240</width>
+                <height>26</height>
+                <font>font12</font>
+                <textcolor>FF00BFFF</textcolor>
+                <label>[B]$INFO[Window.Property(hub.category_heading)][/B]</label>
+            </control>
+
+            <!-- Right Pane: Interactive Actions & Telemetry List (Control ID: 2000) -->
+            <control type="list" id="2000">
+                <left>450</left>
+                <top>300</top>
+                <width>1232</width>
+                <height>540</height>
+                <onup>2000</onup>
+                <ondown>3001</ondown>
+                <onleft>1000</onleft>
+                <onright>17</onright>
+                <pagecontrol>17</pagecontrol>
+                <scrolltime>150</scrolltime>
+
+                <itemlayout height="90" width="1232">
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>1232</width>
+                        <height>82</height>
+                        <texture border="6">white.png</texture>
+                        <colordiffuse>14FFFFFF</colordiffuse>
+                    </control>
+                    <!-- Left Tone Accent Bar -->
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>6</width>
+                        <height>82</height>
+                        <texture>white.png</texture>
+                        <colordiffuse>FF4ADE80</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),ok)</visible>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>6</width>
+                        <height>82</height>
+                        <texture>white.png</texture>
+                        <colordiffuse>FFFBBF24</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),warn)</visible>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>6</width>
+                        <height>82</height>
+                        <texture>white.png</texture>
+                        <colordiffuse>FFFF6B6B</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>6</width>
+                        <height>82</height>
+                        <texture>white.png</texture>
+                        <colordiffuse>FF00BFFF</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),action)</visible>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>6</width>
+                        <height>82</height>
+                        <texture>white.png</texture>
+                        <colordiffuse>40FFFFFF</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),info)</visible>
+                    </control>
+                    <control type="label">
+                        <left>24</left>
+                        <top>11</top>
+                        <width>920</width>
+                        <height>30</height>
+                        <font>font13</font>
+                        <textcolor>EEFFFFFF</textcolor>
+                        <label>[B]$INFO[ListItem.Label][/B]</label>
+                    </control>
+                    <control type="label">
+                        <left>24</left>
+                        <top>45</top>
+                        <width>920</width>
+                        <height>26</height>
+                        <font>font10</font>
+                        <textcolor>88FFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(subtitle)]</label>
+                    </control>
+                    <!-- Right Status / Action Pill -->
+                    <control type="image">
+                        <left>962</left>
+                        <top>20</top>
+                        <width>248</width>
+                        <height>42</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>284ADE80</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),ok)</visible>
+                    </control>
+                    <control type="image">
+                        <left>962</left>
+                        <top>20</top>
+                        <width>248</width>
+                        <height>42</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>30FBBF24</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),warn)</visible>
+                    </control>
+                    <control type="image">
+                        <left>962</left>
+                        <top>20</top>
+                        <width>248</width>
+                        <height>42</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>38FF6B6B</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="image">
+                        <left>962</left>
+                        <top>20</top>
+                        <width>248</width>
+                        <height>42</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>2800BFFF</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),action)</visible>
+                    </control>
+                    <control type="image">
+                        <left>962</left>
+                        <top>20</top>
+                        <width>248</width>
+                        <height>42</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>1CFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),info)</visible>
+                    </control>
+                    <control type="label">
+                        <left>970</left>
+                        <top>20</top>
+                        <width>232</width>
+                        <height>42</height>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <font>font12</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(badge)]</label>
+                    </control>
+                </itemlayout>
+
+                <focusedlayout height="90" width="1232">
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>1232</width>
+                        <height>82</height>
+                        <texture border="6">white.png</texture>
+                        <colordiffuse>FF00BFFF</colordiffuse>
+                        <visible>!String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>1232</width>
+                        <height>82</height>
+                        <texture border="6">white.png</texture>
+                        <colordiffuse>FFFF6B6B</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="image">
+                        <left>2</left>
+                        <top>2</top>
+                        <width>1228</width>
+                        <height>78</height>
+                        <texture border="6">white.png</texture>
+                        <colordiffuse>FF222834</colordiffuse>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>6</width>
+                        <height>82</height>
+                        <texture>white.png</texture>
+                        <colordiffuse>FF00BFFF</colordiffuse>
+                        <visible>!String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="image">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>6</width>
+                        <height>82</height>
+                        <texture>white.png</texture>
+                        <colordiffuse>FFFF6B6B</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="label">
+                        <left>24</left>
+                        <top>11</top>
+                        <width>920</width>
+                        <height>30</height>
+                        <font>font13</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>[B]$INFO[ListItem.Label][/B]</label>
+                    </control>
+                    <control type="label">
+                        <left>24</left>
+                        <top>45</top>
+                        <width>920</width>
+                        <height>26</height>
+                        <font>font10</font>
+                        <textcolor>DDFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(subtitle)]</label>
+                    </control>
+                    <control type="image">
+                        <left>962</left>
+                        <top>20</top>
+                        <width>248</width>
+                        <height>42</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>6000BFFF</colordiffuse>
+                        <visible>!String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="image">
+                        <left>962</left>
+                        <top>20</top>
+                        <width>248</width>
+                        <height>42</height>
+                        <texture border="4">white.png</texture>
+                        <colordiffuse>70FF6B6B</colordiffuse>
+                        <visible>String.IsEqual(ListItem.Property(tone),danger)</visible>
+                    </control>
+                    <control type="label">
+                        <left>970</left>
+                        <top>20</top>
+                        <width>232</width>
+                        <height>42</height>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <font>font12</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>[B]$INFO[ListItem.Property(badge)][/B]</label>
+                    </control>
+                </focusedlayout>
+            </control>
+
+            <!-- Right Pane Scrollbar (Control ID: 17) -->
+            <control type="scrollbar" id="17">
+                <left>1694</left>
+                <top>300</top>
+                <width>14</width>
+                <height>540</height>
+                <visible>true</visible>
+                <showonepage>false</showonepage>
+                <orientation>vertical</orientation>
+                <onleft>2000</onleft>
+                <onright>1000</onright>
+            </control>
+
+            <!-- Footer Divider -->
+            <control type="image">
+                <left>30</left>
+                <top>856</top>
+                <width>1680</width>
+                <height>1</height>
+                <texture>white.png</texture>
+                <colordiffuse>25FFFFFF</colordiffuse>
+            </control>
+
+            <!-- Bottom-Left Live Status Bar -->
+            <control type="label">
+                <left>30</left>
+                <top>874</top>
+                <width>390</width>
+                <height>58</height>
+                <aligny>center</aligny>
+                <font>font10</font>
+                <textcolor>99FFFFFF</textcolor>
+                <label>$INFO[Window.Property(hub.status_bar)]</label>
+            </control>
+
+            <!-- Bottom-Right Footer Action Buttons (Control ID: 3000) -->
+            <control type="grouplist" id="3000">
+                <left>450</left>
+                <top>874</top>
+                <width>1260</width>
+                <height>58</height>
+                <orientation>horizontal</orientation>
+                <itemgap>18</itemgap>
+                <onup>2000</onup>
+                <ondown>1000</ondown>
+
+                <control type="button" id="3001">
+                    <width>408</width>
+                    <height>58</height>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>font13</font>
+                    <label>[B]Refresh Live Data[/B]</label>
+                    <onup>2000</onup>
+                    <ondown>1000</ondown>
+                    <onleft>1000</onleft>
+                    <onright>3002</onright>
+                    <texturenofocus colordiffuse="28FFFFFF">white.png</texturenofocus>
+                    <texturefocus colordiffuse="FF00BFFF">white.png</texturefocus>
+                </control>
+
+                <control type="button" id="3002">
+                    <width>408</width>
+                    <height>58</height>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>font13</font>
+                    <label>[B]Full Text Report[/B]</label>
+                    <onup>2000</onup>
+                    <ondown>1000</ondown>
+                    <onleft>3001</onleft>
+                    <onright>3003</onright>
+                    <texturenofocus colordiffuse="28FFFFFF">white.png</texturenofocus>
+                    <texturefocus colordiffuse="FF00BFFF">white.png</texturefocus>
+                </control>
+
+                <control type="button" id="3003">
+                    <width>408</width>
+                    <height>58</height>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>font13</font>
+                    <label>[B]Close[/B]</label>
+                    <onup>2000</onup>
+                    <ondown>1000</ondown>
+                    <onleft>3002</onleft>
+                    <onright>1000</onright>
+                    <texturenofocus colordiffuse="24FFFFFF">white.png</texturenofocus>
+                    <texturefocus colordiffuse="FFFF6B6B">white.png</texturefocus>
+                </control>
+            </control>
+        </control>
+    </controls>
+</window>

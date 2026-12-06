@@ -1,0 +1,3464 @@
+# Kodi Media Center language file
+# Addon Name: Otaku
+# Addon id: plugin.video.otaku
+# Addon Provider: TeamOtaku
+# String ID Ranges:
+# 30000-30999: Plugin strings and settings
+# 31000-31999: Skin strings
+# 32000-32999: Script strings
+# 33000-33999: Common addon strings
+msgid ""
+msgstr ""
+"Project-Id-Version: plugin.video.otaku\n"
+"Report-Msgid-Bugs-To: TeamOtaku\n"
+"POT-Creation-Date: 2025-11-12 00:00+0000\n"
+"PO-Revision-Date: 2025-11-12 00:00+0000\n"
+"Last-Translator: TeamOtaku\n"
+"Language-Team: English\n"
+"Language: en_gb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30000"
+msgid "Last Watched"
+msgstr ""
+
+msgctxt "#30001"
+msgid "Airing Anime Calendar"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Airing Last Season"
+msgstr ""
+
+msgctxt "#30003"
+msgid "Airing This Season"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Airing Next Season"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Movies"
+msgstr ""
+
+msgctxt "#30006"
+msgid "TV Shows"
+msgstr ""
+
+msgctxt "#30007"
+msgid "TV Shorts"
+msgstr ""
+
+msgctxt "#30008"
+msgid "Specials"
+msgstr ""
+
+msgctxt "#30009"
+msgid "OVAs"
+msgstr ""
+
+msgctxt "#30010"
+msgid "ONAs"
+msgstr ""
+
+msgctxt "#30011"
+msgid "Music Videos"
+msgstr ""
+
+msgctxt "#30012"
+msgid "Trending"
+msgstr ""
+
+msgctxt "#30013"
+msgid "Popular"
+msgstr ""
+
+msgctxt "#30014"
+msgid "Voted"
+msgstr ""
+
+msgctxt "#30015"
+msgid "Favourites"
+msgstr ""
+
+msgctxt "#30016"
+msgid "Top 100"
+msgstr ""
+
+msgctxt "#30017"
+msgid "Genres & Tags"
+msgstr ""
+
+msgctxt "#30018"
+msgid "Search"
+msgstr ""
+
+msgctxt "#30019"
+msgid "Tools"
+msgstr ""
+
+msgctxt "#30020"
+msgid "Trending Last Year"
+msgstr ""
+
+msgctxt "#30021"
+msgid "Trending This Year"
+msgstr ""
+
+msgctxt "#30022"
+msgid "Trending Last Season"
+msgstr ""
+
+msgctxt "#30023"
+msgid "Trending This Season"
+msgstr ""
+
+msgctxt "#30024"
+msgid "All Time Trending"
+msgstr ""
+
+msgctxt "#30025"
+msgid "Popular Last Year"
+msgstr ""
+
+msgctxt "#30026"
+msgid "Popular This Year"
+msgstr ""
+
+msgctxt "#30027"
+msgid "Popular Last Season"
+msgstr ""
+
+msgctxt "#30028"
+msgid "Popular This Season"
+msgstr ""
+
+msgctxt "#30029"
+msgid "All Time Popular"
+msgstr ""
+
+msgctxt "#30030"
+msgid "Voted Last Year"
+msgstr ""
+
+msgctxt "#30031"
+msgid "Voted This Year"
+msgstr ""
+
+msgctxt "#30032"
+msgid "Voted Last Season"
+msgstr ""
+
+msgctxt "#30033"
+msgid "Voted This Season"
+msgstr ""
+
+msgctxt "#30034"
+msgid "All Time Voted"
+msgstr ""
+
+msgctxt "#30035"
+msgid "Favourites Last Year"
+msgstr ""
+
+msgctxt "#30036"
+msgid "Favourites This Year"
+msgstr ""
+
+msgctxt "#30037"
+msgid "Favourites Last Season"
+msgstr ""
+
+msgctxt "#30038"
+msgid "Favourites This Season"
+msgstr ""
+
+msgctxt "#30039"
+msgid "All Time Favourites"
+msgstr ""
+
+msgctxt "#30040"
+msgid "Multi Select..."
+msgstr ""
+
+msgctxt "#30041"
+msgid "Action"
+msgstr ""
+
+msgctxt "#30042"
+msgid "Adventure"
+msgstr ""
+
+msgctxt "#30043"
+msgid "Comedy"
+msgstr ""
+
+msgctxt "#30044"
+msgid "Drama"
+msgstr ""
+
+msgctxt "#30045"
+msgid "Ecchi"
+msgstr ""
+
+msgctxt "#30046"
+msgid "Fantasy"
+msgstr ""
+
+msgctxt "#30047"
+msgid "Hentai"
+msgstr ""
+
+msgctxt "#30048"
+msgid "Horror"
+msgstr ""
+
+msgctxt "#30049"
+msgid "Shoujo"
+msgstr ""
+
+msgctxt "#30050"
+msgid "Mecha"
+msgstr ""
+
+msgctxt "#30051"
+msgid "Music"
+msgstr ""
+
+msgctxt "#30052"
+msgid "Mystery"
+msgstr ""
+
+msgctxt "#30053"
+msgid "Psychological"
+msgstr ""
+
+msgctxt "#30054"
+msgid "Romance"
+msgstr ""
+
+msgctxt "#30055"
+msgid "Sci-Fi"
+msgstr ""
+
+msgctxt "#30056"
+msgid "Slice of Life"
+msgstr ""
+
+msgctxt "#30057"
+msgid "Sports"
+msgstr ""
+
+msgctxt "#30058"
+msgid "Supernatural"
+msgstr ""
+
+msgctxt "#30059"
+msgid "Thriller"
+msgstr ""
+
+msgctxt "#30060"
+msgid "Search Both"
+msgstr ""
+
+msgctxt "#30061"
+msgid "Target RSS memory watermark on 32-bit Android ARM devices before throttling background pre-caching and trimming native heap (Default: 900 MB)."
+msgstr ""
+
+msgctxt "#30062"
+msgid "Pre-Pin Debrid Quota & Slot Guard"
+msgstr ""
+
+msgctxt "#30063"
+msgid "Automatically prune oldest stalled or error transfers before pinning new magnets when cloud slots or storage quota are saturated (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30064"
+msgid "Lazy Top-N Instant Cache Probe"
+msgstr ""
+
+msgctxt "#30065"
+msgid "Opt-in fallback when a debrid bulk availability endpoint is blocked: probes top 3 Tier-3 candidates on demand and deletes uncached debris immediately (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30066"
+msgid "Auto-Calibrate Subtitle Bumper Offset"
+msgstr ""
+
+msgctxt "#30067"
+msgid "Automatically detect bounded 3s to 12s commercial bumper shifts by corroborating OP/ED dialogue silence gaps with chapter markers (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30068"
+msgid "Watch History"
+msgstr ""
+
+msgctxt "#30069"
+msgid "Setup Wizard"
+msgstr ""
+
+msgctxt "#30070"
+msgid "View Changelog"
+msgstr ""
+
+msgctxt "#30071"
+msgid "Open Settings Menu"
+msgstr ""
+
+msgctxt "#30072"
+msgid "Clear Cache"
+msgstr ""
+
+msgctxt "#30073"
+msgid "Clear Search History"
+msgstr ""
+
+msgctxt "#30074"
+msgid "Clear Watch History"
+msgstr ""
+
+msgctxt "#30075"
+msgid "Rebuild Database"
+msgstr ""
+
+msgctxt "#30076"
+msgid "Wipe Addon Data"
+msgstr ""
+
+msgctxt "#30077"
+msgid "Sync Completed List"
+msgstr ""
+
+msgctxt "#30078"
+msgid "Download Manager"
+msgstr ""
+
+msgctxt "#30079"
+msgid "Choose Sorting.."
+msgstr ""
+
+msgctxt "#30080"
+msgid "Clear Selected Fanart"
+msgstr ""
+
+msgctxt "#30081"
+msgid "Open this link in a browser: {}"
+msgstr ""
+
+msgctxt "#30082"
+msgid "Enter the code: {}"
+msgstr ""
+
+msgctxt "#30083"
+msgid "This code has been copied to your clipboard"
+msgstr ""
+
+msgctxt "#30084"
+msgid "Authentication is completed"
+msgstr ""
+
+msgctxt "#30085"
+msgid ""
+"Please Note\n"
+"You appear to have authorized a non-premium account and will not be able to play items using this account"
+msgstr ""
+
+msgctxt "#30086"
+msgid "Cache & Database"
+msgstr ""
+
+msgctxt "#30087"
+msgid "All Cache Successfully Cleared"
+msgstr ""
+
+msgctxt "#30088"
+msgid ""
+"[COLOR red]WARNING[/COLOR]\n"
+"This will reset all meta information, are you sure?"
+msgstr ""
+
+msgctxt "#30089"
+msgid ""
+"[COLOR red]WARNING[/COLOR]\n"
+"This will clear all selected fanart, are you sure?"
+msgstr ""
+
+msgctxt "#30090"
+msgid ""
+"[COLOR red]WARNING[/COLOR]\n"
+"This will completely clear your addon settings. Are you sure you want to do this?"
+msgstr ""
+
+msgctxt "#30091"
+msgid ""
+"[COLOR red]WARNING[/COLOR]\n"
+"This will clear all Watch History, are you sure?"
+msgstr ""
+
+msgctxt "#30092"
+msgid "[B]Open this link in a browser: [COLOR deepskyblue]https://armkai.vercel.app/api/mal[/COLOR][/B]"
+msgstr ""
+
+msgctxt "#30093"
+msgid "[B]After authorizing, MAL will redirect to its homepage. Copy & paste the redirect url (e.g. url [COLOR deepskyblue]https://myanimelist.net/?code=...[/COLOR]) below.[/B]"
+msgstr ""
+
+msgctxt "#30094"
+msgid "[B]Open this link in a browser: [COLOR deepskyblue]https://armkai.vercel.app/api/anilist[/COLOR][/B]"
+msgstr ""
+
+msgctxt "#30095"
+msgid "[B]After authorizing, copy & paste the token below.[/B]"
+msgstr ""
+
+msgctxt "#30096"
+msgid "[B]*Note: If using addon on Amazon Fire TV Stick/Android TV Box, you can copy & paste text using a Kodi remote app like [COLOR limegreen]Kore[/COLOR] or [COLOR limegreen]Yatse[/COLOR][/B]"
+msgstr ""
+
+msgctxt "#30097"
+msgid "Providers"
+msgstr ""
+
+msgctxt "#30098"
+msgid "General"
+msgstr ""
+
+msgctxt "#30099"
+msgid "Title Language"
+msgstr ""
+
+msgctxt "#30100"
+msgid "Enable search history"
+msgstr ""
+
+msgctxt "#30101"
+msgid "Smart Episode Scrolling"
+msgstr ""
+
+msgctxt "#30102"
+msgid "Background Service & Maintenance Settings..."
+msgstr ""
+
+msgctxt "#30103"
+msgid "Meta Episode API"
+msgstr ""
+
+msgctxt "#30104"
+msgid "Artwork Customization"
+msgstr ""
+
+msgctxt "#30105"
+msgid "Per Page General View"
+msgstr ""
+
+msgctxt "#30106"
+msgid "Watchlist Items Per Page (MAL & Kitsu)"
+msgstr ""
+
+msgctxt "#30107"
+msgid "How Long Before Checking for New Episodes (days)"
+msgstr ""
+
+msgctxt "#30108"
+msgid "Enable Outro Smart Skip"
+msgstr ""
+
+msgctxt "#30109"
+msgid "Offset for Outro Smart Skip (seconds)"
+msgstr ""
+
+msgctxt "#30110"
+msgid "Enable Outro Anime-Skip Fallback"
+msgstr ""
+
+msgctxt "#30111"
+msgid "Query Anime-Skip for outro timestamps when AniSkip has no data (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30112"
+msgid "Fetch Watchlist Episode Data"
+msgstr ""
+
+msgctxt "#30113"
+msgid "Hide Episode Info and Plot"
+msgstr ""
+
+msgctxt "#30114"
+msgid "Enable Outro IntroDB Fallback"
+msgstr ""
+
+msgctxt "#30115"
+msgid "Prefer Anime Artwork from"
+msgstr ""
+
+msgctxt "#30116"
+msgid "Clearlogo"
+msgstr ""
+
+msgctxt "#30117"
+msgid "Theme"
+msgstr ""
+
+msgctxt "#30118"
+msgid "Show Dub Upcoming Dates"
+msgstr ""
+
+msgctxt "#30119"
+msgid "API to be used for getting Dub times"
+msgstr ""
+
+msgctxt "#30120"
+msgid "Show Filler Info If Found"
+msgstr ""
+
+msgctxt "#30121"
+msgid "Query IntroDB (api.introdb.app) for outro skip times when AniSkip has no data (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30122"
+msgid "Language Invoker"
+msgstr ""
+
+msgctxt "#30123"
+msgid "Toggle Re-Use Language Invoker:              Enable For Much Faster Speeds"
+msgstr ""
+
+msgctxt "#30124"
+msgid "Re-Use Language Invoker Status: "
+msgstr ""
+
+msgctxt "#30125"
+msgid "Open Kanso Background Service settings to configure Cache TTLs, SQLite PRAGMAs, Maintenance diagnostics, Solvers, Network, and Web-PDB."
+msgstr ""
+
+msgctxt "#30128"
+msgid "Metadata Customization"
+msgstr ""
+
+msgctxt "#30129"
+msgid "Meta API"
+msgstr ""
+
+msgctxt "#30130"
+msgid "Torrents"
+msgstr ""
+
+msgctxt "#30131"
+msgid "Embeds"
+msgstr ""
+
+msgctxt "#30132"
+msgid "Release Group Sorting and Filtering"
+msgstr ""
+
+msgctxt "#30133"
+msgid "EQ"
+msgstr ""
+
+msgctxt "#30134"
+msgid "SD"
+msgstr ""
+
+msgctxt "#30135"
+msgid "720p"
+msgstr ""
+
+msgctxt "#30136"
+msgid "1080p"
+msgstr ""
+
+msgctxt "#30137"
+msgid "4k"
+msgstr ""
+
+msgctxt "#30138"
+msgid "Playback"
+msgstr ""
+
+msgctxt "#30139"
+msgid "Movie Play Style"
+msgstr ""
+
+msgctxt "#30140"
+msgid "Episode Play Style"
+msgstr ""
+
+msgctxt "#30141"
+msgid "Auto Play"
+msgstr ""
+
+msgctxt "#30142"
+msgid "Source Select"
+msgstr ""
+
+msgctxt "#30143"
+msgid "Auto try next link on resolve failure (Source Select)"
+msgstr ""
+
+msgctxt "#30144"
+msgid "Terminate on Cloud Sources"
+msgstr ""
+
+msgctxt "#30145"
+msgid "Playing Next Dialog"
+msgstr ""
+
+msgctxt "#30146"
+msgid "Enable Playing Next Dialog"
+msgstr ""
+
+msgctxt "#30147"
+msgid "Minimum Seconds Left Before Showing Dialog"
+msgstr ""
+
+msgctxt "#30148"
+msgid "Skip Intro Dialog"
+msgstr ""
+
+msgctxt "#30149"
+msgid "Enable Skip Intro Dialog"
+msgstr ""
+
+msgctxt "#30150"
+msgid "Seconds to skip"
+msgstr ""
+
+msgctxt "#30151"
+msgid "Sort & Filter"
+msgstr ""
+
+msgctxt "#30152"
+msgid "Source Filters"
+msgstr ""
+
+msgctxt "#30153"
+msgid "Max Resolution"
+msgstr ""
+
+msgctxt "#30154"
+msgid "Enable muted inline trailer previews inside AniChart on Kodi 22+ (ControlVideoWindow). Safely ignored on Kodi 20/21."
+msgstr ""
+
+msgctxt "#30155"
+msgid "Source Type"
+msgstr ""
+
+msgctxt "#30156"
+msgid "Sort Sourcing"
+msgstr ""
+
+msgctxt "#30157"
+msgid "Scrape UnCached Sources"
+msgstr ""
+
+msgctxt "#30158"
+msgid "Accounts"
+msgstr ""
+
+msgctxt "#30159"
+msgid "Set Percent to Mark as Watched"
+msgstr ""
+
+msgctxt "#30160"
+msgid "Minimum playback percentage required to mark an episode watched and trigger Next Up dialog prompts. Range: 50-95% (Default: 80%)."
+msgstr ""
+
+msgctxt "#30161"
+msgid "Enable Sync Completed"
+msgstr ""
+
+msgctxt "#30162"
+msgid "Watchlist"
+msgstr ""
+
+msgctxt "#30163"
+msgid "Update Watchlist"
+msgstr ""
+
+msgctxt "#30164"
+msgid "Watchlist to update"
+msgstr ""
+
+msgctxt "#30165"
+msgid "Set Content Filter"
+msgstr ""
+
+msgctxt "#30166"
+msgid "Format"
+msgstr ""
+
+msgctxt "#30167"
+msgid "TV"
+msgstr ""
+
+msgctxt "#30168"
+msgid "MOVIE"
+msgstr ""
+
+msgctxt "#30169"
+msgid "TV_SHORT"
+msgstr ""
+
+msgctxt "#30170"
+msgid "SPECIAL"
+msgstr ""
+
+msgctxt "#30171"
+msgid "OVA"
+msgstr ""
+
+msgctxt "#30172"
+msgid "ONA"
+msgstr ""
+
+msgctxt "#30173"
+msgid "MUSIC"
+msgstr ""
+
+msgctxt "#30174"
+msgid "Select Preferred Release Groups (Multi-Select)"
+msgstr ""
+
+msgctxt "#30175"
+msgid "Content Customization"
+msgstr ""
+
+msgctxt "#30176"
+msgid "Open a multi-select picker to choose preferred fansub/encode release groups to sort to the top (defaults to none)."
+msgstr ""
+
+msgctxt "#30178"
+msgid "Set Country Filter"
+msgstr ""
+
+msgctxt "#30179"
+msgid "Country"
+msgstr ""
+
+msgctxt "#30180"
+msgid "Japan"
+msgstr ""
+
+msgctxt "#30181"
+msgid "South Korea"
+msgstr ""
+
+msgctxt "#30182"
+msgid "China"
+msgstr ""
+
+msgctxt "#30183"
+msgid "Taiwan"
+msgstr ""
+
+msgctxt "#30184"
+msgid "Set Delay in Seconds Before Showing Dialog"
+msgstr ""
+
+msgctxt "#30185"
+msgid "Timeout for Source Scraping (seconds)"
+msgstr ""
+
+msgctxt "#30186"
+msgid "Filter Only Dubs"
+msgstr ""
+
+msgctxt "#30187"
+msgid "Show [COLOR blue](DUB)[/COLOR] in titles for dubbed content"
+msgstr ""
+
+msgctxt "#30188"
+msgid "Duration of how long the Dialog will appear"
+msgstr ""
+
+msgctxt "#30189"
+msgid "Enable Intro Smart Skip"
+msgstr ""
+
+msgctxt "#30190"
+msgid "Offset for Intro Smart Skip (seconds)"
+msgstr ""
+
+msgctxt "#30191"
+msgid "Real-Debrid"
+msgstr ""
+
+msgctxt "#30192"
+msgid "Enable Real-Debrid"
+msgstr ""
+
+msgctxt "#30193"
+msgid "Real-Debrid Username"
+msgstr ""
+
+msgctxt "#30194"
+msgid "Real-Debrid Status"
+msgstr ""
+
+msgctxt "#30195"
+msgid "Authorize Real-Debrid..."
+msgstr ""
+
+msgctxt "#30196"
+msgid "Refresh Real-Debrid Token"
+msgstr ""
+
+msgctxt "#30197"
+msgid "AllDebrid"
+msgstr ""
+
+msgctxt "#30198"
+msgid "Enable AllDebrid"
+msgstr ""
+
+msgctxt "#30199"
+msgid "AllDebrid Username"
+msgstr ""
+
+msgctxt "#30200"
+msgid "AllDebrid Status"
+msgstr ""
+
+msgctxt "#30201"
+msgid "Authorize AllDebrid..."
+msgstr ""
+
+msgctxt "#30202"
+msgid "Refresh AllDebrid Token"
+msgstr ""
+
+msgctxt "#30203"
+msgid "Debrid-Link"
+msgstr ""
+
+msgctxt "#30204"
+msgid "Enable Debrid-Link"
+msgstr ""
+
+msgctxt "#30205"
+msgid "Debrid-Link Username"
+msgstr ""
+
+msgctxt "#30206"
+msgid "Debrid-Link Status"
+msgstr ""
+
+msgctxt "#30207"
+msgid "Authorize Debrid-Link..."
+msgstr ""
+
+msgctxt "#30208"
+msgid "Refresh Debrid-Link Token"
+msgstr ""
+
+msgctxt "#30209"
+msgid "Premiumize"
+msgstr ""
+
+msgctxt "#30210"
+msgid "Enable Premiumize"
+msgstr ""
+
+msgctxt "#30211"
+msgid "Premiumize Username"
+msgstr ""
+
+msgctxt "#30212"
+msgid "Premiumize Status"
+msgstr ""
+
+msgctxt "#30213"
+msgid "Authorize Premiumize..."
+msgstr ""
+
+msgctxt "#30214"
+msgid "Scrape Real-Debrid Cloud"
+msgstr ""
+
+msgctxt "#30215"
+msgid "Scrape Premiumize Cloud"
+msgstr ""
+
+msgctxt "#30216"
+msgid "Scrape AllDebrid Cloud"
+msgstr ""
+
+msgctxt "#30217"
+msgid "Preferred Release Groups (CSV)"
+msgstr ""
+
+msgctxt "#30218"
+msgid "MyAnimeList"
+msgstr ""
+
+msgctxt "#30219"
+msgid "Enable MyAnimeList"
+msgstr ""
+
+msgctxt "#30220"
+msgid "AniList"
+msgstr ""
+
+msgctxt "#30221"
+msgid "Enable AniList"
+msgstr ""
+
+msgctxt "#30222"
+msgid "Kitsu"
+msgstr ""
+
+msgctxt "#30223"
+msgid "Enable Kitsu"
+msgstr ""
+
+msgctxt "#30224"
+msgid "Email:"
+msgstr "Email:"
+
+msgctxt "#30225"
+msgid "Password:"
+msgstr ""
+
+msgctxt "#30226"
+msgid "Comma-separated global preferred release groups sorted to the top within equal relevance tiers (leave blank for no preference)."
+msgstr ""
+
+msgctxt "#30227"
+msgid "Simkl"
+msgstr ""
+
+msgctxt "#30228"
+msgid "Enable Simkl"
+msgstr ""
+
+msgctxt "#30229"
+msgid "Username:"
+msgstr ""
+
+msgctxt "#30230"
+msgid "Click to Authorize..."
+msgstr ""
+
+msgctxt "#30231"
+msgid "Sort by:"
+msgstr ""
+
+msgctxt "#30232"
+msgid "Order by:"
+msgstr ""
+
+msgctxt "#30233"
+msgid "Nyaa"
+msgstr ""
+
+msgctxt "#30234"
+msgid "AnimeTosho"
+msgstr ""
+
+msgctxt "#30235"
+msgid "H!Anime"
+msgstr ""
+
+msgctxt "#30236"
+msgid "GogoAnime (Anitaku)"
+msgstr ""
+
+msgctxt "#30237"
+msgid "AnimePahe"
+msgstr ""
+
+msgctxt "#30238"
+msgid "Series Playback Profile"
+msgstr ""
+
+msgctxt "#30240"
+msgid "Scrape Local Files"
+msgstr ""
+
+msgctxt "#30242"
+msgid "GogoAnime Alternate Mirror (Anitaku.bz)"
+msgstr ""
+
+msgctxt "#30244"
+msgid "Nyaa Alt (For Verizon Users)"
+msgstr ""
+
+msgctxt "#30245"
+msgid "Context Customization"
+msgstr ""
+
+msgctxt "#30246"
+msgid "Find Recommendations"
+msgstr ""
+
+msgctxt "#30247"
+msgid "Find Relations"
+msgstr ""
+
+msgctxt "#30248"
+msgid "Rescrape"
+msgstr ""
+
+msgctxt "#30249"
+msgid "Source Select"
+msgstr ""
+
+msgctxt "#30250"
+msgid "Logout"
+msgstr ""
+
+msgctxt "#30251"
+msgid "Delete from Database"
+msgstr ""
+
+msgctxt "#30252"
+msgid "WatchList manager"
+msgstr ""
+
+msgctxt "#30253"
+msgid "Marked as Watched [COLOR deepskyblue]WatchList[/COLOR]"
+msgstr ""
+
+msgctxt "#30254"
+msgid "Select Fanart"
+msgstr ""
+
+msgctxt "#30255"
+msgid "Widgets"
+msgstr ""
+
+msgctxt "#30256"
+msgid "Hide Next Item in Widgets"
+msgstr ""
+
+msgctxt "#30257"
+msgid "Context"
+msgstr ""
+
+msgctxt "#30258"
+msgid "Use Custom View IDs (Advanced)"
+msgstr ""
+
+msgctxt "#30259"
+msgid "General Menu View"
+msgstr ""
+
+msgctxt "#30260"
+msgid "Anime View"
+msgstr ""
+
+msgctxt "#30261"
+msgid "Episode View"
+msgstr ""
+
+msgctxt "#30262"
+msgid "General Menu View ID"
+msgstr ""
+
+msgctxt "#30263"
+msgid "Anime View ID"
+msgstr ""
+
+msgctxt "#30264"
+msgid "Episode View ID"
+msgstr ""
+
+msgctxt "#30265"
+msgid "Default"
+msgstr ""
+
+msgctxt "#30266"
+msgid "Poster"
+msgstr ""
+
+msgctxt "#30267"
+msgid "Icon Wall"
+msgstr ""
+
+msgctxt "#30268"
+msgid "Shift"
+msgstr ""
+
+msgctxt "#30269"
+msgid "Info Wall"
+msgstr ""
+
+msgctxt "#30270"
+msgid "Wide List"
+msgstr ""
+
+msgctxt "#30271"
+msgid "Wall"
+msgstr ""
+
+msgctxt "#30272"
+msgid "Banner"
+msgstr ""
+
+msgctxt "#30273"
+msgid "Fanart"
+msgstr ""
+
+msgctxt "#30274"
+msgid "Show Changelog every update"
+msgstr ""
+
+msgctxt "#30275"
+msgid "Media Playback"
+msgstr ""
+
+msgctxt "#30277"
+msgid "Inline AniChart Trailer Previews (Kodi 22+)"
+msgstr ""
+
+msgctxt "#30278"
+msgid "Show the Series Playback Profile context menu item to configure per-series audio, subtitles, provider, and release groups."
+msgstr ""
+
+msgctxt "#30279"
+msgid "Dialog Theme (Use only if you're on the skin)"
+msgstr ""
+
+msgctxt "#30282"
+msgid "Force view types on menus"
+msgstr ""
+
+msgctxt "#30283"
+msgid "Scraping"
+msgstr ""
+
+msgctxt "#30284"
+msgid "General Scraping"
+msgstr ""
+
+msgctxt "#30285"
+msgid "Terminate on Local Sources"
+msgstr ""
+
+msgctxt "#30286"
+msgid "Cloud Scraping"
+msgstr ""
+
+msgctxt "#30287"
+msgid "Local Scraping"
+msgstr ""
+
+msgctxt "#30288"
+msgid "Local File Directory"
+msgstr ""
+
+msgctxt "#30289"
+msgid "General Playback"
+msgstr ""
+
+msgctxt "#30290"
+msgid "General Customization"
+msgstr ""
+
+msgctxt "#30291"
+msgid "Menu Customization"
+msgstr ""
+
+msgctxt "#30293"
+msgid "Min Resolution"
+msgstr ""
+
+msgctxt "#30295"
+msgid "Use Kodi's Preferred Language Settings"
+msgstr ""
+
+msgctxt "#30296"
+msgid "Preferred Audio Playback"
+msgstr ""
+
+msgctxt "#30297"
+msgid "Preferred Subtitle Language"
+msgstr ""
+
+msgctxt "#30298"
+msgid "Enable Automatic Subtitles for Dub Streams"
+msgstr ""
+
+msgctxt "#30299"
+msgid "Source Filtering by Size"
+msgstr ""
+
+msgctxt "#30300"
+msgid "Internet Speed (Mbps)"
+msgstr ""
+
+msgctxt "#30301"
+msgid "Movie Max Size (GB)"
+msgstr ""
+
+msgctxt "#30302"
+msgid "Movie Min Size (GB)"
+msgstr ""
+
+msgctxt "#30303"
+msgid "Episode Max Size (GB)"
+msgstr ""
+
+msgctxt "#30304"
+msgid "Episode Min Size (GB)"
+msgstr ""
+
+msgctxt "#30305"
+msgid "Off"
+msgstr ""
+
+msgctxt "#30306"
+msgid "Internet Speed"
+msgstr ""
+
+msgctxt "#30307"
+msgid "Hard Limit"
+msgstr ""
+
+msgctxt "#30308"
+msgid "Source Filtering by Release Title"
+msgstr ""
+
+msgctxt "#30309"
+msgid "Filter Selection"
+msgstr ""
+
+msgctxt "#30310"
+msgid "Release Title Filter 1"
+msgstr ""
+
+msgctxt "#30311"
+msgid "Release Title Filter 2"
+msgstr ""
+
+msgctxt "#30312"
+msgid "Release Title Filter 3"
+msgstr ""
+
+msgctxt "#30313"
+msgid "Release Title Filter 4"
+msgstr ""
+
+msgctxt "#30314"
+msgid "Release Title Filter 5"
+msgstr ""
+
+msgctxt "#30315"
+msgid "Filter Logic for Multiple Filters"
+msgstr ""
+
+msgctxt "#30316"
+msgid "AND"
+msgstr ""
+
+msgctxt "#30317"
+msgid "OR"
+msgstr ""
+
+msgctxt "#30318"
+msgid "Exclude Keywords"
+msgstr ""
+
+msgctxt "#30319"
+msgid "Torrent Scraping"
+msgstr ""
+
+msgctxt "#30320"
+msgid "Notify When Anime is Added to Database"
+msgstr ""
+
+msgctxt "#30321"
+msgid "Fuzzy Match Sensitivity (percentage)"
+msgstr ""
+
+msgctxt "#30322"
+msgid "Adjust how closely local and cloud sources must match. Lower values are more lenient."
+msgstr ""
+
+msgctxt "#30323"
+msgid "Default Action if Nothing Selected"
+msgstr ""
+
+msgctxt "#30324"
+msgid "Play"
+msgstr ""
+
+msgctxt "#30325"
+msgid "Pause"
+msgstr ""
+
+msgctxt "#30326"
+msgid "Set Content Status"
+msgstr ""
+
+msgctxt "#30327"
+msgid "Status"
+msgstr ""
+
+msgctxt "#30328"
+msgid "Airing"
+msgstr ""
+
+msgctxt "#30329"
+msgid "Complete"
+msgstr ""
+
+msgctxt "#30330"
+msgid "Upcoming"
+msgstr ""
+
+msgctxt "#30331"
+msgid "Finished"
+msgstr ""
+
+msgctxt "#30332"
+msgid "Not Yet Aired"
+msgstr ""
+
+msgctxt "#30333"
+msgid "Cancelled"
+msgstr ""
+
+msgctxt "#30334"
+msgid "Set Content Rating"
+msgstr ""
+
+msgctxt "#30335"
+msgid "Rating"
+msgstr ""
+
+msgctxt "#30336"
+msgid "G - All Ages"
+msgstr ""
+
+msgctxt "#30337"
+msgid "PG - Children"
+msgstr ""
+
+msgctxt "#30338"
+msgid "PG-13 - Teens 13 or older"
+msgstr ""
+
+msgctxt "#30339"
+msgid "R - 17+ (violence & profanity)"
+msgstr ""
+
+msgctxt "#30340"
+msgid "R+ - Mild Nudity"
+msgstr ""
+
+msgctxt "#30341"
+msgid "Rx - Hentai"
+msgstr ""
+
+msgctxt "#30342"
+msgid "InputStream Adaptive"
+msgstr ""
+
+msgctxt "#30343"
+msgid "Use InputStream Adaptive"
+msgstr ""
+
+msgctxt "#30344"
+msgid "Configure InputStream Adaptive"
+msgstr ""
+
+msgctxt "#30345"
+msgid "Install InputStream Adaptive"
+msgstr ""
+
+msgctxt "#30351"
+msgid "Get Watch Order"
+msgstr ""
+
+msgctxt "#30352"
+msgid "Set Content Year"
+msgstr ""
+
+msgctxt "#30353"
+msgid "Year"
+msgstr ""
+
+msgctxt "#30354"
+msgid "Set Content Season"
+msgstr ""
+
+msgctxt "#30355"
+msgid "Season"
+msgstr ""
+
+msgctxt "#30356"
+msgid "Winter"
+msgstr ""
+
+msgctxt "#30357"
+msgid "Spring"
+msgstr ""
+
+msgctxt "#30358"
+msgid "Summer"
+msgstr ""
+
+msgctxt "#30359"
+msgid "Fall"
+msgstr ""
+
+msgctxt "#30360"
+msgid "Set Content Genres"
+msgstr ""
+
+msgctxt "#30361"
+msgid "Genres"
+msgstr ""
+
+msgctxt "#30362"
+msgid "Multi-Group Sort Tie-Breaking"
+msgstr ""
+
+msgctxt "#30363"
+msgid "TorBox"
+msgstr ""
+
+msgctxt "#30364"
+msgid "Enable TorBox"
+msgstr ""
+
+msgctxt "#30365"
+msgid "TorBox Username"
+msgstr ""
+
+msgctxt "#30366"
+msgid "TorBox Status"
+msgstr ""
+
+msgctxt "#30367"
+msgid "Authorize TorBox..."
+msgstr ""
+
+msgctxt "#30368"
+msgid "Refresh TorBox Token"
+msgstr ""
+
+msgctxt "#30369"
+msgid "Scrape TorBox Cloud"
+msgstr ""
+
+msgctxt "#30370"
+msgid "Enable Subtitle Keywords for Streams"
+msgstr ""
+
+msgctxt "#30371"
+msgid "Subtitle Keywords"
+msgstr ""
+
+msgctxt "#30372"
+msgid "Dialog"
+msgstr ""
+
+msgctxt "#30373"
+msgid "Signs & Songs"
+msgstr ""
+
+msgctxt "#30374"
+msgid "Custom"
+msgstr ""
+
+msgctxt "#30375"
+msgid "Custom Keyword"
+msgstr ""
+
+msgctxt "#30379"
+msgid "Watchnixtoons2"
+msgstr ""
+
+msgctxt "#30380"
+msgid "Choose whether multiple preferred release groups share an equal boost (sorted by quality/size) or rank strictly in selection order."
+msgstr ""
+
+msgctxt "#30381"
+msgid "Auto-Delete Torrents"
+msgstr ""
+
+msgctxt "#30382"
+msgid "Store resolved items in cloud"
+msgstr ""
+
+msgctxt "#30383"
+msgid "Automatic Cloud Removal"
+msgstr ""
+
+msgctxt "#30384"
+msgid "Max Storage Space Used Before Deletion (GB)"
+msgstr ""
+
+msgctxt "#30385"
+msgid "Number of Pages to Scrape"
+msgstr ""
+
+msgctxt "#30386"
+msgid "Number of result pages to query from AnimeTosho. Higher values find more sources but increase scraping duration (Default: 1)."
+msgstr ""
+
+msgctxt "#30387"
+msgid "Use Addon Content Type for Menus"
+msgstr ""
+
+msgctxt "#30388"
+msgid "Switch Main Menu container content type between files and media library mode. Note: May hide plot text in some skins (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30389"
+msgid "Configure Embed Servers"
+msgstr ""
+
+msgctxt "#30390"
+msgid "Replace Anilist Posters with Mal Posters"
+msgstr ""
+
+msgctxt "#30391"
+msgid "Allow Unaired Episodes in the Playlist"
+msgstr ""
+
+msgctxt "#30392"
+msgid "Trakt"
+msgstr ""
+
+msgctxt "#30393"
+msgid "Enable Trakt Scrobbling"
+msgstr ""
+
+msgctxt "#30394"
+msgid "Scrobble anime watch progress to Trakt.tv. Requires the official Trakt add-on and valid anime database ID mappings (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30395"
+msgid "Configure Trakt Script"
+msgstr ""
+
+msgctxt "#30396"
+msgid "Install Trakt Script"
+msgstr ""
+
+msgctxt "#30397"
+msgid "Equal Boost (Quality / Size)"
+msgstr ""
+
+msgctxt "#30398"
+msgid "EasyDebrid"
+msgstr ""
+
+msgctxt "#30399"
+msgid "Enable EasyDebrid"
+msgstr ""
+
+msgctxt "#30400"
+msgid "EasyDebrid Username"
+msgstr ""
+
+msgctxt "#30401"
+msgid "EasyDebrid Status"
+msgstr ""
+
+msgctxt "#30402"
+msgid "Authorize EasyDebrid..."
+msgstr ""
+
+msgctxt "#30403"
+msgid "Refresh EasyDebrid Token"
+msgstr ""
+
+msgctxt "#30404"
+msgid "Main Menu Items"
+msgstr ""
+
+msgctxt "#30405"
+msgid "Sub Menu Items"
+msgstr ""
+
+msgctxt "#30406"
+msgid "Genre Menu Items"
+msgstr ""
+
+msgctxt "#30407"
+msgid "Main Menus"
+msgstr ""
+
+msgctxt "#30408"
+msgid "Movies"
+msgstr ""
+
+msgctxt "#30409"
+msgid "TV Shows"
+msgstr ""
+
+msgctxt "#30410"
+msgid "TV Shorts"
+msgstr ""
+
+msgctxt "#30411"
+msgid "Specials"
+msgstr ""
+
+msgctxt "#30412"
+msgid "OVAs"
+msgstr ""
+
+msgctxt "#30413"
+msgid "ONAs"
+msgstr ""
+
+msgctxt "#30414"
+msgid "Music Videos"
+msgstr ""
+
+msgctxt "#30415"
+msgid "Setup Wizard"
+msgstr ""
+
+msgctxt "#30416"
+msgid "Run Setup Wizard"
+msgstr ""
+
+msgctxt "#30417"
+msgid "Enable Subtitle Types for Streams"
+msgstr ""
+
+msgctxt "#30418"
+msgid "Subtitle Types"
+msgstr ""
+
+msgctxt "#30419"
+msgid "Default Subtitles"
+msgstr ""
+
+msgctxt "#30420"
+msgid "Forced Subtitles"
+msgstr ""
+
+msgctxt "#30421"
+msgid "Hearing Impaired Subtitles"
+msgstr ""
+
+msgctxt "#30422"
+msgid "Enable SmartPlay"
+msgstr ""
+
+msgctxt "#30423"
+msgid "Play smarter: manually select a source once and let Smart Play auto-play the rest using that source."
+msgstr ""
+
+msgctxt "#30424"
+msgid "Enable Automatic Intro Skip"
+msgstr ""
+
+msgctxt "#30425"
+msgid "Enable Automatic Outro Skip"
+msgstr ""
+
+msgctxt "#30426"
+msgid "Widget Load Delay (milliseconds)"
+msgstr ""
+
+msgctxt "#30427"
+msgid "Pause duration between consecutive home screen widget loads to prevent API rate limiting. Range: 0-3000ms (Default: 500ms)."
+msgstr ""
+
+msgctxt "#30435"
+msgid "Mid-Stream Debrid & CDN Failover"
+msgstr ""
+
+msgctxt "#30436"
+msgid "Automatically switch to an alternate Debrid provider, CDN mirror, or source at the current timestamp on mid-stream CURL-56 resets or buffer stalls (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30437"
+msgid "Kodi 22 Native Scene-Marker Stepping"
+msgstr ""
+
+msgctxt "#30438"
+msgid "Merge native Kodi 22 demuxer chapters with AniSkip/IntroDB bounds into unified scene markers for multi-segment skip and chapter stepping (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30439"
+msgid "Strict Selection Order"
+msgstr ""
+
+msgctxt "#30440"
+msgid "Select Excluded Release Groups (Multi-Select)"
+msgstr ""
+
+msgctxt "#30441"
+msgid "Fanart-TV"
+msgstr ""
+
+msgctxt "#30442"
+msgid "TMDb"
+msgstr ""
+
+msgctxt "#30443"
+msgid "TVDB"
+msgstr ""
+
+msgctxt "#30444"
+msgid "Show Advanced Artwork Settings"
+msgstr ""
+
+msgctxt "#30445"
+msgid "Landscape"
+msgstr ""
+
+msgctxt "#30446"
+msgid "Clearart"
+msgstr ""
+
+msgctxt "#30447"
+msgid "Choose Items to Filter..."
+msgstr ""
+
+msgctxt "#30448"
+msgid "Hide Unaired Episodes"
+msgstr ""
+
+msgctxt "#30449"
+msgid "Enable Watchlist Paging"
+msgstr ""
+
+msgctxt "#30450"
+msgid "Prefetch Watchlist on Startup"
+msgstr ""
+
+msgctxt "#30451"
+msgid "Next Up"
+msgstr ""
+
+msgctxt "#30452"
+msgid "Artwork Title Search"
+msgstr ""
+
+msgctxt "#30453"
+msgid "Next Up Watchlist"
+msgstr ""
+
+msgctxt "#30454"
+msgid "Auto (First Enabled)"
+msgstr ""
+
+msgctxt "#30455"
+msgid "Open a multi-select picker to choose release groups to exclude globally when alternative sources are available (defaults to none)."
+msgstr ""
+
+msgctxt "#30456"
+msgid "Animetosho Alt"
+msgstr ""
+
+msgctxt "#30457"
+msgid "nekoBT"
+msgstr ""
+
+msgctxt "#30458"
+msgid "AnimeKAI"
+msgstr ""
+
+msgctxt "#30460"
+msgid "View Reviews"
+msgstr ""
+
+msgctxt "#30461"
+msgid "No reviews available for this anime"
+msgstr ""
+
+msgctxt "#30462"
+msgid "View Statistics"
+msgstr ""
+
+msgctxt "#30463"
+msgid "No statistics available for this anime"
+msgstr ""
+
+msgctxt "#30464"
+msgid "Next Page"
+msgstr ""
+
+msgctxt "#30465"
+msgid "Torrentio"
+msgstr ""
+
+msgctxt "#30466"
+msgid "Torrentio Providers"
+msgstr ""
+
+msgctxt "#30467"
+msgid "Probe MKV/MP4 chapters with ffprobe before playback"
+msgstr ""
+
+msgctxt "#30468"
+msgid "Probe stream chapters via ffprobe as fallback for skip intro/outro times when AniSkip has no data. Requires ffprobe (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30469"
+msgid "Optional path to ffprobe"
+msgstr ""
+
+msgctxt "#30470"
+msgid "Absolute file path to custom ffprobe executable. Leave empty or None to auto-detect from system PATH (Default: None)."
+msgstr ""
+
+msgctxt "#30471"
+msgid "Chapter Extraction"
+msgstr ""
+
+msgctxt "#30472"
+msgid "Easynews"
+msgstr ""
+
+msgctxt "#30473"
+msgid "Enable Easynews (Usenet)"
+msgstr ""
+
+msgctxt "#30474"
+msgid "Easynews Username"
+msgstr ""
+
+msgctxt "#30475"
+msgid "Easynews Password"
+msgstr ""
+
+msgctxt "#30476"
+msgid "Easynews: stricter moderation (fewer adult-oriented search hits; maps to Easynews safe search)"
+msgstr ""
+
+msgctxt "#30477"
+msgid "Easynews does not support uncached torrents."
+msgstr ""
+
+msgctxt "#30478"
+msgid "Enable Easynews"
+msgstr ""
+
+msgctxt "#30479"
+msgid "Connected"
+msgstr ""
+
+msgctxt "#30480"
+msgid "Easynews status"
+msgstr ""
+
+msgctxt "#30481"
+msgid "Authorize Easynews..."
+msgstr ""
+
+msgctxt "#30482"
+msgid "Enter Easynews username and password above, then verify."
+msgstr ""
+
+msgctxt "#30483"
+msgid "Invalid Easynews login."
+msgstr ""
+
+msgctxt "#30484"
+msgid "Hosters"
+msgstr ""
+
+msgctxt "#30485"
+msgid "Anikoto"
+msgstr ""
+
+msgctxt "#30486"
+msgid "AnimePahe Alt"
+msgstr ""
+
+msgctxt "#30489"
+msgid "Excluded Release Groups (CSV)"
+msgstr ""
+
+msgctxt "#30498"
+msgid "Comma-separated global release groups to avoid when alternatives exist (leave blank for no global exclusions)."
+msgstr ""
+
+msgctxt "#30500"
+msgid "Database & Storage Telemetry"
+msgstr ""
+
+msgctxt "#30501"
+msgid "Vacuum & Optimize All Databases"
+msgstr ""
+
+msgctxt "#30502"
+msgid "Verify Database Integrity"
+msgstr ""
+
+msgctxt "#30503"
+msgid "Re-Sync Anime ID Mappings"
+msgstr ""
+
+msgctxt "#30508"
+msgid "Scraper Concurrency Workers"
+msgstr ""
+
+msgctxt "#30509"
+msgid "Enhanced Source Badges (Color-coded)"
+msgstr ""
+
+msgctxt "#30510"
+msgid "Configure low-level SQLite database engine parameters for memory caching, I/O speed, and crash resilience."
+msgstr ""
+
+msgctxt "#30515"
+msgid "Maximum concurrent background worker threads for scraping sources and building directory listings (Default: 8)."
+msgstr ""
+
+msgctxt "#30516"
+msgid "Display color-coded quality, debrid provider, audio, and codec badges on sources in the selection dialog (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30521"
+msgid "Reuse Season Packs for Subsequent Episodes"
+msgstr ""
+
+msgctxt "#30522"
+msgid "Automatically reuses previously selected season pack torrents for subsequent episodes without re-scraping."
+msgstr ""
+
+msgctxt "#30523"
+msgid "Match Quality & Release Group on Next Up"
+msgstr ""
+
+msgctxt "#30524"
+msgid "Prioritizes next-up sources matching the previously selected video resolution and release group."
+msgstr ""
+
+msgctxt "#30525"
+msgid "Prefer Same Embed Provider on Next Up"
+msgstr ""
+
+msgctxt "#30526"
+msgid "Prioritizes embeds from the same provider and audio flavor (Sub/Dub) for subsequent episodes."
+msgstr ""
+
+msgctxt "#30527"
+msgid "Terminate on Cached Torrents"
+msgstr ""
+
+msgctxt "#30528"
+msgid "Halt scraping as soon as any cached Debrid torrent source is discovered. Speeds up scraping but may miss higher quality releases (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30529"
+msgid "Watch History Click Action"
+msgstr ""
+
+msgctxt "#30530"
+msgid "Action performed when clicking an entry in Watch History: 0=Browse Episodes, 1=Resume Playback (Default: Browse Episodes)."
+msgstr ""
+
+msgctxt "#30531"
+msgid "Open Episode List"
+msgstr ""
+
+msgctxt "#30532"
+msgid "Play Next Episode"
+msgstr ""
+
+msgctxt "#30533"
+msgid "Resume / Replay Episode"
+msgstr ""
+
+msgctxt "#30534"
+msgid "Zero-Click Binge Mode"
+msgstr ""
+
+msgctxt "#30535"
+msgid "Automatically transition to the next episode at the outro without displaying the interactive countdown dialog."
+msgstr ""
+
+msgctxt "#30536"
+msgid "Source Details"
+msgstr ""
+
+msgctxt "#30537"
+msgid "Filter Sources"
+msgstr ""
+
+msgctxt "#30538"
+msgid "All Sources"
+msgstr ""
+
+msgctxt "#30539"
+msgid "Cached Only"
+msgstr ""
+
+msgctxt "#30540"
+msgid "Uncached Only"
+msgstr ""
+
+msgctxt "#30541"
+msgid "Embeds Only"
+msgstr ""
+
+msgctxt "#30542"
+msgid "Scraper Health & Latency Dashboard"
+msgstr ""
+
+msgctxt "#30544"
+msgid "Hide Spoiler Thumbnails"
+msgstr ""
+
+msgctxt "#30545"
+msgid "Blur or replace episode thumbnail images for unwatched episodes to prevent visual spoilers in list views (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30546"
+msgid "Shield Artwork Mode"
+msgstr ""
+
+msgctxt "#30547"
+msgid "Series Fanart (Backdrop)"
+msgstr ""
+
+msgctxt "#30548"
+msgid "Series Poster"
+msgstr ""
+
+msgctxt "#30549"
+msgid "Mark Episodes Up To Here as Watched"
+msgstr ""
+
+msgctxt "#30550"
+msgid "Add 'Mark Episodes Up To Here as Watched' action to episode context menu for batch watch progress updates (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30553"
+msgid "Show Airing Countdown on Upcoming Episodes"
+msgstr ""
+
+msgctxt "#30554"
+msgid "Display days and weekday countdown until future episodes air on currently airing anime."
+msgstr ""
+
+msgctxt "#30555"
+msgid "My Debrid Cloud"
+msgstr ""
+
+msgctxt "#30556"
+msgid "Browse and stream active torrents and cached files directly from your Debrid cloud."
+msgstr ""
+
+msgctxt "#30557"
+msgid "Show My Debrid Cloud in Main Menu"
+msgstr ""
+
+msgctxt "#30558"
+msgid "Delete from Cloud"
+msgstr ""
+
+msgctxt "#30559"
+msgid "Smart Pair (Dialog for Sub / Signs for Dub)"
+msgstr ""
+
+msgctxt "#30560"
+msgid "Anime Studio Icons"
+msgstr ""
+
+msgctxt "#30561"
+msgid "Select icon pack style (white or coloured) for animation studio logos displayed in supported Kodi skin views (Default: Coloured)."
+msgstr ""
+
+msgctxt "#30562"
+msgid "None"
+msgstr ""
+
+msgctxt "#30563"
+msgid "Coloured"
+msgstr ""
+
+msgctxt "#30564"
+msgid "White"
+msgstr ""
+
+msgctxt "#30565"
+msgid "Pre-scrape Next Episode in Background"
+msgstr ""
+
+msgctxt "#30566"
+msgid "Pre-warm scraper cache in the background at 70% playback progress for seamless next-episode playback (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30569"
+msgid "Still Watching? Safeguard"
+msgstr ""
+
+msgctxt "#30570"
+msgid "Number of consecutive autoplayed episodes before showing a 'Still Watching?' prompt. Set to 0 to disable (Default: 3)."
+msgstr ""
+
+msgctxt "#30571"
+msgid "Episodes Before 'Still Watching' Prompt"
+msgstr ""
+
+msgctxt "#30572"
+msgid "'Still Watching' Timeout (Seconds)"
+msgstr ""
+
+msgctxt "#30575"
+msgid "Pre-Resolve Next Episode Stream"
+msgstr ""
+
+msgctxt "#30576"
+msgid "Proactively unrestrict and pre-resolve the direct streaming URL in the background for zero-latency next-episode playback."
+msgstr ""
+
+msgctxt "#30577"
+msgid "Disabled"
+msgstr ""
+
+msgctxt "#30578"
+msgid "2 Episodes"
+msgstr ""
+
+msgctxt "#30579"
+msgid "3 Episodes"
+msgstr ""
+
+msgctxt "#30580"
+msgid "4 Episodes"
+msgstr ""
+
+msgctxt "#30581"
+msgid "5 Episodes"
+msgstr ""
+
+msgctxt "#30582"
+msgid "Display Filler, Recap & Mixed Episode Badges"
+msgstr ""
+
+msgctxt "#30583"
+msgid "Append [FILLER], [RECAP], and [MIXED] indicator badges to episode titles using offline mappings and AnimeFillerList data (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30584"
+msgid "Auto-Skip Filler Episodes During Binge Playback"
+msgstr ""
+
+msgctxt "#30585"
+msgid "Automatically exclude episodes tagged as Filler or Recap when building the upcoming binge playlist (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30588"
+msgid "Multi-Tracker Watchlist Conflict Policy"
+msgstr ""
+
+msgctxt "#30589"
+msgid "Choose how episode progress differences across multiple enabled watchlists (AniList, MAL, Kitsu, Simkl) are resolved."
+msgstr ""
+
+msgctxt "#30590"
+msgid "Inspect ID Mappings"
+msgstr ""
+
+msgctxt "#30591"
+msgid "Show the Inspect ID Mappings context menu option to display cross-tracker MAL, AniList, Kitsu, Simkl, AniDB, TVDB, and TMDB IDs (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30592"
+msgid "Continue to Sequel Season at Finale"
+msgstr ""
+
+msgctxt "#30593"
+msgid "Automatically queue Episode 1 of the direct Sequel (via mappings.db franchise links) when playing the final episode of a finished season (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30594"
+msgid "Filler Episodes"
+msgstr ""
+
+msgctxt "#30595"
+msgid "Also Skip Mixed Canon/Filler Episodes"
+msgstr ""
+
+msgctxt "#30596"
+msgid "When Filler Auto-Skip is active, exclude episodes marked 'Mixed Canon/Filler' in addition to pure 'Filler' and 'Recap' episodes (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30597"
+msgid "Browse by Year & Season (Offline)"
+msgstr ""
+
+msgctxt "#30600"
+msgid "Subtitles"
+msgstr ""
+
+msgctxt "#30601"
+msgid "Subtitle Service & Providers Settings"
+msgstr ""
+
+msgctxt "#30605"
+msgid "Download and attach the top-ranked subtitle automatically."
+msgstr ""
+
+msgctxt "#30607"
+msgid "Prioritize SDH / hearing impaired subtitles."
+msgstr ""
+
+msgctxt "#30609"
+msgid "Prioritize forced / Signs & Songs subtitles."
+msgstr ""
+
+msgctxt "#30611"
+msgid "Detect non-UTF8 subtitle encodings and transcode to UTF-8."
+msgstr ""
+
+msgctxt "#30627"
+msgid "Fanart Limit"
+msgstr ""
+
+msgctxt "#30628"
+msgid "Maximum number of extra fanart backgrounds to cache and rotate per title in supported skins. Range: 1-10 (Default: 5)."
+msgstr ""
+
+msgctxt "#30629"
+msgid "Keep Python interpreter in memory across runs for instant menu loading. Disable if encountering memory pressure or state leaks."
+msgstr ""
+
+msgctxt "#30632"
+msgid "Content Catalog Filters"
+msgstr ""
+
+msgctxt "#30633"
+msgid "Enable filtering catalog browse listings by release year. When disabled, releases from all years are displayed (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30634"
+msgid "Enable filtering catalog listings by broadcast anime season (Winter, Spring, Summer, Fall). Disable to show all (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30635"
+msgid "Enable filtering catalog listings by media format (TV, Movie, OVA, ONA, Special). Disable to show all formats (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30636"
+msgid "Enable filtering catalog listings by broadcast airing status (Airing, Finished, Not Yet Aired). Disable to show all (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30637"
+msgid "Enable filtering catalog listings by age advisory content rating (e.g. PG-13, R-17+, R+). Disable to show all (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30638"
+msgid "Enable filtering catalog listings by country of production origin (Japan, China, Korea). Disable to show all (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30639"
+msgid "Open the genre selection dialog to choose specific genres to include or exclude across catalog browse listings."
+msgstr ""
+
+msgctxt "#30640"
+msgid "Restrict catalog browse listings exclusively to anime titles confirmed to have English dubbed audio releases (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30641"
+msgid "Adult (18+) Content Filter"
+msgstr ""
+
+msgctxt "#30642"
+msgid "Include adult / NSFW content in search results. Keep disabled for family-friendly browsing."
+msgstr ""
+
+msgctxt "#30643"
+msgid "Split large watchlists into pages to reduce memory usage and speed up directory loading on lower-end devices."
+msgstr ""
+
+msgctxt "#30644"
+msgid "Number of anime items displayed per page in watchlist directories (10-50 recommended)."
+msgstr ""
+
+msgctxt "#30645"
+msgid "How often Otaku checks metadata services for newly aired episodes of shows in your watchlist."
+msgstr ""
+
+msgctxt "#30646"
+msgid "Fetch full episode descriptions, titles, and air dates in watchlist views. Disable on slow networks for faster loading."
+msgstr ""
+
+msgctxt "#30647"
+msgid "Embedded Subtitle Selection"
+msgstr ""
+
+msgctxt "#30648"
+msgid "Preferred language for embedded subtitle track selection and external subtitle search/download."
+msgstr ""
+
+msgctxt "#30649"
+msgid "Choose whether to select any matching subtitle track or only tracks containing specific keywords (e.g. Signs, Full)."
+msgstr ""
+
+msgctxt "#30650"
+msgid "Keyword pattern used to match embedded subtitle tracks (e.g., 'dialogue', 'full', 'signs')."
+msgstr ""
+
+msgctxt "#30651"
+msgid "Automatically enable embedded subtitle tracks even when playing English dubbed audio releases (Default: Disabled)."
+msgstr ""
+
+msgctxt "#30653"
+msgid "General Watchlist & Synchronization"
+msgstr ""
+
+msgctxt "#30657"
+msgid "WARNING: Enabling Custom View IDs requires skin-specific ID numbers. Invalid IDs may cause blank directory lists."
+msgstr ""
+
+msgctxt "#30658"
+msgid "Maximum download size limit for movies in Gigabytes. Streams larger than this will be filtered out."
+msgstr ""
+
+msgctxt "#30659"
+msgid "Maximum download size limit for episodes in Gigabytes. Streams larger than this will be filtered out."
+msgstr ""
+
+msgctxt "#30665"
+msgid "Bitsearch"
+msgstr ""
+
+msgctxt "#30666"
+msgid "Search the Bitsearch DHT index for anime torrents. Requires an active Debrid provider account to resolve torrents (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30667"
+msgid "ThePirateBay"
+msgstr ""
+
+msgctxt "#30668"
+msgid "Search ThePirateBay via Apibay JSON API for anime torrents and complete series batches."
+msgstr ""
+
+msgctxt "#30669"
+msgid "Verify SSL Certificates"
+msgstr ""
+
+msgctxt "#30670"
+msgid "Verify HTTPS SSL/TLS certificates when scraping or downloading metadata. Disable only if experiencing certificate validation errors on legacy Android devices."
+msgstr ""
+
+msgctxt "#30671"
+msgid "System Health & Diagnostics"
+msgstr ""
+
+msgctxt "#30672"
+msgid "Comprehensive diagnostics suite inspecting debrid accounts, watchlist tokens, database integrity, and scraper mirrors with 1-click repair."
+msgstr ""
+
+msgctxt "#30673"
+msgid "Main Menu Items"
+msgstr ""
+
+msgctxt "#30674"
+msgid "Open the interactive menu editor to reorder and toggle visibility of main menu navigation entries."
+msgstr ""
+
+msgctxt "#30675"
+msgid "Move Up"
+msgstr ""
+
+msgctxt "#30676"
+msgid "Move Down"
+msgstr ""
+
+msgctxt "#30677"
+msgid "Move to Position"
+msgstr ""
+
+msgctxt "#30678"
+msgid "Move to Top"
+msgstr ""
+
+msgctxt "#30679"
+msgid "Move to Bottom"
+msgstr ""
+
+msgctxt "#30680"
+msgid "Toggle Visibility (Show/Hide)"
+msgstr ""
+
+msgctxt "#30681"
+msgid "Batch Select Enabled Items"
+msgstr ""
+
+msgctxt "#30682"
+msgid "Reset to Default Order & Visibility"
+msgstr ""
+
+msgctxt "#30683"
+msgid "Enter new position"
+msgstr ""
+
+msgctxt "#30684"
+msgid "Main menu order and visibility updated."
+msgstr ""
+
+msgctxt "#30685"
+msgid "Select Action"
+msgstr ""
+
+msgctxt "#30686"
+msgid "Reset to defaults? All custom ordering and visibility will be restored to default."
+msgstr ""
+
+msgctxt "#30687"
+msgid "Save and Close"
+msgstr ""
+
+msgctxt "#30688"
+msgid "Save changes before exiting?"
+msgstr ""
+
+msgctxt "#30689"
+msgid "Save & Apply"
+msgstr ""
+
+msgctxt "#30690"
+msgid "Visible on Home screen"
+msgstr ""
+
+msgctxt "#30691"
+msgid "Hidden from Home screen"
+msgstr ""
+
+msgctxt "#30692"
+msgid "Reset to Default Order"
+msgstr ""
+
+msgctxt "#30693"
+msgid "Sub Menu Order & Customization"
+msgstr ""
+
+msgctxt "#30694"
+msgid "Genre Menu Order & Customization"
+msgstr ""
+
+msgctxt "#30695"
+msgid "Visible in menu"
+msgstr ""
+
+msgctxt "#30696"
+msgid "Hidden from menu"
+msgstr ""
+
+msgctxt "#30697"
+msgid "Toggle All On / Off"
+msgstr ""
+
+msgctxt "#30698"
+msgid "Multipage Filtering"
+msgstr ""
+
+msgctxt "#30699"
+msgid "Pre-Cache Pages"
+msgstr ""
+
+msgctxt "#30700"
+msgid "Sort By"
+msgstr ""
+
+msgctxt "#30701"
+msgid "Default"
+msgstr ""
+
+msgctxt "#30702"
+msgid "Date"
+msgstr ""
+
+msgctxt "#30703"
+msgid "Episode"
+msgstr ""
+
+msgctxt "#30704"
+msgid "Rating"
+msgstr ""
+
+msgctxt "#30705"
+msgid "Sort Order"
+msgstr ""
+
+msgctxt "#30706"
+msgid "Descending"
+msgstr ""
+
+msgctxt "#30707"
+msgid "Ascending"
+msgstr ""
+
+msgctxt "#30708"
+msgid "Display Mode"
+msgstr ""
+
+msgctxt "#30709"
+msgid "Paged"
+msgstr ""
+
+msgctxt "#30710"
+msgid "Pre-Cache All Watchlist Items"
+msgstr ""
+
+msgctxt "#30711"
+msgid "Pre-Cache Watchlist Now"
+msgstr ""
+
+msgctxt "#30712"
+msgid "[Filter List by Text...]"
+msgstr ""
+
+msgctxt "#30713"
+msgid "[Clear Filter]"
+msgstr ""
+
+msgctxt "#30714"
+msgid "Filter Anime by Title"
+msgstr ""
+
+msgctxt "#30715"
+msgid "Pre-caching completed (%d pages cached)"
+msgstr ""
+
+msgctxt "#30716"
+msgid "Launch the first-time setup wizard to configure language, default scrapers, and account integrations."
+msgstr ""
+
+msgctxt "#30717"
+msgid "Automatically display addon release changelog notes when an updated version is detected on startup."
+msgstr ""
+
+msgctxt "#30718"
+msgid "Preferred display language for anime titles across listings (0=Romaji / English, 1=Japanese / Kanji)."
+msgstr ""
+
+msgctxt "#30719"
+msgid "Number of recent search queries to retain in search history lists. Set to 0 to disable history."
+msgstr ""
+
+msgctxt "#30720"
+msgid "Automatically scroll container focus to the next unwatched episode when entering an episode directory."
+msgstr ""
+
+msgctxt "#30721"
+msgid "Remove spoilery or redundant episode title prefixes and suffixes for a cleaner listing appearance."
+msgstr ""
+
+msgctxt "#30722"
+msgid "Visually format episode titles and air dates to clearly differentiate aired from un-aired upcoming episodes."
+msgstr ""
+
+msgctxt "#30723"
+msgid "Enforce customized Kodi view modes (e.g. Wall, Poster, List) across addon directories instead of skin defaults."
+msgstr ""
+
+msgctxt "#30724"
+msgid "Name of the preferred Kodi container viewtype applied to main menu catalog directories."
+msgstr ""
+
+msgctxt "#30725"
+msgid "Name of the preferred Kodi container viewtype applied to anime series and seasons listings."
+msgstr ""
+
+msgctxt "#30726"
+msgid "Name of the preferred Kodi container viewtype applied to anime episode listings."
+msgstr ""
+
+msgctxt "#30727"
+msgid "Numeric Kodi skin control ID corresponding to the chosen viewtype for main menu directories."
+msgstr ""
+
+msgctxt "#30728"
+msgid "Numeric Kodi skin control ID corresponding to the chosen viewtype for anime series listings."
+msgstr ""
+
+msgctxt "#30729"
+msgid "Numeric Kodi skin control ID corresponding to the chosen viewtype for episode listings."
+msgstr ""
+
+msgctxt "#30730"
+msgid "Primary API service used for browsing catalogs and schedules (e.g. anilist, kitsu, mal)."
+msgstr ""
+
+msgctxt "#30731"
+msgid "Override the default metadata provider with an alternate source for episode synopsis and artwork."
+msgstr ""
+
+msgctxt "#30732"
+msgid "Primary metadata API provider used to fetch show descriptions, posters, and cast information."
+msgstr ""
+
+msgctxt "#30733"
+msgid "Show on-screen notification toasts when metadata fallback or background synchronization occurs."
+msgstr ""
+
+msgctxt "#30734"
+msgid "Maximum number of anime titles returned per page when browsing via AniList API catalogs."
+msgstr ""
+
+msgctxt "#30735"
+msgid "Maximum number of anime titles returned per page when browsing via MyAnimeList API catalogs."
+msgstr ""
+
+msgctxt "#30736"
+msgid "Query Jikan/MAL API to detect English dubbed episode availability and badge listings accordingly."
+msgstr ""
+
+msgctxt "#30737"
+msgid "Specific API endpoint version used when fetching dub availability information from Jikan."
+msgstr ""
+
+msgctxt "#30738"
+msgid "Query AnimeFillerList to identify and mark filler, canon, and mixed episodes in episode lists."
+msgstr ""
+
+msgctxt "#30739"
+msgid "Select the visual icon theme pack used for folders, status badges, and action items in directory menus."
+msgstr ""
+
+msgctxt "#30740"
+msgid "Visual theme style applied to custom WindowXML dialogs (e.g. Default, AuraMod, Arctic Horizon)."
+msgstr ""
+
+msgctxt "#30741"
+msgid "Prefer MyAnimeList poster artwork over secondary sources when fetching series promotional images."
+msgstr ""
+
+msgctxt "#30742"
+msgid "Conceal episode thumbnails and plot synopses for unwatched episodes to prevent storyline spoilers."
+msgstr ""
+
+msgctxt "#30743"
+msgid "Set preferred artwork resolution and aspect ratio balance between posters, fanart, and banners."
+msgstr ""
+
+msgctxt "#30744"
+msgid "Fall back to searching external fanart providers by show title when ID lookup yields no artwork results."
+msgstr ""
+
+msgctxt "#30745"
+msgid "Query Fanart.tv for extended artwork assets including clearlogos, landscape backgrounds, and character art."
+msgstr ""
+
+msgctxt "#30746"
+msgid "Enable downloading and caching of high-resolution fanart backgrounds for series and seasons."
+msgstr ""
+
+msgctxt "#30747"
+msgid "Enable 16:9 landscape background art for skin views that support wide fanart thumb widgets."
+msgstr ""
+
+msgctxt "#30748"
+msgid "Fetch transparent PNG clearlogos for series branding in compatible Kodi skin widgets."
+msgstr ""
+
+msgctxt "#30749"
+msgid "Fetch transparent PNG character and promotional clearart images for advanced skin displays."
+msgstr ""
+
+msgctxt "#30750"
+msgid "Fetch wide horizontal promotional banner images for series listings and home screen shelf widgets."
+msgstr ""
+
+msgctxt "#30751"
+msgid "Omit the '[Next Page]' directory item when listings are loaded within Kodi home screen skin widgets."
+msgstr ""
+
+msgctxt "#30752"
+msgid "Enable scraping the Nyaa torrent index for anime video releases. Requires an active Debrid account."
+msgstr ""
+
+msgctxt "#30753"
+msgid "Use alternate Nyaa mirror domains when primary index queries fail or experience Cloudflare rate limits."
+msgstr ""
+
+msgctxt "#30754"
+msgid "Scrape AnimeTosho for automated mirror torrents and direct debrid-cached downloads."
+msgstr ""
+
+msgctxt "#30755"
+msgid "Query alternate AnimeTosho API endpoints when primary requests time out or fail to resolve."
+msgstr ""
+
+msgctxt "#30756"
+msgid "Scrape NekoBT torrent provider for anime releases. Requires an active Debrid account."
+msgstr ""
+
+msgctxt "#30757"
+msgid "Scrape the Torrentio multi-indexer service for cached torrent streams across multiple public trackers."
+msgstr ""
+
+msgctxt "#30758"
+msgid "Configure Torrentio filters, tracker priority lists, and scraper options for customized results."
+msgstr ""
+
+msgctxt "#30759"
+msgid "Enable NNTP Usenet search and streaming via Easynews HTTP API. Requires Easynews credentials."
+msgstr ""
+
+msgctxt "#30760"
+msgid "Select active direct video embed hosters (e.g. MegaCloud, StreamWish) used for hoster playback."
+msgstr ""
+
+msgctxt "#30761"
+msgid "Scrape AniKoto for direct embed streaming links without requiring debrid account credentials."
+msgstr ""
+
+msgctxt "#30762"
+msgid "Scrape AnimePahe for compressed multi-quality H.264/H.265 streams with optional embedded subtitles."
+msgstr ""
+
+msgctxt "#30763"
+msgid "Fallback mirror domain for AnimePahe when primary site is experiencing DDoS mitigation or DNS blocks."
+msgstr ""
+
+msgctxt "#30764"
+msgid "Scrape Gogoanime for subbed and dubbed anime episodes hosted on multiple direct streaming embeds."
+msgstr ""
+
+msgctxt "#30765"
+msgid "Fallback mirror domain for Gogoanime when primary endpoints are blocked or unresponsive."
+msgstr ""
+
+msgctxt "#30766"
+msgid "Scrape HiAnime for high-bitrate streaming sources with soft and hardcoded subtitle tracks."
+msgstr ""
+
+msgctxt "#30767"
+msgid "Scrape WatchNixtoons2 direct streaming catalog, featuring extensive English dubbed anime collections."
+msgstr ""
+
+msgctxt "#30768"
+msgid "Automatically attempt playing the next available scraper source if the selected stream fails to start."
+msgstr ""
+
+msgctxt "#30769"
+msgid "Maximum duration in seconds to wait for provider scrapers to complete before displaying results."
+msgstr ""
+
+msgctxt "#30770"
+msgid "Stop searching remaining providers early once confirmed cloud-cached sources are found in your account."
+msgstr ""
+
+msgctxt "#30771"
+msgid "Terminate external scraping immediately if matching media files are discovered in local library storage."
+msgstr ""
+
+msgctxt "#30772"
+msgid "Display uncached torrents in results list. Uncached torrents require debrid downloading before playback."
+msgstr ""
+
+msgctxt "#30773"
+msgid "Inspect your personal Real-Debrid cloud torrent library for matching completed downloads during scrape."
+msgstr ""
+
+msgctxt "#30774"
+msgid "Inspect your personal Premiumize cloud storage files for matching video streams during scraping."
+msgstr ""
+
+msgctxt "#30775"
+msgid "Inspect your personal AllDebrid cloud torrent transfers for matching completed files during scraping."
+msgstr ""
+
+msgctxt "#30776"
+msgid "Inspect your personal TorBox cloud storage downloads for matching video files during scraping."
+msgstr ""
+
+msgctxt "#30777"
+msgid "Search local filesystem storage folders for pre-downloaded episodes matching the requested title."
+msgstr ""
+
+msgctxt "#30778"
+msgid "File system directory path where local anime media files are stored for local provider scraping."
+msgstr ""
+
+msgctxt "#30788"
+msgid "Selection style for movies (0=Source Select dialog, 1=Auto Play best resolved source)."
+msgstr ""
+
+msgctxt "#30789"
+msgid "Selection style for episodes (0=Source Select dialog, 1=Auto Play best resolved source)."
+msgstr ""
+
+msgctxt "#30790"
+msgid "Follow Kodi system settings for default audio language instead of addon-specific preferences."
+msgstr ""
+
+msgctxt "#30791"
+msgid "Preferred default audio stream language when multiple audio tracks are present (e.g. Japanese, English)."
+msgstr ""
+
+msgctxt "#30792"
+msgid "Include upcoming un-aired episodes when queueing series playlists in the Kodi media player."
+msgstr ""
+
+msgctxt "#30793"
+msgid "Display an interactive on-screen button during opening theme playback to quickly jump over the intro."
+msgstr ""
+
+msgctxt "#30794"
+msgid "Query the AniSkip database to detect precise opening theme timestamps for the current episode."
+msgstr ""
+
+msgctxt "#30795"
+msgid "Automatically seek past detected opening theme sequences without requiring user confirmation."
+msgstr ""
+
+msgctxt "#30796"
+msgid "Fine-tuning time adjustment in seconds added to AniSkip opening timestamps to perfect jump accuracy."
+msgstr ""
+
+msgctxt "#30797"
+msgid "Duration in seconds to jump forward when manually activating the Skip Intro action during playback."
+msgstr ""
+
+msgctxt "#30798"
+msgid "Seconds into playback before showing the manual Skip Intro prompt when opening timestamps are unknown."
+msgstr ""
+
+msgctxt "#30799"
+msgid "Number of seconds the Skip Intro dialog button remains visible on screen before auto-dismissing."
+msgstr ""
+
+msgctxt "#30800"
+msgid "Display a Next Up countdown dialog near the end of an episode offering seamless progression."
+msgstr ""
+
+msgctxt "#30801"
+msgid "Query AniSkip for ending theme timestamps to show the Next Up dialog precisely when credits begin."
+msgstr ""
+
+msgctxt "#30802"
+msgid "Automatically jump past ending credits and immediately load the next episode when credits begin."
+msgstr ""
+
+msgctxt "#30803"
+msgid "Fine-tuning time adjustment in seconds added to AniSkip ending credits timestamps for accuracy."
+msgstr ""
+
+msgctxt "#30804"
+msgid "Seconds before episode conclusion to display the Next Episode popup when AniSkip outro data is unavailable."
+msgstr ""
+
+msgctxt "#30805"
+msgid "Default action taken when the Next Episode dialog countdown expires (0=Play Next, 1=Cancel)."
+msgstr ""
+
+msgctxt "#30806"
+msgid "Configure Kanso's native online subtitle service, auto-download behavior, and 8 subtitle providers (OpenSubtitles, SubDL, SubSource, Podnadpisi, BSPlayer, Addic7ed, Jimaku, AnimeTosho)."
+msgstr ""
+
+msgctxt "#30808"
+msgid "Preferred subtitle format type (0=All formats, 1=ASS/SSA styled subtitles, 2=SRT plain text)."
+msgstr ""
+
+msgctxt "#30809"
+msgid "Keyword search strategy used to match subtitle files against release release titles and fansub groups."
+msgstr ""
+
+msgctxt "#30810"
+msgid "Custom text keyword appended to external subtitle provider search queries for specialized matching."
+msgstr ""
+
+msgctxt "#30821"
+msgid "Default year filter value applied when browsing anime catalog directories by release year."
+msgstr ""
+
+msgctxt "#30822"
+msgid "Default broadcast season filter (0=Winter, 1=Spring, 2=Summer, 3=Fall) applied to catalog lists."
+msgstr ""
+
+msgctxt "#30823"
+msgid "Default media format filter (0=TV, 1=Movie, 2=OVA, 3=ONA, 4=Special) applied to anime lists."
+msgstr ""
+
+msgctxt "#30824"
+msgid "Filter AniList anime catalogs by airing status (Airing, Finished, Not Yet Aired, Cancelled)."
+msgstr ""
+
+msgctxt "#30825"
+msgid "Filter MyAnimeList anime catalogs by airing status (Currently Airing, Finished, Upcoming)."
+msgstr ""
+
+msgctxt "#30826"
+msgid "Filter MyAnimeList listings by age advisory rating (e.g. PG-13, R-17+, Mild Nudity, Hentai)."
+msgstr ""
+
+msgctxt "#30827"
+msgid "Filter anime directory listings by production country of origin (0=Japan, 1=China, 2=Korea)."
+msgstr ""
+
+msgctxt "#30828"
+msgid "Enable applying configured genre filter inclusion/exclusion rules across anime catalog browsing."
+msgstr ""
+
+msgctxt "#30829"
+msgid "Indicate dubbed audio status directly in list item labels across catalog directories."
+msgstr ""
+
+msgctxt "#30830"
+msgid "Open the interactive filter dialog to configure resolution, audio codec, and provider gates."
+msgstr ""
+
+msgctxt "#30831"
+msgid "Highest video stream resolution allowed during scraping (e.g. 4K, 1080p, 720p). Excludes higher sources."
+msgstr ""
+
+msgctxt "#30832"
+msgid "Lowest video stream resolution acceptable in scraping results. Excludes lower quality sources."
+msgstr ""
+
+msgctxt "#30833"
+msgid "Restrict playable torrent sources based on estimated or actual file size boundaries."
+msgstr ""
+
+msgctxt "#30834"
+msgid "Estimated download bandwidth (Mbps). Used to calculate maximum streamable file sizes without buffering."
+msgstr ""
+
+msgctxt "#30835"
+msgid "Minimum acceptable video file size in gigabytes for scraped feature film anime releases."
+msgstr ""
+
+msgctxt "#30836"
+msgid "Minimum acceptable video file size in gigabytes for scraped individual anime episodes."
+msgstr ""
+
+msgctxt "#30837"
+msgid "Open interactive dialog to set source sorting priority order (Resolution, Provider, Size, Codec)."
+msgstr ""
+
+msgctxt "#30838"
+msgid "Base sorting algorithm applied to scraped source candidate lists prior to user selection."
+msgstr ""
+
+msgctxt "#30839"
+msgid "Enable keyword pattern matching to include or exclude specific release groups, codecs, or terms."
+msgstr ""
+
+msgctxt "#30840"
+msgid "Specify whether keyword rules apply to scraped torrent titles, file names, or both."
+msgstr ""
+
+msgctxt "#30841"
+msgid "Boolean logic for keyword matching (0=Match Any keyword, 1=Match All specified keywords)."
+msgstr ""
+
+msgctxt "#30842"
+msgid "First release title matching string (e.g. release group name, audio codec, or video tag)."
+msgstr ""
+
+msgctxt "#30843"
+msgid "Second release title matching string."
+msgstr ""
+
+msgctxt "#30844"
+msgid "Third release title matching string."
+msgstr ""
+
+msgctxt "#30845"
+msgid "Fourth release title matching string."
+msgstr ""
+
+msgctxt "#30846"
+msgid "Fifth release title matching string."
+msgstr ""
+
+msgctxt "#30847"
+msgid "Invert rule 1: Exclude sources matching Keyword 1 instead of requiring them."
+msgstr ""
+
+msgctxt "#30848"
+msgid "Invert rule 2: Exclude sources matching Keyword 2."
+msgstr ""
+
+msgctxt "#30849"
+msgid "Invert rule 3: Exclude sources matching Keyword 3."
+msgstr ""
+
+msgctxt "#30850"
+msgid "Invert rule 4: Exclude sources matching Keyword 4."
+msgstr ""
+
+msgctxt "#30851"
+msgid "Invert rule 5: Exclude sources matching Keyword 5."
+msgstr ""
+
+msgctxt "#30852"
+msgid "Number of API pages (1–20, default 20) to pre-cache in background into SQLite cache.db for instant scrolling."
+msgstr ""
+
+msgctxt "#30853"
+msgid "Sort pre-cached directory items across all fetched pages by Default, Air Date, Episode Count, or Rating."
+msgstr ""
+
+msgctxt "#30854"
+msgid "Direction applied to multi-page sorted lists (0=Descending, 1=Ascending). Visible when sort field is not Default."
+msgstr ""
+
+msgctxt "#30855"
+msgid "Pre-cache all watchlist anime across all statuses (Current, Completed, On Hold, Dropped, Plan to Watch) and metadata into local database for instant loading."
+msgstr ""
+
+msgctxt "#30856"
+msgid "Immediately fetch and cache all watchlist statuses and metadata to the local database."
+msgstr ""
+
+msgctxt "#30857"
+msgid "Enable Real-Debrid service integration for resolving cached torrents and premium hoster links."
+msgstr ""
+
+msgctxt "#30858"
+msgid "Real-Debrid account username associated with the currently authenticated OAuth token."
+msgstr ""
+
+msgctxt "#30859"
+msgid "Current authorization status and account subscription type for your linked Real-Debrid account."
+msgstr ""
+
+msgctxt "#30860"
+msgid "Start OAuth device authorization to pair your Real-Debrid account by entering an on-screen PIN code."
+msgstr ""
+
+msgctxt "#30861"
+msgid "Manually refresh your Real-Debrid OAuth access token to restore expired connection state."
+msgstr ""
+
+msgctxt "#30862"
+msgid "Automatically delete resolved torrents from your Real-Debrid cloud transfer list after playback ends."
+msgstr ""
+
+msgctxt "#30863"
+msgid "Enable Premiumize.me service integration for cached torrents, Usenet NZBs, and cloud streaming."
+msgstr ""
+
+msgctxt "#30864"
+msgid "Premiumize.me customer account ID linked to your current authenticated session."
+msgstr ""
+
+msgctxt "#30865"
+msgid "Current authorization status and fair-use points balance for your linked Premiumize account."
+msgstr ""
+
+msgctxt "#30866"
+msgid "Start OAuth device pairing to link your Premiumize account using a temporary on-screen verification code."
+msgstr ""
+
+msgctxt "#30867"
+msgid "Save resolved torrent links directly into your personal Premiumize cloud storage folder."
+msgstr ""
+
+msgctxt "#30868"
+msgid "Remove played items from your Premiumize cloud transfer queue when storage quota threshold is exceeded."
+msgstr ""
+
+msgctxt "#30869"
+msgid "Cloud storage used percentage threshold that triggers auto-deletion of oldest completed transfers."
+msgstr ""
+
+msgctxt "#30870"
+msgid "Enable AllDebrid service integration for debrid-cached torrent streaming and hoster link un-restricting."
+msgstr ""
+
+msgctxt "#30871"
+msgid "AllDebrid account username linked to your currently authenticated API credentials."
+msgstr ""
+
+msgctxt "#30872"
+msgid "Current subscription expiration date and active status of your linked AllDebrid account."
+msgstr ""
+
+msgctxt "#30873"
+msgid "Start device authorization flow to generate an AllDebrid verification PIN code on screen."
+msgstr ""
+
+msgctxt "#30874"
+msgid "Automatically delete torrent transfers from your AllDebrid cloud storage once streaming completes."
+msgstr ""
+
+msgctxt "#30875"
+msgid "Enable Debrid-Link service integration for streaming cached seedbox torrents and supported hosters."
+msgstr ""
+
+msgctxt "#30876"
+msgid "Debrid-Link account username associated with the authenticated OAuth token."
+msgstr ""
+
+msgctxt "#30877"
+msgid "Current active subscription status and premium expiration date for your Debrid-Link account."
+msgstr ""
+
+msgctxt "#30878"
+msgid "Launch OAuth device authorization prompt to pair your Debrid-Link account via web browser."
+msgstr ""
+
+msgctxt "#30879"
+msgid "Re-authenticate and refresh the Debrid-Link OAuth token to maintain active background API connection."
+msgstr ""
+
+msgctxt "#30880"
+msgid "Automatically prune finished torrents from your Debrid-Link seedbox cloud storage after playback."
+msgstr ""
+
+msgctxt "#30881"
+msgid "Enable TorBox debrid service integration for streaming cached torrent, Usenet, and web download links."
+msgstr ""
+
+msgctxt "#30882"
+msgid "TorBox account email or user handle linked to your active authorization token."
+msgstr ""
+
+msgctxt "#30883"
+msgid "Current account tier (Free/Pro) and server connection status for your TorBox account."
+msgstr ""
+
+msgctxt "#30884"
+msgid "Launch OAuth device pairing workflow to authorize your TorBox account using an on-screen code."
+msgstr ""
+
+msgctxt "#30885"
+msgid "Remove finished torrent items from your TorBox cloud dashboard following playback completion."
+msgstr ""
+
+msgctxt "#30886"
+msgid "Enable EasyDebrid service integration for torrent debrid resolution and fast direct streaming."
+msgstr ""
+
+msgctxt "#30887"
+msgid "EasyDebrid account identifier associated with the currently configured API token."
+msgstr ""
+
+msgctxt "#30888"
+msgid "Current authentication status and active subscription tier for your EasyDebrid account."
+msgstr ""
+
+msgctxt "#30889"
+msgid "Prompt for EasyDebrid API key entry to authenticate and bind your debrid account."
+msgstr ""
+
+msgctxt "#30890"
+msgid "Enable Easynews HTTP Usenet search and media streaming. Requires an active Easynews subscription."
+msgstr ""
+
+msgctxt "#30891"
+msgid "Your Easynews account login username for HTTP API search and video streaming authentication."
+msgstr ""
+
+msgctxt "#30892"
+msgid "Your Easynews account password. Used alongside username for HTTP Basic Authentication."
+msgstr ""
+
+msgctxt "#30893"
+msgid "Verification status of your Easynews account credentials and HTTP streaming access."
+msgstr ""
+
+msgctxt "#30894"
+msgid "Test Easynews account credentials against the API to verify authentication and subscription status."
+msgstr ""
+
+msgctxt "#30895"
+msgid "Filter out search results flagged as spam, corrupted archives, or password-protected Usenet posts."
+msgstr ""
+
+msgctxt "#30896"
+msgid "Automatically increment episode watch count and update progress on linked anime tracking services upon playback."
+msgstr ""
+
+msgctxt "#30897"
+msgid "Periodically synchronize watch history and list updates in the background via the service worker."
+msgstr ""
+
+msgctxt "#30898"
+msgid "Pre-cache watchlist metadata and artwork in SQLite database to accelerate watchlist directory rendering."
+msgstr ""
+
+msgctxt "#30899"
+msgid "Primary tracking service used to calculate your 'Next Up' anime episode queue (0=AniList, 1=Kitsu, 2=MAL)."
+msgstr ""
+
+msgctxt "#30900"
+msgid "Enable AniList tracking service integration for sync, custom lists, and rating updates."
+msgstr ""
+
+msgctxt "#30901"
+msgid "Connected AniList username associated with your authenticated OAuth access token."
+msgstr ""
+
+msgctxt "#30902"
+msgid "Launch OAuth browser login prompt to authorize plugin.video.kanso access to your AniList account."
+msgstr ""
+
+msgctxt "#30903"
+msgid "Default sorting field for your AniList watchlist (e.g. Title, Progress, Score, Last Updated)."
+msgstr ""
+
+msgctxt "#30904"
+msgid "Sort direction for your AniList watchlist items (0=Descending, 1=Ascending)."
+msgstr ""
+
+msgctxt "#30905"
+msgid "Enable Kitsu anime tracking service integration for sync and library management."
+msgstr ""
+
+msgctxt "#30906"
+msgid "Kitsu account username or email used for authentication and profile sync."
+msgstr ""
+
+msgctxt "#30907"
+msgid "Account email or username credential submitted during Kitsu authentication."
+msgstr ""
+
+msgctxt "#30908"
+msgid "Account password entered during Kitsu authentication flow."
+msgstr ""
+
+msgctxt "#30909"
+msgid "Submit your Kitsu credentials to obtain and store an active OAuth session token."
+msgstr ""
+
+msgctxt "#30910"
+msgid "Default sorting criterion for Kitsu anime library listings."
+msgstr ""
+
+msgctxt "#30911"
+msgid "Sort direction for Kitsu anime library listings (0=Descending, 1=Ascending)."
+msgstr ""
+
+msgctxt "#30912"
+msgid "Enable MyAnimeList tracking service integration for watch progress sync and personal lists."
+msgstr ""
+
+msgctxt "#30913"
+msgid "Authenticated MyAnimeList username linked to your account session."
+msgstr ""
+
+msgctxt "#30914"
+msgid "Launch OAuth PKCE authentication to sign in to your official MyAnimeList account."
+msgstr ""
+
+msgctxt "#30915"
+msgid "Default sorting criterion for MyAnimeList anime library entries."
+msgstr ""
+
+msgctxt "#30916"
+msgid "Sort direction for MyAnimeList library entries (0=Descending, 1=Ascending)."
+msgstr ""
+
+msgctxt "#30917"
+msgid "Enable Simkl tracking service integration for automated anime, TV, and movie scrobbling."
+msgstr ""
+
+msgctxt "#30918"
+msgid "Authenticated Simkl username linked to your current session."
+msgstr ""
+
+msgctxt "#30919"
+msgid "Start device authorization to pair your Simkl account using an on-screen pin code."
+msgstr ""
+
+msgctxt "#30920"
+msgid "Default sorting criterion for Simkl watchlist entries."
+msgstr ""
+
+msgctxt "#30921"
+msgid "Sort direction for Simkl watchlist entries (0=Descending, 1=Ascending)."
+msgstr ""
+
+msgctxt "#30922"
+msgid "Open settings configuration for the official Trakt add-on script if installed."
+msgstr ""
+
+msgctxt "#30923"
+msgid "Trigger manual execution of the external Trakt sync scrobbler script across watched items."
+msgstr ""
+
+msgctxt "#30924"
+msgid "Show 'Find Recommendations' option in the anime series context menu to discover similar titles."
+msgstr ""
+
+msgctxt "#30925"
+msgid "Show 'Find Relations' in context menu to view sequels, prequels, spin-offs, and related movies."
+msgstr ""
+
+msgctxt "#30926"
+msgid "Show 'View Watch Order' in context menu to display chronological franchise viewing order."
+msgstr ""
+
+msgctxt "#30927"
+msgid "Show 'View Reviews' in context menu to open an on-screen text dialog of community critic reviews."
+msgstr ""
+
+msgctxt "#30928"
+msgid "Show 'View Statistics' in context menu to display score distributions and popularity rankings."
+msgstr ""
+
+msgctxt "#30929"
+msgid "Show 'Rescrape' option in episode context menu to clear cached links and re-run all scrapers."
+msgstr ""
+
+msgctxt "#30930"
+msgid "Show 'Source Select' in context menu to manually pick a specific stream candidate even if Auto Play is active."
+msgstr ""
+
+msgctxt "#30931"
+msgid "Show logout action in watchlist context menu to disconnect the active tracking service account."
+msgstr ""
+
+msgctxt "#30932"
+msgid "Show 'Delete from Database' option in context menu to remove corrupt cached entries from local SQLite tables."
+msgstr ""
+
+msgctxt "#30933"
+msgid "Show 'Watchlist Manager' in context menu to adjust status (Watching, Completed, Dropped, Plan to Watch)."
+msgstr ""
+
+msgctxt "#30934"
+msgid "Show mark watched/unwatched toggle in context menu to manually override local and sync status."
+msgstr ""
+
+msgctxt "#30935"
+msgid "Show 'Select Artwork' in context menu to open interactive gallery and pick custom posters and fanart."
+msgstr ""
+
+msgctxt "#30936"
+msgid "Show 'Clear Cache' action in tools context menu for single-click maintenance access."
+msgstr ""
+
+msgctxt "#30944"
+msgid "Use InputStream Adaptive addon for playing dynamic multi-bitrate HLS, MPD, and DASH streams."
+msgstr ""
+
+msgctxt "#30945"
+msgid "Open the configuration dialog for the InputStream Adaptive Kodi binary add-on."
+msgstr ""
+
+msgctxt "#30946"
+msgid "Check and install required DRM and stream decryption binaries (Widevine) via InputStream Helper."
+msgstr ""
+
+msgctxt "#30947"
+msgid "Shows whether Python language invoker reuse is active. Reusing invokers dramatically speeds up navigation."
+msgstr ""
+
+msgctxt "#30959"
+msgid "Configure core add-on behavior, title languages, metadata providers, UI artwork, dialog styling, and home screen widget loading."
+msgstr ""
+
+msgctxt "#30960"
+msgid "Enable and configure torrent scrapers, Usenet indexers, and direct embed providers for locating anime video sources."
+msgstr ""
+
+msgctxt "#30961"
+msgid "Adjust source scraping timeouts, concurrency worker threads, debrid cloud cache inspection, and source resolution behavior."
+msgstr ""
+
+msgctxt "#30963"
+msgid "Configure SmartPlay autoplay, preferred audio languages, ffprobe chapters, and AniSkip intro/outro skip dialogs."
+msgstr ""
+
+msgctxt "#30964"
+msgid "Configure subtitle auto-downloading, language filtering, formatting preferences, and external subtitle provider credentials."
+msgstr ""
+
+msgctxt "#30965"
+msgid "Filter catalog listings and scraper results by resolution, file size, release title keywords, and multipage sorting."
+msgstr ""
+
+msgctxt "#30966"
+msgid "Authorize and manage premium debrid providers (Real-Debrid, Premiumize, TorBox, etc.) and Easynews account credentials."
+msgstr ""
+
+msgctxt "#30967"
+msgid "Synchronize anime watchlists, scrobble episode progress, and authenticate AniList, Kitsu, MyAnimeList, Simkl, or Trakt."
+msgstr ""
+
+msgctxt "#30968"
+msgid "Customize visibility and ordering of root navigation menus, submenus, and genre categories across all media types."
+msgstr ""
+
+msgctxt "#30969"
+msgid "Choose which shortcuts and tools appear in Kodi's context menu when right-clicking or long-pressing anime items."
+msgstr ""
+
+msgctxt "#30971"
+msgid "Seconds to wait for confirmation on the 'Still Watching?' prompt before pausing playback. Range: 5-60 (Default: 30s)."
+msgstr ""
+
+msgctxt "#30972"
+msgid "Open the menu editor to reorder and toggle visibility of sub-menu listings (e.g., Trending, Popular, Favourites)."
+msgstr ""
+
+msgctxt "#30973"
+msgid "Open the menu editor to reorder and toggle visibility of individual anime genre category shortcuts."
+msgstr ""
+
+msgctxt "#30985"
+msgid "Reset Category to Defaults"
+msgstr ""
+
+msgctxt "#30986"
+msgid "Resets all settings in this category to add-on defaults."
+msgstr ""
+
+msgctxt "#30987"
+msgid "Extract container chapters via pure Python"
+msgstr ""
+
+msgctxt "#30988"
+msgid "Extract container chapters (MKV/MP4) before playback using pure Python without external binaries. Works on all platforms including Android TV (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30989"
+msgid "Enable Intro IntroDB Fallback"
+msgstr ""
+
+msgctxt "#30990"
+msgid "Query IntroDB (api.introdb.app) for intro opening skip times when AniSkip has no data (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30991"
+msgid "Enable Anime-Skip Alternative"
+msgstr ""
+
+msgctxt "#30992"
+msgid "Enable Anime-Skip (api.anime-skip.com) as a secondary fallback skip service when AniSkip has no data (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30993"
+msgid "Anime-Skip Client ID / API Key"
+msgstr ""
+
+msgctxt "#30994"
+msgid "Default public API key provided. To prevent rate limiting and breakage, users should generate their own personal key at https://anime-skip.com/account/api-clients."
+msgstr ""
+
+msgctxt "#30995"
+msgid "Enable IntroDB Alternative"
+msgstr ""
+
+msgctxt "#30996"
+msgid "Enable IntroDB (api.introdb.app) as a tertiary fallback skip service when AniSkip and Anime-Skip have no data (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30997"
+msgid "Enable Intro Anime-Skip Fallback"
+msgstr ""
+
+msgctxt "#30998"
+msgid "Query Anime-Skip for intro timestamps when AniSkip has no data (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30999"
+msgid "32-Bit Memory Watermark (MB)"
+msgstr ""
+
+msgctxt "#30487"
+msgid "Sync Intro/Outro to Kodi Bookmarks"
+msgstr ""
+
+msgctxt "#30488"
+msgid "Write Intro, Outro, Recap, and Post-Credits markers as temporary Kodi video bookmarks (type=0) in MyVideos*.db when streams lack native chapters. Enables seekbar ticks, Up/Down stepping, and VideoOSDBookmarks entries without affecting resume points. Auto-cleaned on stop (Default: Disabled)."
+msgstr ""

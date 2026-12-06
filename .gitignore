@@ -1,0 +1,31 @@
+.idea
+*~
+nano.save
+.vscode
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+/test*.py
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+dist/
+.env*
+*credentials*
+*test_config*.json
+.staging/
+.venv/
+.pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+.benchmarks/
+
+# Prevent accidental Kodi VFS / mock path leaks in repo root
+special:/
+special:
+MagicMock/
+

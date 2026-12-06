@@ -1,0 +1,35 @@
+{
+  "hianime": "https://hianime.at/",
+  "hianime_mirrors": [
+    "https://hianime.at/",
+    "https://hianime.ba/",
+    "https://hianime.gy/",
+    "https://hianime.lu/",
+    "https://hianime.tr/",
+    "https://hianimetv.bz/"
+  ],
+  "gogoanime": "https://gogoanime.me/",
+  "gogoanime_mirrors": [
+    "https://gogoanime.me/",
+    "https://anitaku.bz/",
+    "https://anitaku.pe/"
+  ],
+  "animepahe": "https://animepahe.pw/",
+  "animepahe_mirrors": [
+    "https://animepahe.pw/"
+  ],
+  "animekai": "https://animekai.to/",
+  "anikoto": "https://anikoto.com/",
+  "nyaa": "https://nyaa.si/",
+  "animetosho": "https://animetosho.net/",
+  "nekobt": "https://nekobt.to/api/v1",
+  "torrentio": "https://torrentio.strem.fun",
+  "bitsearch": "https://bitsearch.to",
+  "piratebay": "https://apibay.org",
+  "watchnixtoons2": "https://www.wcostream.tv/",
+  "_meta": {
+    "source": "bundled_fallback",
+    "description": "Otaku Scraper Canonical Domain Map",
+    "last_updated": "2026-10-31T23:30:00Z"
+  }
+}

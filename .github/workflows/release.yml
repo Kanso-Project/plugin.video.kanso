@@ -1,0 +1,61 @@
+name: Release & Publish Kanso
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  test-gate:
+    name: Pre-Flight Test Gate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - name: Checkout plugin.video.kanso
+        uses: actions/checkout@v6
+        with:
+          path: plugin.video.kanso
+
+      - name: Checkout companion repositories
+        run: |
+          gh repo clone Kanso-Project/service.kanso service.kanso -- --depth=1
+          gh repo clone Kanso-Project/context.kanso context.kanso -- --depth=1
+          gh repo clone Kanso-Project/service.subtitles.kanso service.subtitles.kanso -- --depth=1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Test Dependencies
+        run: |
+          pip install --disable-pip-version-check -r plugin.video.kanso/requirements-dev.txt
+
+      - name: Run Unified Multi-Silo Verification Gate & E2E Suite
+        working-directory: plugin.video.kanso
+        run: |
+          if [ "${{ matrix.python-version }}" = "3.11" ]; then
+            V_ARGS="--skip-coverage --verbose"
+          else
+            V_ARGS="--fail-below 95 --verbose"
+          fi
+          python3 scripts/verify_all.py $V_ARGS
+          python3 scripts/e2e_v630_suite.py
+
+  build-and-release:
+    name: Package & Publish GitHub Release
+    needs: test-gate
+    uses: Kanso-Project/.github/.github/workflows/reusable-kodi-release.yml@main
+    with:
+      addon_id: plugin.video.kanso
+      display_name: Kanso
+    secrets:
+      KANSO_REPO_TOKEN: ${{ secrets.KANSO_REPO_TOKEN }}

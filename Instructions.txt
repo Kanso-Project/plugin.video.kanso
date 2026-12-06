@@ -1,0 +1,46 @@
+This is a guide for the Megacloud Solver and FlareSolverr.
+
+MegaCloud Solver
+    plugin.video.kanso features a fully built-in, native in-process Python Megacloud /
+    Rabbitstream decryptor and extractor based on service.kanso.megacloud and
+    mega-embed-2. Decryption and key resolution run directly on-device without
+    requiring any external web service, Docker container, or Node.js server.
+
+    For advanced setups where an external solver service is preferred:
+    1. The external solver can be installed locally (Node.js or Python)
+    2. The solver can be deployed as a container on the local network or Vercel
+    - In Settings, enable "Use Custom External Solver" and enter the URL:
+      Examples:
+      http://localhost:4000/
+      http://<ip or name>:4000/
+      https://<name>.vercel.app/
+
+FlareSolverr
+- Recommended: Docker (Linux / macOS / Windows / NAS)
+    1. Run FlareSolverr v3+ via Docker:
+       docker run -d --name flaresolverr -p 8191:8191 -e LOG_LEVEL=info --restart unless-stopped ghcr.io/flaresolverr/flaresolverr:latest
+    2. In Otaku Settings -> Providers -> FlareSolverr, enable FlareSolverr and verify the URL (default: http://localhost:8191/v1, or http://<host-ip>:8191/v1 when Kodi runs on another device).
+
+- For Windows users
+    1. Go to https://github.com/FlareSolverr/FlareSolverr/releases in your web browser and install the flaresolverr_windows_x64.zip 
+    2. Extract the zip by right clicking and selecting "Extract All..."
+    3. Go into the flaresolver Folder and run the flaresolver.exe
+
+- For Linux Users
+    1. Go to https://github.com/FlareSolverr/FlareSolverr/releases in your web browser and install the flaresolverr_linux_x64.tar.gz 
+    2. Go to https://www.rapidseedbox.com/blog/flaresolverr-guide and just follow this Step-by-Step Guide sense its more accurate
+
+- For Python Users
+    1. Go to https://github.com/FlareSolverr/FlareSolverr in your web browser and follow the Readme, it should contain Instructions
+
+- For FreeBSD, FreeNAS or TrueNAS jail Users
+    1. Go to https://github.com/FlareSolverr/FlareSolverr in your web browser and go to the wiki section, it should contain Instructions on one of the pages
+
+- For Troubleshooting
+    - Incase you guys have trouble connecting your kodi to the FlareSolverr Url, find your local ip on the device your FlareSolverr is hosting and replace "localhost" with your local ip in the FlareSolverr url section
+   
+    Examples:
+        http://localhost:8191/v1
+        http://127.0.0.1:8191/v1
+        http://0.0.0.0:8191/v1
+

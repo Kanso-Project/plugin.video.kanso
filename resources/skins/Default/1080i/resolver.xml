@@ -1,0 +1,90 @@
+<window type="dialog">
+<onload>Skin.SetString(otakufile,$INFO[Window().Property(release_title)])</onload>
+    <controls>
+        <!-- Background Texture -->
+        <control type="image">
+            <texture>white.png</texture>
+            <colordiffuse>FF000000</colordiffuse>
+        </control>
+        <!-- Fanart -->
+        <control type="image">
+            <top>0</top>
+            <left>0</left>
+            <width>1920</width>
+            <height>1080</height>
+            <texture background="true">$INFO[Window().Property(item.art.fanart)]</texture>
+        </control>
+
+        <!-- Background -->
+        <control type="image">
+            <top>0</top>
+            <left>0</left>
+            <width>1920</width>
+            <height>1080</height>
+            <texture background="true">white.png</texture>
+            <colordiffuse>CC000000</colordiffuse>
+        </control>
+
+        <!-- Clear Logo -->
+        <control type="image" id="1001">
+            <top>60</top>
+            <left>710</left>
+            <width>500</width>
+            <height>160</height>
+            <aspectratio>keep</aspectratio>
+            <texture>$INFO[Window().Property(item.art.clearlogo)]</texture>
+        </control>
+
+        <control type="label">
+            <left>0</left>
+            <top>250</top>
+            <width>1920</width>
+            <height>40</height>
+            <font>font12</font>
+            <align>center</align>
+            <aligny>center</aligny>
+            <textcolor>FFDDDDDD</textcolor>
+            <label>$INFO[Window().Property(notification_text)]</label>
+        </control>
+
+        <!-- Information -->
+        <control type="group">
+            <left>760</left>
+            <top>550</top>
+            <width>100%</width>
+            <control type="label">
+                <top>-200</top>
+                <left>-760</left>
+                <width>1920</width>
+                <height>40</height>
+                <font>font12</font>
+                <align>center</align>
+                <aligny>center</aligny>
+                <textcolor>FFDDDDDD</textcolor>
+                <label>[COLOR deepskyblue]$INFO[Window().Property(release_title)][/COLOR]</label>
+            </control>
+            <control type="label">
+                <top>-130</top>
+                <left>-760</left>
+                <width>1920</width>
+                <height>40</height>
+                <font>font12</font>
+                <align>center</align>
+                <aligny>center</aligny>
+                <textcolor>FFDDDDDD</textcolor>
+                <label>Provider: [UPPERCASE][COLOR deepskyblue]$INFO[Window().Property(debrid_provider)][/COLOR][/UPPERCASE] | Source:  [UPPERCASE][COLOR deepskyblue]$INFO[Window().Property(source_provider)][/COLOR][/UPPERCASE]</label>
+            </control>
+            <control type="label">
+                <top>-60</top>
+                <left>-760</left>
+                <width>1920</width>
+                <height>40</height>
+                <font>font12</font>
+                <align>center</align>
+                <aligny>center</aligny>
+                <textcolor>FFDDDDDD</textcolor>
+                <label>Resolution: [UPPERCASE][COLOR deepskyblue]$INFO[Window().Property(source_resolution)][/COLOR][/UPPERCASE] | Info: [UPPERCASE][COLOR deepskyblue]$INFO[Window().Property(source_info)][/COLOR][/UPPERCASE]</label>
+            </control>
+        </control>
+    </controls>
+</window>

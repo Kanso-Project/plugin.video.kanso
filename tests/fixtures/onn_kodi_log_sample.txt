@@ -1,0 +1,14 @@
+2026-11-21 04:48:10.100 T:1201 info <general>: ADDON: Found addon: 'plugin.video.kanso v6.2.19'
+2026-11-21 04:48:10.250 T:1201 info <general>: KANSO (1): clean_settings completed (0 orphaned settings removed)
+2026-11-21 04:48:12.010 T:1204 error <general>: Control 50 in window 10025 has been asked to focus, but it can't
+2026-11-21 04:48:12.310 T:1204 warning <general>: plugin.video.umbrella: skipped background widget refresh
+2026-11-21 04:48:14.100 T:1210 info <general>: KANSO (12): Zero-Wait direct stream pre-resolved for 29854 Ep 3
+2026-11-21 04:48:15.200 T:1210 info <general>: KANSO (12): Zero-Wait Pre-Resolved Stream Hit for 29854 Ep 3
+2026-11-21 04:48:16.000 T:1211 warning <general>: KANSO (-1): resolve_silent: pruned failing candidate provider=gogo type=embed
+2026-11-21 04:48:18.500 T:1212 info <general>: CDVDSubtitlesLibass: [ASS] Loaded external subtitle TemporarySubs.29854_3.0.eng.ass
+2026-11-21 04:48:18.900 T:1212 info <general>: KANSO (12): Subtitle Service: OnDownloadComplete saved 142 cues
+2026-11-21 04:49:02.111 T:1220 error <general>: OpenStream - Unable to create subtitle parser for special://temp/TemporarySubs.bad.vtt
+2026-11-21 04:49:30.000 T:1225 error <general>: CCurlFile::CReadState::FillBuffer Failed: Failure when receiving data from the peer(56)
+2026-11-21 04:50:10.000 T:1230 info <general>: KANSO (-1): WatchlistFlavorAuth: Closing unattended 'mal' auth dialog after 300s inactivity
+2026-11-21 04:51:00.500 T:1240 error <general>: KANSO (15): Traceback in CHANGE_LOG route: exit_code directory error
+2026-11-21 04:52:00.000 T:1250 warning <general>: ActiveAE - audio sink underrun
