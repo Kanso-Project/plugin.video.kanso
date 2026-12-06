@@ -1,15 +1,18 @@
 This is a guide for the Megacloud Solver and FlareSolverr.
 
 MegaCloud Solver
-    plugin.video.kanso features a fully built-in, native in-process Python Megacloud /
-    Rabbitstream decryptor and extractor based on service.kanso.megacloud and
-    mega-embed-2. Decryption and key resolution run directly on-device without
-    requiring any external web service, Docker container, or Node.js server.
+    plugin.video.kanso imports the shared kanso_megacloud Python module from
+    service.kanso.megacloud directly in-process (zero open ports or external
+    Node.js/Docker server required).
 
-    For advanced setups where an external solver service is preferred:
-    1. The external solver can be installed locally (Node.js or Python)
-    2. The solver can be deployed as a container on the local network or Vercel
-    - In Settings, enable "Use Custom External Solver" and enter the URL:
+    For Goldenfreddy0703/Otaku compatibility or LAN setups where an HTTP
+    webservice is desired:
+    1. Open service.kanso.megacloud Settings in Kodi and toggle
+       "Enable Local HTTP Webservice" ON (starts port 4000 immediately with
+       no Kodi restart; choose 127.0.0.1 for local or 0.0.0.0 for LAN).
+    2. Or run standalone outside Kodi:
+       PYTHONPATH=resources/lib python3 -m kanso_megacloud --port 4000
+    - In Kanso Service Settings, enable "Use Custom External Solver" and enter:
       Examples:
       http://localhost:4000/
       http://<ip or name>:4000/

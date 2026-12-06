@@ -25,9 +25,11 @@ CONTEXT_ROOT = os.path.join(os.path.dirname(REPO_ROOT), 'context.kanso')
 SUBTITLE_ROOT = os.path.join(os.path.dirname(REPO_ROOT), 'service.subtitles.kanso')
 SERVICE_ROOT = os.path.join(os.path.dirname(REPO_ROOT), 'service.kanso')
 SERVICE_LIB_ROOT = os.path.join(SERVICE_ROOT, 'resources', 'lib')
+MEGACLOUD_ROOT = os.path.join(os.path.dirname(REPO_ROOT), 'service.kanso.megacloud')
+MEGACLOUD_LIB_ROOT = os.path.join(MEGACLOUD_ROOT, 'resources', 'lib')
 TESTS_ROOT = os.path.join(REPO_ROOT, 'tests')
 
-for p in (REPO_ROOT, ADDON_ROOT, CONTEXT_ROOT, SERVICE_LIB_ROOT, TESTS_ROOT):
+for p in (REPO_ROOT, ADDON_ROOT, CONTEXT_ROOT, SERVICE_LIB_ROOT, MEGACLOUD_LIB_ROOT, TESTS_ROOT):
     if p not in sys.path:
         sys.path.insert(0, p)
 

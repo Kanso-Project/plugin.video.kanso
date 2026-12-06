@@ -27,6 +27,7 @@ ADDON_DIR = REPO_ROOT
 SERVICE_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), 'service.kanso')
 CONTEXT_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), 'context.kanso')
 SUBTITLE_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), 'service.subtitles.kanso')
+MEGACLOUD_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), 'service.kanso.megacloud')
 SKIN_XML_DIR = os.path.join(ADDON_DIR, 'resources', 'skins', 'Default', '1080i')
 CONTROL_PY_PATH = os.path.normpath(os.path.join(ADDON_DIR, 'resources', 'lib', 'ui', 'control.py'))
 SAFE_JSON_PY_PATH = os.path.normpath(os.path.join(SERVICE_ADDON_DIR, 'resources', 'lib', 'kanso_service', 'safe_json.py'))
@@ -414,6 +415,38 @@ class TestASTIntegrity(unittest.TestCase):
                         third_party.append((fn, node.lineno, node.module))
         self.assertEqual(violations, [], f"Leaf modules in kanso_service must not import plugin modules: {violations}")
         self.assertEqual(third_party, [], f"Leaf modules in kanso_service must not import 3rd-party script.module.* packages: {third_party}")
+
+    def test_kanso_megacloud_leaf_modules_zero_plugin_imports(self):
+        """All modules under service.kanso.megacloud/resources/lib/kanso_megacloud/ must stay plugin-free and 3rd-party-free."""
+        leaf_dir = os.path.join(MEGACLOUD_ADDON_DIR, 'resources', 'lib', 'kanso_megacloud')
+        self.assertTrue(os.path.isdir(leaf_dir), f"Missing kanso_megacloud package: {leaf_dir}")
+        allowed_roots = set(getattr(sys, 'stdlib_module_names', ())) | {
+            'xbmcaddon', 'xbmcvfs', 'kanso_megacloud',
+        }
+        py_files = sorted(f for f in os.listdir(leaf_dir) if f.endswith('.py'))
+        self.assertGreaterEqual(len(py_files), 6, "Expected at least 6 modules in kanso_megacloud")
+        violations = []
+        third_party = []
+        for fn in py_files:
+            path = os.path.normpath(os.path.join(leaf_dir, fn))
+            with open(path, 'r', encoding='utf-8') as fp:
+                tree = ast.parse(fp.read(), filename=path)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        root = alias.name.split('.')[0]
+                        if alias.name.startswith('resources'):
+                            violations.append((fn, node.lineno, alias.name))
+                        elif allowed_roots and root not in allowed_roots:
+                            third_party.append((fn, node.lineno, alias.name))
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    root = node.module.split('.')[0]
+                    if node.module.startswith('resources'):
+                        violations.append((fn, node.lineno, node.module))
+                    elif allowed_roots and root not in allowed_roots:
+                        third_party.append((fn, node.lineno, node.module))
+        self.assertEqual(violations, [], f"kanso_megacloud must not import plugin modules: {violations}")
+        self.assertEqual(third_party, [], f"kanso_megacloud must not import 3rd-party packages: {third_party}")
 
     def test_zero_bs4_css_selectors_requiring_soupsieve(self):
         """BeautifulSoup .select() / .select_one() require optional soupsieve not guaranteed in Kodi; use find/find_all."""
