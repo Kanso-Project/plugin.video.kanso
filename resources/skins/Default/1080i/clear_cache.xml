@@ -52,7 +52,7 @@
                 <height>40</height>
                 <font>font14</font>
                 <textcolor>FFFFFFFF</textcolor>
-                <label>[B]Otaku - Cache &amp; Database Maintenance[/B]</label>
+                <label>[B]Kanso - Cache &amp; Database Maintenance[/B]</label>
             </control>
 
             <control type="label">

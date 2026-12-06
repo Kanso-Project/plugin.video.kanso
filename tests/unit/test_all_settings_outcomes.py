@@ -236,7 +236,7 @@ SUBTITLES_SETTING_IDS = {
     "subtitles.results_limit",
     "subtitles.set_kodi_default",
     "subtitles.manual_search",
-    "open_otaku_settings",
+    "open_kanso_settings",
     "subtitles.service.reset_category",
     "subtitles.migrated_from_plugin_v1",
     "subtitles.provider.opensubtitles",

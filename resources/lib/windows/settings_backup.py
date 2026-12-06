@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Settings Backup & Restore Dialog for Otaku.
+"""Settings Backup & Restore Dialog for Kanso.
 
 Provides a multi-option modal popup dialog allowing users to choose between:
 1. All Settings (complete backup/restore including logins & preferences)
@@ -25,7 +25,7 @@ class SettingsBackupDialog(BaseWindow):
         self.list_control = None
 
         if self.mode == 'export':
-            self.header = "Otaku - Export Settings Backup"
+            self.header = "Kanso - Export Settings Backup"
             self.subtitle = "Select an export scope below. Review the description before proceeding."
             self._items_meta = [
                 {
@@ -37,7 +37,7 @@ class SettingsBackupDialog(BaseWindow):
                         'Exports every configuration setting, scraper option, player preference, '
                         'along with your authenticated account credentials (Debrid tokens, Watchlist logins, '
                         'Subtitle API keys).\n\n'
-                        'Recommended: Use this when migrating your complete Otaku setup to another device '
+                        'Recommended: Use this when migrating your complete Kanso setup to another device '
                         'or saving a complete disaster recovery backup.'
                     )
                 },
@@ -69,7 +69,7 @@ class SettingsBackupDialog(BaseWindow):
                 }
             ]
         else:
-            self.header = "Otaku - Import Settings Backup"
+            self.header = "Kanso - Import Settings Backup"
             self.subtitle = "Select an import scope below. Review the description before proceeding."
             self._items_meta = [
                 {
@@ -196,7 +196,7 @@ def show_settings_backup_dialog(mode='export'):
         f"{action_label} Settings Only",
         "Cancel"
     ]
-    choice = control.select_dialog(f"Otaku - {action_label} Settings Backup", options)
+    choice = control.select_dialog(f"Kanso - {action_label} Settings Backup", options)
     if choice == 0:
         return 'all'
     elif choice == 1:

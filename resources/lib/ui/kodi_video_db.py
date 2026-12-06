@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    Otaku Add-on - Read-Only Kodi MyVideos Database Helper
+    Kanso Add-on - Read-Only Kodi MyVideos Database Helper
     Extracted from ui/player.py (Wave 1) to unify Kodi 22 dynamic video DB
     resolution (`control.get_database_name('video')`) with highest-numbered
     `MyVideos<NNN>.db` fallback and strictly read-only SQLite URI (`?mode=ro`)
@@ -131,7 +131,7 @@ def sync_kodi_bookmarks(
     find_db_fn=None,
     timeout=1.5,
 ):
-    """Write Otaku Intro/Outro/Recap/Post-Credits entries as CBookmark::STANDARD (type=0) rows
+    """Write Kanso Intro/Outro/Recap/Post-Credits entries as CBookmark::STANDARD (type=0) rows
     in Kodi's active MyVideos<NNN>.db.
 
     Strictly isolated from type=1 (RESUME), type=2 (EPISODE), and user-created manual type=0 rows.
@@ -183,7 +183,7 @@ def sync_kodi_bookmarks(
             )
             id_file = int(cur.lastrowid)
 
-        # Idempotent replace: remove only prior Otaku-owned type=0 rows for this idFile
+        # Idempotent replace: remove only prior Kanso-owned type=0 rows for this idFile
         cur.execute(
             "DELETE FROM bookmark WHERE idFile = ? AND type = ? AND (thumbNailImage LIKE ? OR thumbNailImage LIKE ?)",
             (id_file, BOOKMARK_TYPE_STANDARD, OTAKU_BOOKMARK_THUMB_PATTERNS[0], OTAKU_BOOKMARK_THUMB_PATTERNS[1]),
@@ -246,7 +246,7 @@ def cleanup_kodi_bookmarks(
     find_db_fn=None,
     timeout=1.5,
 ):
-    """Remove only Otaku-created CBookmark::STANDARD (type=0) rows from MyVideos<NNN>.db.
+    """Remove only Kanso-created CBookmark::STANDARD (type=0) rows from MyVideos<NNN>.db.
 
     Never touches type=1 (RESUME), type=2 (EPISODE), user-created type=0 rows, or files/path rows.
     """

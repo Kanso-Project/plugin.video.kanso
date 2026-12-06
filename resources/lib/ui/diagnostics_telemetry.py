@@ -72,7 +72,7 @@ def format_relative_age(epoch_ts) -> str:
 
 
 def _get_companion_version(addon_id, fallback_proxy=None):
-    """Safely read installed version string for one of the 4 Otaku companion add-ons."""
+    """Safely read installed version string for one of the 4 Kanso companion add-ons."""
     if fallback_proxy is not None:
         try:
             ver = fallback_proxy.getAddonInfo('version')
@@ -557,13 +557,13 @@ def build_category_report(category_id, snapshot=None):
     """Build a detailed scrollable TextViewer report tailored to the active Hub category."""
     if category_id == 'overview':
         from resources.lib.routes.tools_diagnostics import generate_diagnostics_report
-        return 'Otaku System Health & Diagnostics Report', generate_diagnostics_report()
+        return 'Kanso System Health & Diagnostics Report', generate_diagnostics_report()
 
     if category_id == 'scrapers':
-        return 'Otaku Scraper Health & Latency Dashboard', database.get_scraper_metrics_report()
+        return 'Kanso Scraper Health & Latency Dashboard', database.get_scraper_metrics_report()
 
     if category_id == 'databases':
-        return 'Otaku Database & Storage Telemetry', database.get_database_stats()
+        return 'Kanso Database & Storage Telemetry', database.get_database_stats()
 
     snap = snapshot or collect_hub_snapshot()
 
@@ -747,8 +747,8 @@ def build_mock_hub_snapshot():
         'watchlists': {
             'enabled': ['anilist', 'mal'],
             'trackers': [
-                {'id': 'anilist', 'name': 'AniList', 'authenticated': True, 'enabled': True, 'username': 'OtakuUser', 'expiry_state': 'n/a', 'expiry_rem_s': None, 'cached_entries': 142},
-                {'id': 'mal', 'name': 'MyAnimeList', 'authenticated': True, 'enabled': True, 'username': 'OtakuUser', 'expiry_state': 'valid', 'expiry_rem_s': 604800, 'cached_entries': 142},
+                {'id': 'anilist', 'name': 'AniList', 'authenticated': True, 'enabled': True, 'username': 'KansoUser', 'expiry_state': 'n/a', 'expiry_rem_s': None, 'cached_entries': 142},
+                {'id': 'mal', 'name': 'MyAnimeList', 'authenticated': True, 'enabled': True, 'username': 'KansoUser', 'expiry_state': 'valid', 'expiry_rem_s': 604800, 'cached_entries': 142},
                 {'id': 'kitsu', 'name': 'Kitsu', 'authenticated': False, 'enabled': False, 'username': '', 'expiry_state': 'n/a', 'expiry_rem_s': None, 'cached_entries': 0},
                 {'id': 'simkl', 'name': 'Simkl', 'authenticated': False, 'enabled': False, 'username': '', 'expiry_state': 'n/a', 'expiry_rem_s': None, 'cached_entries': 0},
             ],

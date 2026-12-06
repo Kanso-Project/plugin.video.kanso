@@ -28,7 +28,7 @@
 					<texture>texture.png</texture>
 				</control>
 
-				<!-- Otaku logo -->
+				<!-- Kanso logo -->
 				<control type="image">
 					<left>-10</left>
 					<top>-10</top>

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    Otaku Add-on - Kodi Dialog, Notification, Window Property & URL Helpers
+    Kanso Add-on - Kodi Dialog, Notification, Window Property & URL Helpers
     Extracted from ui/control.py (Wave 3) behind direct control.py re-exports
     while preserving dynamic mock/patch targets on control.*.
 """
