@@ -28,6 +28,7 @@ SERVICE_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), 'service.kanso')
 CONTEXT_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), 'context.kanso')
 SUBTITLE_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), 'service.subtitles.kanso')
 MEGACLOUD_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), 'service.kanso.megacloud')
+SCRAPER_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), 'service.scraper.kanso')
 SKIN_XML_DIR = os.path.join(ADDON_DIR, 'resources', 'skins', 'Default', '1080i')
 CONTROL_PY_PATH = os.path.normpath(os.path.join(ADDON_DIR, 'resources', 'lib', 'ui', 'control.py'))
 SAFE_JSON_PY_PATH = os.path.normpath(os.path.join(SERVICE_ADDON_DIR, 'resources', 'lib', 'kanso_service', 'safe_json.py'))
@@ -448,6 +449,46 @@ class TestASTIntegrity(unittest.TestCase):
         self.assertEqual(violations, [], f"kanso_megacloud must not import plugin modules: {violations}")
         self.assertEqual(third_party, [], f"kanso_megacloud must not import 3rd-party packages: {third_party}")
 
+    def test_kanso_scraper_leaf_modules_zero_plugin_imports(self):
+        """All modules under service.scraper.kanso/lib/kanso/ must stay plugin-free, bare-except-free, and soupsieve-free."""
+        pkg_dir = os.path.join(SCRAPER_ADDON_DIR, 'lib', 'kanso')
+        self.assertTrue(os.path.isdir(pkg_dir), f"Missing service.scraper.kanso/lib/kanso package: {pkg_dir}")
+        allowed_roots = set(getattr(sys, 'stdlib_module_names', ())) | {
+            'xbmc', 'xbmcaddon', 'xbmcgui', 'xbmcplugin', 'xbmcvfs',
+            'bs4', 'Crypto', 'kanso', 'kanso_service', 'kanso_megacloud',
+        }
+        py_files = sorted(glob.glob(os.path.join(pkg_dir, '**', '*.py'), recursive=True))
+        self.assertGreaterEqual(len(py_files), 20, "Expected at least 20 Python modules in service.scraper.kanso/lib/kanso")
+        violations = []
+        third_party = []
+        bare_excepts = []
+        bs4_css = []
+        for path in py_files:
+            rel = os.path.relpath(path, SCRAPER_ADDON_DIR)
+            with open(path, 'r', encoding='utf-8') as fp:
+                tree = ast.parse(fp.read(), filename=path)
+            bs4_css.extend(_find_bs4_css_selectors(tree, rel))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ExceptHandler) and node.type is None:
+                    bare_excepts.append((rel, node.lineno))
+                elif isinstance(node, ast.Import):
+                    for alias in node.names:
+                        root = alias.name.split('.')[0]
+                        if alias.name.startswith('resources'):
+                            violations.append((rel, node.lineno, alias.name))
+                        elif allowed_roots and root not in allowed_roots:
+                            third_party.append((rel, node.lineno, alias.name))
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    root = node.module.split('.')[0]
+                    if node.module.startswith('resources'):
+                        violations.append((rel, node.lineno, node.module))
+                    elif allowed_roots and root not in allowed_roots:
+                        third_party.append((rel, node.lineno, node.module))
+        self.assertEqual(violations, [], f"service.scraper.kanso must not import plugin modules: {violations}")
+        self.assertEqual(third_party, [], f"service.scraper.kanso must not import unauthorized packages: {third_party}")
+        self.assertEqual(bare_excepts, [], f"service.scraper.kanso must not contain bare except blocks: {bare_excepts}")
+        self.assertEqual(bs4_css, [], f"service.scraper.kanso must not use soupsieve .select()/.select_one(): {bs4_css}")
+
     def test_zero_bs4_css_selectors_requiring_soupsieve(self):
         """BeautifulSoup .select() / .select_one() require optional soupsieve not guaranteed in Kodi; use find/find_all."""
         violations = []
@@ -784,9 +825,9 @@ class TestASTIntegrity(unittest.TestCase):
             self.assertEqual(sha_dups, {}, f"{style_name} studio SHA-256 duplicates: {sha_dups}")
 
     def test_c36_indirect_and_template_setting_keys_resolve_in_settings_xml(self):
-        """P32-02 (C-36): Resolve f-string template setting keys (provider/flavor/embed) against all 3 settings.xml files."""
+        """P32-02 (C-36): Resolve f-string template setting keys (provider/flavor/embed) against all 4 settings.xml files."""
         declared_ids = set()
-        for addon_dir in (ADDON_DIR, SERVICE_ADDON_DIR, SUBTITLE_ADDON_DIR):
+        for addon_dir in (ADDON_DIR, SERVICE_ADDON_DIR, SUBTITLE_ADDON_DIR, SCRAPER_ADDON_DIR):
             settings_xml = os.path.join(addon_dir, 'resources', 'settings.xml')
             if os.path.isfile(settings_xml):
                 declared_ids.update(
@@ -794,7 +835,7 @@ class TestASTIntegrity(unittest.TestCase):
                     for e in ET.parse(settings_xml).getroot().findall('.//setting')
                     if e.attrib.get('id')
                 )
-        self.assertGreaterEqual(len(declared_ids), 520)
+        self.assertGreaterEqual(len(declared_ids), 535)
 
         setting_funcs = {'getSetting', 'getBool', 'getInt', 'getStr', 'getNumber', 'getStringList', 'setSetting', 'setBool', 'setInt'}
         template_domains = {

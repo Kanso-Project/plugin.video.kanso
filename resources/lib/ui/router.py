@@ -99,6 +99,7 @@ _EXACT_ROUTE_MODULE_MAP = {
     'fanart': 'resources.lib.routes.tools_settings',
     'settings': 'resources.lib.routes.tools_settings',
     'open_service_settings': 'resources.lib.routes.tools_settings',
+    'open_scraper_service_settings': 'resources.lib.routes.tools_settings',
     'change_log': 'resources.lib.routes.tools_settings',
     'solver_inst': 'resources.lib.routes.tools_settings',
     'wipe_addon_data': 'resources.lib.routes.tools_settings',

@@ -241,6 +241,7 @@ class TestV642Hardening(unittest.TestCase):
                 'settings',
                 'open_service_settings',
                 'open_subtitle_service_settings',
+                'open_scraper_service_settings',
                 'diagnostics_hub',
                 'change_log',
                 'sort_select',

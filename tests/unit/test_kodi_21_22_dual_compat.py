@@ -583,11 +583,13 @@ class TestStrictCAddonSettingsSchema(unittest.TestCase):
         _, plugin_defaults = load_settings_schema('plugin.video.kanso')
         _, service_defaults = load_settings_schema('service.kanso')
         _, subtitle_defaults = load_settings_schema('service.subtitles.kanso')
+        _, scraper_defaults = load_settings_schema('service.scraper.kanso')
         defaults = dict(plugin_defaults)
         defaults.update(service_defaults)
         defaults.update(subtitle_defaults)
+        defaults.update(scraper_defaults)
         expected_count = len(defaults)
-        self.assertGreaterEqual(expected_count, 393, "Expected at least 393 settings with defaults across plugin + service + subtitles")
+        self.assertGreaterEqual(expected_count, 430, "Expected at least 430 settings with defaults across plugin + service + subtitles + scraper")
 
         # Test without test fixtures
         reset_settings_to_defaults(include_test_fixtures=False)

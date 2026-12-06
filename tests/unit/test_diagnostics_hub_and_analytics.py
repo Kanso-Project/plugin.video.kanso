@@ -564,7 +564,7 @@ class TestDiagnosticsHubModalAndRoutes(unittest.TestCase):
             tools_diagnostics.UI_REVIEW_WINDOW('diagnostics_hub', {'category': 'databases'})
             mock_ui_open.assert_called_once_with(initial_category='databases', ui_review=True)
 
-        # Clean Tools Menu structure (10 items in exact order, no duplicates/removed entries)
+        # Clean Tools Menu structure (11 items in exact order, no duplicates/removed entries)
         tools_items = Main.get_menu_items('tools')
         self.assertEqual(
             [u for _, u, _, _ in tools_items],
@@ -572,6 +572,7 @@ class TestDiagnosticsHubModalAndRoutes(unittest.TestCase):
                 'settings',
                 'open_service_settings',
                 'open_subtitle_service_settings',
+                'open_scraper_service_settings',
                 'diagnostics_hub',
                 'change_log',
                 'sort_select',

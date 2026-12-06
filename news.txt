@@ -1,4 +1,21 @@
 ========================
+[B]KANSO v1.2.0[/B]
+Standalone Scraper Module & Fixes
+========================
+
+v1.2.0 Highlights:
+  * Split all 6 Torrent & 5 Embed providers into standalone companion
+    module service.scraper.kanso (CocoScrapers/Umbrella-compatible,
+    bare-Python CLI, and optional local HTTP JSON API)
+  * Added 4-way SettingsRouter with automatic one-time provider
+    settings migration into service.scraper.kanso and a new Tools
+    shortcut (Scraper Providers Settings)
+  * Fixed Kodi 22 lazy-dispatch NameError on root menu when Watch
+    History, Last Watched, or My Cloud are enabled in Main.py
+  * Fixed Kodi C++ meta.api/browser.api "otaku" load warning by
+    rewriting stale userdata settings.xml entries to "kanso"
+
+--------------------------------
 [B]KANSO v1.0.0[/B]
 Initial Kanso-Project Release
 ========================

@@ -3470,3 +3470,11 @@ msgstr ""
 msgctxt "#30975"
 msgid "Finish scraping 5-8s after active providers return usable sources instead of waiting the full timeout for slow stragglers. Waits for both a cached source and an embed fallback when both groups are active, or starts immediately once embeds/torrents return if the other group is disabled (Default: Disabled)."
 msgstr ""
+
+msgctxt "#30976"
+msgid "Configure Scraper Providers (Kanso Scraper Module)..."
+msgstr ""
+
+msgctxt "#30977"
+msgid "Open settings for the standalone Kanso Scraper Module (service.scraper.kanso) to enable or configure Torrent providers, Embed providers, CocoScrapers/Umbrella external integration, and the optional Local HTTP JSON API."
+msgstr ""

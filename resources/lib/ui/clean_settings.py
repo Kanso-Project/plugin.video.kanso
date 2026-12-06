@@ -88,6 +88,13 @@ def clean_settings(profile_settings_path=None, canonical_settings_path=None, sil
         if not subtitles_migrated:
             protected_ids.update(getattr(control, 'SUBTITLE_SETTING_IDS', ()))
 
+        try:
+            scrapers_migrated = bool(control.getBool('scraper.migrated_from_plugin_v1', False))
+        except Exception:
+            scrapers_migrated = False
+        if not scrapers_migrated:
+            protected_ids.update(getattr(control, 'SCRAPER_SETTING_IDS', ()))
+
     # Identify and remove dangling settings
     for setting in list(root):
         sid = setting.get('id')
@@ -129,6 +136,10 @@ def clean_all_settings(silent=False):
         (
             getattr(control, 'SUBTITLE_ADDON_ID', 'service.subtitles.kanso'),
             getattr(control, 'SUBTITLE_ADDON_PATH', ''),
+        ),
+        (
+            getattr(control, 'SCRAPER_ADDON_ID', 'service.scraper.kanso'),
+            getattr(control, 'SCRAPER_ADDON_PATH', ''),
         ),
     )
     for comp_id, comp_addon_path in companions:

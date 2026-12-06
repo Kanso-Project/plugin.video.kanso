@@ -27,9 +27,11 @@ SERVICE_ROOT = os.path.join(os.path.dirname(REPO_ROOT), 'service.kanso')
 SERVICE_LIB_ROOT = os.path.join(SERVICE_ROOT, 'resources', 'lib')
 MEGACLOUD_ROOT = os.path.join(os.path.dirname(REPO_ROOT), 'service.kanso.megacloud')
 MEGACLOUD_LIB_ROOT = os.path.join(MEGACLOUD_ROOT, 'resources', 'lib')
+SCRAPER_ROOT = os.path.join(os.path.dirname(REPO_ROOT), 'service.scraper.kanso')
+SCRAPER_LIB_ROOT = os.path.join(SCRAPER_ROOT, 'lib')
 TESTS_ROOT = os.path.join(REPO_ROOT, 'tests')
 
-for p in (REPO_ROOT, ADDON_ROOT, CONTEXT_ROOT, SERVICE_LIB_ROOT, MEGACLOUD_LIB_ROOT, TESTS_ROOT):
+for p in (REPO_ROOT, ADDON_ROOT, CONTEXT_ROOT, SERVICE_LIB_ROOT, MEGACLOUD_LIB_ROOT, SCRAPER_LIB_ROOT, TESTS_ROOT):
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -1008,6 +1010,8 @@ def _translate_special_path(path):
         ('special://home/addons/plugin.video.kanso', ADDON_ROOT),
         ('special://home/addons/context.kanso', CONTEXT_ROOT),
         ('special://home/addons/service.subtitles.kanso', SUBTITLE_ROOT),
+        ('special://home/addons/service.scraper.kanso', SCRAPER_ROOT),
+        ('special://home/addons/service.kanso.megacloud', MEGACLOUD_ROOT),
         ('special://home/addons/service.kanso', SERVICE_ROOT),
         ('special://home/addons', os.path.join(TEST_HOME_DIR, 'addons')),
         ('special://home', TEST_HOME_DIR),
@@ -1092,20 +1096,27 @@ def addon_side_effect(addon_id=None):
         addon_paths = {
             'context.kanso': CONTEXT_ROOT,
             'service.subtitles.kanso': SUBTITLE_ROOT,
+            'service.scraper.kanso': SCRAPER_ROOT,
+            'service.kanso.megacloud': MEGACLOUD_ROOT,
             'service.kanso': SERVICE_ROOT,
         }
         addon_profiles = {
             'context.kanso': 'special://profile/addon_data/context.kanso',
             'service.subtitles.kanso': 'special://profile/addon_data/service.subtitles.kanso',
+            'service.scraper.kanso': 'special://profile/addon_data/service.scraper.kanso',
+            'service.kanso.megacloud': 'special://profile/addon_data/service.kanso.megacloud',
             'service.kanso': 'special://profile/addon_data/service.kanso',
         }
         effective_aid = addon_id or 'plugin.video.kanso'
+        addon_names = {
+            'service.kanso': 'Kanso Background Service',
+            'service.subtitles.kanso': 'Kanso Subtitles',
+            'service.scraper.kanso': 'Kanso Scraper Module',
+            'service.kanso.megacloud': 'Kanso MegaCloud Extractor',
+        }
         addon_mock.getAddonInfo.side_effect = lambda k: {
             'id': effective_aid,
-            'name': (
-                'Kanso Background Service' if effective_aid == 'service.kanso'
-                else ('Kanso Subtitles' if effective_aid == 'service.subtitles.kanso' else 'Kanso')
-            ),
+            'name': addon_names.get(effective_aid, 'Kanso'),
             'version': '1.0.0',
             'icon': '',
             'fanart': '',

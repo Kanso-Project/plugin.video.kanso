@@ -1,3 +1,9 @@
+Changelog v1.2.0 (2026-12-06):
+- Standalone Kanso Scraper Module & Kodi 22 Hotfixes:
+  - Extracted 6 Torrent and 5 Embed providers into standalone service.scraper.kanso (CocoScrapers/Umbrella-compatible, CLI, opt-in local HTTP JSON API), wired via 4-way SettingsRouter, one-time settings migration, and Tools/Providers shortcut.
+  - Fixed lazy-dispatch NameError in Main.py when watch_history, last_watched, or my_cloud are enabled on the root menu (Kodi 22).
+  - Fixed persistent Kodi C++ CAddonSettings warning for stale "otaku" values in browser.api/meta.api by rewriting userdata settings.xml entries to "kanso".
+
 Changelog v1.0.0 (2026-12-05):
 - Initial Kanso-Project Release:
   - Rebranded plugin.video.otaku.rpdev -> plugin.video.kanso v1.0.0, split from companion repos (service.kanso v1.0.0, context.kanso v1.0.0, service.subtitles.kanso v1.0.0), and migrated distribution to GitHub Releases + https://kanso-project.github.io/.

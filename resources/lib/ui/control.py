@@ -169,16 +169,31 @@ try:
 except Exception:
     SUBTITLE_ADDON_PATH = xbmcvfs.translatePath(f'special://home/addons/{SUBTITLE_ADDON_ID}/')
 
+SCRAPER_ADDON_ID = 'service.scraper.kanso'
+try:
+    if not _companion_addon_registered(SCRAPER_ADDON_ID):
+        raise RuntimeError(f'{SCRAPER_ADDON_ID} not registered')
+    _temp_scraper = xbmcaddon.Addon(SCRAPER_ADDON_ID)
+    SCRAPER_ADDON_PATH = _temp_scraper.getAddonInfo('path')
+    del _temp_scraper
+except Exception:
+    SCRAPER_ADDON_PATH = xbmcvfs.translatePath(f'special://home/addons/{SCRAPER_ADDON_ID}/')
+
 
 def _ensure_kanso_service_on_path():
-    """Ensure service.kanso/resources/lib is on sys.path (mirrors Kodi xbmc.python.module loader)."""
+    """Ensure service.kanso/resources/lib and service.scraper.kanso/lib are on sys.path."""
     candidates = []
     if SERVICE_ADDON_PATH:
         translated = xbmcvfs.translatePath(SERVICE_ADDON_PATH)
         if translated:
             candidates.append(os.path.join(translated, 'resources', 'lib'))
+    if SCRAPER_ADDON_PATH:
+        translated_scr = xbmcvfs.translatePath(SCRAPER_ADDON_PATH)
+        if translated_scr:
+            candidates.append(os.path.join(translated_scr, 'lib'))
     repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
     candidates.append(os.path.join(repo_root, SERVICE_ADDON_ID, 'resources', 'lib'))
+    candidates.append(os.path.join(repo_root, SCRAPER_ADDON_ID, 'lib'))
     for lib_dir in candidates:
         if lib_dir and os.path.isdir(lib_dir) and lib_dir not in sys.path:
             sys.path.insert(0, lib_dir)
@@ -202,8 +217,10 @@ _MonitorProxy = _kanso_settings._MonitorProxy
 
 SERVICE_NATIVE_SETTING_IDS = _kanso_settings.SERVICE_NATIVE_SETTING_IDS
 SUBTITLE_NATIVE_SETTING_IDS = _kanso_settings.SUBTITLE_NATIVE_SETTING_IDS
+SCRAPER_NATIVE_SETTING_IDS = getattr(_kanso_settings, 'SCRAPER_NATIVE_SETTING_IDS', frozenset({'scraper.migrated_from_plugin_v1'}))
 SERVICE_SETTING_IDS = _kanso_settings.SERVICE_SETTING_IDS
 SUBTITLE_SETTING_IDS = _kanso_settings.SUBTITLE_SETTING_IDS
+SCRAPER_SETTING_IDS = getattr(_kanso_settings, 'SCRAPER_SETTING_IDS', frozenset())
 
 _UNSET_STAT = _kanso_settings._UNSET_STAT
 _SERVICE_SETTINGS_EPOCH_PROP = _kanso_settings._SERVICE_SETTINGS_EPOCH_PROP
@@ -212,14 +229,20 @@ _SUBTITLE_SETTINGS_EPOCH_PROP = _kanso_settings._SUBTITLE_SETTINGS_EPOCH_PROP
 _last_subtitle_settings_epoch = ''
 _last_subtitle_settings_stat = _UNSET_STAT
 _last_subtitle_stat_check_ts = 0.0
+_SCRAPER_SETTINGS_EPOCH_PROP = getattr(_kanso_settings, '_SCRAPER_SETTINGS_EPOCH_PROP', 'kanso.scraper_settings_epoch')
+_last_scraper_settings_epoch = ''
+_last_scraper_settings_stat = _UNSET_STAT
+_last_scraper_stat_check_ts = 0.0
 
 ADDON = _AddonProxy(ADDON_ID)
 CONTEXT_ADDON = _AddonProxy(CONTEXT_ADDON_ID)
 SERVICE_ADDON = _AddonProxy(SERVICE_ADDON_ID)
 SUBTITLE_ADDON = _AddonProxy(SUBTITLE_ADDON_ID)
+SCRAPER_ADDON = _AddonProxy(SCRAPER_ADDON_ID)
 settings = _SettingsProxy(ADDON_ID)
 service_settings = _SettingsProxy(SERVICE_ADDON_ID)
 subtitle_settings = _SettingsProxy(SUBTITLE_ADDON_ID)
+scraper_settings = _SettingsProxy(SCRAPER_ADDON_ID)
 monitor = _MonitorProxy()
 
 
@@ -411,6 +434,10 @@ _stat_subtitle_settings_file = _settings_router._stat_subtitle_settings_file
 _evict_subtitle_settings_cache = _settings_router._evict_subtitle_settings_cache
 bump_subtitle_settings_epoch = _settings_router.bump_subtitle_settings_epoch
 _sync_subtitle_settings_epoch = _settings_router._sync_subtitle_settings_epoch
+_stat_scraper_settings_file = _settings_router._stat_scraper_settings_file
+_evict_scraper_settings_cache = _settings_router._evict_scraper_settings_cache
+bump_scraper_settings_epoch = _settings_router.bump_scraper_settings_epoch
+_sync_scraper_settings_epoch = _settings_router._sync_scraper_settings_epoch
 _sync_companion_epoch_for_key = _settings_router._sync_companion_epoch_for_key
 _bump_companion_epoch_for_addon = _settings_router._bump_companion_epoch_for_addon
 
@@ -523,10 +550,18 @@ kodi_get_setting = _kodi_dialogs.kodi_get_setting
 # ═══════════════════════════════════════════════════════════════════════════
 
 _LEGACY_API_MIGRATED_PROP = 'kanso.migrated_legacy_api'
+_LEGACY_API_XML_RE = re.compile(
+    r'(<setting\b[^>]*\bid=["\'](browser\.api|meta\.api)["\'][^>]*>)\s*otaku\s*(</setting>)'
+)
 
 
 def migrate_legacy_api_settings(force=False):
-    """One-time upgrade shim: migrate stored browser.api/meta.api 'otaku' -> 'kanso'."""
+    """One-time upgrade shim: migrate stored browser.api/meta.api 'otaku' -> 'kanso'.
+
+    Also inspects raw userdata ``settings.xml`` because Kodi C++ rejects the removed
+    ``otaku`` constraint option on load and returns the default ``kanso`` to Python,
+    leaving stale ``>otaku<`` entries on disk unless explicitly rewritten.
+    """
     try:
         if not force and homeWindow.getProperty(_LEGACY_API_MIGRATED_PROP) == '1':
             return False
@@ -541,6 +576,30 @@ def migrate_legacy_api_settings(force=False):
         except Exception:
             pass
     try:
+        user_settings_xml = os.path.join(dataPath, 'settings.xml')
+        if os.path.isfile(user_settings_xml):
+            with open(user_settings_xml, 'r', encoding='utf-8', errors='replace') as fh:
+                raw_xml = fh.read()
+            matches = _LEGACY_API_XML_RE.findall(raw_xml)
+            if matches:
+                for _prefix, sid, _suffix in matches:
+                    try:
+                        setSetting(sid, 'kanso')
+                    except Exception:
+                        pass
+                # Re-read in case Kodi C++ skipped flushing when the target equals default
+                try:
+                    with open(user_settings_xml, 'r', encoding='utf-8', errors='replace') as fh:
+                        post_xml = fh.read()
+                except Exception:
+                    post_xml = raw_xml
+                if _LEGACY_API_XML_RE.search(post_xml):
+                    rewritten = _LEGACY_API_XML_RE.sub(r'\1kanso\3', post_xml)
+                    atomic_write_text(user_settings_xml, rewritten)
+                migrated = True
+    except Exception:
+        pass
+    try:
         homeWindow.setProperty(_LEGACY_API_MIGRATED_PROP, '1')
     except Exception:
         pass
@@ -553,6 +612,7 @@ def init_session():
     _directory_ended = False
     _sync_service_settings_epoch()
     _sync_subtitle_settings_epoch(force_stat=True)
+    _sync_scraper_settings_epoch(force_stat=True)
     migrate_legacy_api_settings()
     try:
         HANDLE = int(sys.argv[1])
@@ -564,8 +624,8 @@ def release_kodi_proxies():
     """Release cached Kodi SWIG proxy handles (Window, Addon, Settings, PlayList, Monitor)."""
     _kanso_settings.release_proxies((
         progressDialog, homeWindow, playerWindow, playList,
-        ADDON, CONTEXT_ADDON, SERVICE_ADDON, SUBTITLE_ADDON,
-        settings, service_settings, subtitle_settings, monitor,
+        ADDON, CONTEXT_ADDON, SERVICE_ADDON, SUBTITLE_ADDON, SCRAPER_ADDON,
+        settings, service_settings, subtitle_settings, scraper_settings, monitor,
         _settings_router,
     ))
     try:

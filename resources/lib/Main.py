@@ -290,6 +290,7 @@ def _tools_menu():
         (30071, 'settings', 'open_settings_menu.png'),
         ('Background Service & Maintenance Settings', 'open_service_settings', 'open_settings_menu.png'),
         ('Subtitle Service & Providers Settings', 'open_subtitle_service_settings', 'open_settings_menu.png'),
+        ('Scraper Providers Settings', 'open_scraper_service_settings', 'open_settings_menu.png'),
         ('Diagnostics, Health & Maintenance', 'diagnostics_hub', 'tools.png'),
         (30070, 'change_log', 'changelog.png'),
         (30079, 'sort_select', 'sort_select.png'),
@@ -861,15 +862,29 @@ def _collect_category_menu_items(menu_items_key, settings_key, extra_key_suffix)
     if not enabled_ids:
         enabled_ids = []
 
+    def _call_lazy_helper(mod_path, fn_name):
+        fn = globals().get(fn_name)
+        if fn is None:
+            import importlib
+            fn = getattr(importlib.import_module(mod_path), fn_name)
+            globals()[fn_name] = fn
+        return fn([])
+
     # Map available generators for dynamic and fixed menu items
     items_by_id = {}
     if menu_items_key == 'main':
         items_by_id['watchlist'] = lambda: add_watchlist([])
 
-    items_by_id['last_watched%s' % extra_key_suffix] = lambda: add_last_watched([])
-    items_by_id['watch_history%s' % extra_key_suffix] = lambda: add_watch_history([])
+    items_by_id['last_watched%s' % extra_key_suffix] = lambda: _call_lazy_helper(
+        'resources.lib.routes.history', 'add_last_watched'
+    )
+    items_by_id['watch_history%s' % extra_key_suffix] = lambda: _call_lazy_helper(
+        'resources.lib.routes.history', 'add_watch_history'
+    )
     items_by_id['next_up%s' % extra_key_suffix] = lambda: add_next_up([])
-    items_by_id['my_cloud%s' % extra_key_suffix] = lambda: add_my_cloud([])
+    items_by_id['my_cloud%s' % extra_key_suffix] = lambda: _call_lazy_helper(
+        'resources.lib.routes.cloud', 'add_my_cloud'
+    )
 
     for item in get_menu_items(menu_items_key):
         items_by_id[item[1]] = [item]
