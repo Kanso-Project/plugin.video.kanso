@@ -1,5 +1,5 @@
 ========================
-[B]KANSO v1.0.0.piers.1[/B]
+[B]KANSO v1.0.0.piers.2[/B]
 Initial Kanso-Project Release
 ========================
 
