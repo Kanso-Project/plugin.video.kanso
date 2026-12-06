@@ -1856,7 +1856,8 @@ class TestABITriAddonAndKodiParity(unittest.TestCase):
         sub_root = ET.parse(os.path.join(SUBTITLE_ROOT, 'addon.xml')).getroot()
 
         def _parse_ver(v):
-            return tuple(int(p) for p in (v or '').split('+', 1)[0].split('.'))
+            m = re.match(r'^(\d+(?:\.\d+)*)', (v or '').strip())
+            return tuple(int(p) for p in m.group(1).split('.')) if m else (0,)
 
         plugin_ver = plugin_root.get('version')
         svc_ver = svc_root.get('version')
