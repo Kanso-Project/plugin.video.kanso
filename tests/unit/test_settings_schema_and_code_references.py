@@ -570,7 +570,7 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
                     if help_val and help_val.strip():
                         level4_with_help.append((f"{label}:{sid}", help_val))
 
-        self.assertEqual(counts['plugin'], [313, 119], f"Expected plugin [313 visible, 119 level-4], found {counts['plugin']}")
+        self.assertEqual(counts['plugin'], [314, 119], f"Expected plugin [314 visible, 119 level-4], found {counts['plugin']}")
         self.assertEqual(counts['service'], [53, 9], f"Expected service [53 visible, 9 level-4], found {counts['service']}")
         self.assertEqual(counts['subtitles'], [28, 1], f"Expected subtitles [28 visible, 1 level-4], found {counts['subtitles']}")
         self.assertEqual(
@@ -734,7 +734,7 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         plugin_active_ids = clean_settings.get_active_setting_ids(self.settings_xml_path)
         service_active_ids = clean_settings.get_active_setting_ids(self.service_settings_xml_path)
         subtitle_active_ids = clean_settings.get_active_setting_ids(self.subtitle_settings_xml_path)
-        self.assertEqual(len(plugin_active_ids), 432, f"Expected 432 plugin active setting IDs, got {len(plugin_active_ids)}")
+        self.assertEqual(len(plugin_active_ids), 433, f"Expected 433 plugin active setting IDs, got {len(plugin_active_ids)}")
         self.assertEqual(len(service_active_ids), 62, f"Expected 62 service active setting IDs, got {len(service_active_ids)}")
         self.assertEqual(len(subtitle_active_ids), 29, f"Expected 29 subtitle active setting IDs, got {len(subtitle_active_ids)}")
         self.assertEqual(plugin_active_ids, set(self.plugin_declared_settings.keys()))

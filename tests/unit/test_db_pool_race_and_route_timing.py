@@ -22,7 +22,6 @@ import conftest  # noqa: F401
 
 from kanso_service import sqlite_pool
 from resources.lib.ui import control, database, router
-from scripts import audit_onn_logs
 
 _PLUGIN_ROOT = _REPO_ROOT
 
@@ -219,16 +218,15 @@ class TestRouteTimingTelemetry(unittest.TestCase):
 
         self.assertEqual(len(logged), 1)
         self.assertEqual(logged[0][1], 'info')
-        parsed = audit_onn_logs.parse_otaku_metric_line(line)
-        self.assertEqual(parsed['event'], 'route')
-        self.assertEqual(parsed['route'], 'tv_shows/trending_this_year')
-        self.assertEqual(parsed['ctx'], 'widget')
-        self.assertIs(parsed['ok'], True)
-        self.assertIs(parsed['cache_disc'], True)
-        self.assertEqual(parsed['items'], 2)
-        self.assertEqual(parsed['content'], 'tvshows')
-        self.assertEqual(parsed['init_ms'], 120)
-        self.assertEqual(parsed['total_ms'], 370)
+        self.assertTrue(line.startswith('KANSO_METRIC event=route '))
+        self.assertIn('route=tv_shows/trending_this_year', line)
+        self.assertIn('ctx=widget', line)
+        self.assertIn('ok=true', line)
+        self.assertIn('cache_disc=true', line)
+        self.assertIn('items=2', line)
+        self.assertIn('content=tvshows', line)
+        self.assertIn('init_ms=120', line)
+        self.assertIn('total_ms=370', line)
 
     def test_format_route_label_redacts_search_payloads_and_tracks_last_matched(self):
         self.assertEqual(router.format_route_label('', ''), 'root')
@@ -283,26 +281,6 @@ class TestRouteTimingTelemetry(unittest.TestCase):
             self.assertGreaterEqual(ev['init_ms'], 0)
         finally:
             sys.argv = orig_argv
-
-    def test_audit_onn_logs_rolls_up_route_timing_events(self):
-        sample_log = "\n".join([
-            "2026-12-05 18:00:01 T:1 info <general>: KANSO (10): KANSO_METRIC event=route build_ms=150 cache_disc=true content=tvshows ctx=widget delay_ms=0 draw_ms=50 init_ms=300 items=38 ok=true post_ms=0 route=tv_shows/trending_this_year total_ms=500",
-            "2026-12-05 18:00:05 T:2 info <general>: KANSO (11): KANSO_METRIC event=route build_ms=40 cache_disc=false content=addons ctx=interactive delay_ms=0 draw_ms=20 init_ms=320 items=12 ok=true post_ms=120 route=tv_shows total_ms=500",
-            "2026-12-05 18:00:10 T:3 info <general>: KANSO (12): KANSO_METRIC event=route build_ms=800 cache_disc=true content=episodes ctx=interactive delay_ms=0 draw_ms=100 init_ms=300 items=24 ok=true post_ms=500 route=animes total_ms=1700",
-        ]) + "\n"
-        report = audit_onn_logs.analyze_log_text(sample_log, requested_offset=0)
-        rt = report['metrics_rollup']['route_timing']
-        self.assertEqual(rt['count'], 3)
-        self.assertEqual(rt['max_total_ms'], 1700)
-        self.assertEqual(rt['avg_total_ms'], 900.0)
-        self.assertEqual(rt['widget_count'], 1)
-        self.assertEqual(rt['widget_avg_total_ms'], 500.0)
-        self.assertEqual(rt['interactive_count'], 2)
-        self.assertEqual(rt['interactive_avg_total_ms'], 1100.0)
-        self.assertEqual(rt['uncached_dir_count'], 1)
-        self.assertEqual(rt['slowest_routes'][0]['route'], 'animes')
-        self.assertEqual(rt['slowest_routes'][0]['post_ms'], 500)
-
 
 if __name__ == '__main__':
     unittest.main()

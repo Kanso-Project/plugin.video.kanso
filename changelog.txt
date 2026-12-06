@@ -1,3 +1,10 @@
+Changelog v1.0.0.piers.4 (2026-12-06):
+- Performance, Scrape Speedups & Clean CPythonInvoker Exit:
+  - Fix CPythonInvoker exit stall and 4-object SWIG leak on quick playback stops by canceling background skip threads and releasing Kodi proxies in WatchlistPlayer._finalize_keepalive_cleanup().
+  - Eliminate 23-31s scraper tails: make HiAnime MALSync lookup a lazy fallback (4s timeout + cache/cooldown), add 24h media-id cache and early exit in nekoBT (6s timeout), and cap AnimeTosho requests at 8s.
+  - Add opt-in, failback-safe Smart Scrape Tail Cap setting (general.smart_tail_cap, default OFF) under Settings -> Scraping that adapts across debrid+embeds, embeds-only, and torrents-only setups.
+  - Add 30-minute MegaPlay dead-(mal_id,lang) negative cache cleared on Rescrape, and enable true lazy single-module route loading in default.py and router.py.
+
 Changelog v1.0.0.piers.3 (2026-12-06):
 - Shared MegaCloud Module Split:
   - Refactored ui/megacloud_extractor.py into a thin Kanso adapter importing kanso_megacloud from service.kanso.megacloud.

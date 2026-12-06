@@ -365,9 +365,16 @@ class TestSP02ZeroWaitAndWlfAuth(unittest.TestCase):
 class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
     """SP-03: Strictly read-only ONN log auditor & test/VFS leak hygiene."""
 
+    def _require_audit_script(self):
+        audit_path = os.path.join(os.path.dirname(REPO_ROOT), 'development.kanso', 'scripts', 'audit_onn_logs.py')
+        if not os.path.isfile(audit_path):
+            self.skipTest('development.kanso/scripts/audit_onn_logs.py not present in standalone checkout')
+        return audit_path
+
     @tier(1)
     @feature('SP-03')
     def test_sp03_t1_audit_onn_logs_classifies_signals_and_writes_json(self):
+        audit_script = self._require_audit_script()
         fixture_log = (
             "2026-11-21 10:00:01.100 T:100 info <general>: KANSO (1): plugin.video.kanso 6.3.0 initialized\n"
             "2026-11-21 10:00:02.100 T:100 info <general>: KANSO (1): Zero-Wait Pre-Resolved Stream Hit for 52991 Ep 2\n"
@@ -385,7 +392,7 @@ class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
                 f.write(fixture_log)
 
             proc = run_cli_script(
-                'scripts/audit_onn_logs.py',
+                audit_script,
                 ['--input', log_path, '--offset', '0', '--json', json_out],
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -431,7 +438,7 @@ class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
 
                 srv.add_route('/tail', _tail)
                 proc = run_cli_script(
-                    'scripts/audit_onn_logs.py',
+                    self._require_audit_script(),
                     ['--concerns', concerns_path, '--url', f"{srv.get_base_url()}/tail", '--json', json_out],
                 )
 
@@ -466,7 +473,7 @@ class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
 
                 srv.add_route('/tail', _tail)
                 proc = run_cli_script(
-                    'scripts/audit_onn_logs.py',
+                    self._require_audit_script(),
                     ['--concerns', concerns_path, '--offset', '512', '--url', f"{srv.get_base_url()}/tail", '--json', '-'],
                 )
 
@@ -576,7 +583,7 @@ class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
 
                 srv.add_route('/tail', _rotated_tail)
                 proc = run_cli_script(
-                    'scripts/audit_onn_logs.py',
+                    self._require_audit_script(),
                     ['--concerns', concerns_path, '--url', f"{srv.get_base_url()}/tail", '--json', '-'],
                 )
 
@@ -617,7 +624,7 @@ class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
 
                 srv.add_route('/tail', _onn_tail_eof)
                 proc = run_cli_script(
-                    'scripts/audit_onn_logs.py',
+                    self._require_audit_script(),
                     ['--concerns', concerns_path, '--url', f"{srv.get_base_url()}/tail", '--json', '-'],
                 )
 
@@ -644,7 +651,7 @@ class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
                 f.write(concerns_text)
 
             proc = run_cli_script(
-                'scripts/audit_onn_logs.py',
+                self._require_audit_script(),
                 ['--concerns', concerns_path, '--url', f'http://127.0.0.1:{closed_port}/tail', '--timeout', '2', '--json', '-'],
             )
             self.assertNotEqual(proc.returncode, 0)
@@ -663,7 +670,7 @@ class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
                 f.write(b"\xff\xfe2026-11-21 10:06:00 T:1 info <general>: KANSO (1): clean_settings \x80\x81\n")
 
             proc = run_cli_script(
-                'scripts/audit_onn_logs.py',
+                self._require_audit_script(),
                 ['--input', log_path, '--offset', '0', '--json', '-'],
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -681,7 +688,7 @@ class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
                 f.write("# No review offset cursor here\n")
 
             proc = run_cli_script(
-                'scripts/audit_onn_logs.py',
+                self._require_audit_script(),
                 ['--concerns', concerns_path, '--url', 'http://127.0.0.1:1/tail'],
             )
             self.assertNotEqual(proc.returncode, 0)
@@ -696,7 +703,7 @@ class TestSP03AuditOnnLogsAndHygiene(unittest.TestCase):
                 f.write(b"")
 
             proc = run_cli_script(
-                'scripts/audit_onn_logs.py',
+                self._require_audit_script(),
                 ['--input', log_path, '--offset', '0', '--json', '-'],
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)

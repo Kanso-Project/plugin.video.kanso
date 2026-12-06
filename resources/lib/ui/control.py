@@ -83,6 +83,7 @@ except (IndexError, ValueError):
 try:
     _init_addon = xbmcaddon.Addon()
     _detected_id = _init_addon.getAddonInfo('id')
+    del _init_addon
     # When imported by companion add-ons (service.subtitles.kanso, context.kanso, service.kanso),
     # always bind settings, dataPath, and identity to plugin.video.kanso so Kodi 22
     # resolves paths and main settings cleanly without Invalid setting type errors.
@@ -98,7 +99,6 @@ try:
     ADDON_PATH = _target_addon.getAddonInfo('path')
     dataPath = xbmcvfs.translatePath(_target_addon.getAddonInfo('profile'))
     del _target_addon
-    del _init_addon
 except Exception:
     ADDON_ID = 'plugin.video.kanso'
     ADDON_NAME = 'Kanso'
