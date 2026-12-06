@@ -120,7 +120,7 @@ def format_kodi_listitem_label2(result: SubtitleResult) -> str:
 
 
 def format_dialog_label(result: SubtitleResult) -> str:
-    """Format a row label for Otaku's interactive select dialog with auto-identified indicator."""
+    """Format a row label for Kanso's interactive select dialog with auto-identified indicator."""
     badge = format_result_badge(result)
     prefix = f"{badge} " if badge else ""
     sdh_tag = " [SDH]" if result.impaired else ""

@@ -201,5 +201,5 @@ class TestMetadataDBIntegration(unittest.TestCase):
             eps, ctype = MetaBrowser.get_anime_init(1)
             self.assertEqual(ctype, 'episodes')
             self.assertEqual(eps, ['ep1'])
-            self.assertEqual(mock_ep.call_args_list[0][0][0], 'otaku')
+            self.assertEqual(mock_ep.call_args_list[0][0][0], 'kanso')
             self.assertEqual(mock_ep.call_args_list[1][0][0], 'simkl')

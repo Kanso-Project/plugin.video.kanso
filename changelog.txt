@@ -1,3 +1,10 @@
+Changelog v1.1.0.piers.1 (2026-12-06):
+- Internal Kanso Symbol Refactor (Issue #3):
+  - Rename OtakuBrowser -> KansoBrowser, indexers/otaku.py -> indexers/kanso.py (KansoAPI), and indexers/otaku_next_up.py -> indexers/kanso_next_up.py (KansoNextUpAPI) with backward-compatible re-export shims.
+  - Migrate browser.api and meta.api setting values from 'otaku' to 'kanso' with automatic one-time runtime upgrade migration in control.migrate_legacy_api_settings().
+  - Non-destructively migrate SQLite activities.otaku_version -> kanso_version (SCHEMA_VERSION 1.1.0) and rename settings backup schema key to kanso_backup_version while still importing legacy v1/v2 otaku_backup_version files.
+  - Rename control.OTAKU_* artwork constants to KANSO_* (preserving aliases) and update user-visible diagnostic report headers and notifications.
+
 Changelog v1.0.0.piers.4 (2026-12-06):
 - Performance, Scrape Speedups & Clean CPythonInvoker Exit:
   - Fix CPythonInvoker exit stall and 4-object SWIG leak on quick playback stops by canceling background skip threads and releasing Kodi proxies in WatchlistPlayer._finalize_keepalive_cleanup().

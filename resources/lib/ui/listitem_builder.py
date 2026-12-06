@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    Otaku Add-on - ListItem & Directory Builder Helpers
+    Kanso Add-on - ListItem & Directory Builder Helpers
     Extracted from ui/control.py (Wave 1) to isolate Kodi ListItem metadata,
     studio logo resolution, and directory batch emission behind control.py
     re-exports while preserving dynamic mock/patch targets on control.*.
@@ -437,12 +437,12 @@ def xbmc_add_dir(name, url, art, info, draw_cm, bulk_add, isfolder, isplayable, 
 
     art = dict(art or {})
     if not art.get('fanart') or not artwork_fanart_enabled:
-        art['fanart'] = control.OTAKU_FANART
+        art['fanart'] = control.KANSO_FANART
     else:
         if isinstance(art['fanart'], list):
             valid_fanarts = [f.strip() for f in art['fanart'] if isinstance(f, str) and f.strip()]
             if not valid_fanarts:
-                art['fanart'] = control.OTAKU_FANART
+                art['fanart'] = control.KANSO_FANART
             elif fanart_select_enabled:
                 if (info or {}).get('UniqueIDs', {}).get('mal_id'):
                     mal_id = str(info["UniqueIDs"]["mal_id"])
@@ -469,7 +469,7 @@ def xbmc_add_dir(name, url, art, info, draw_cm, bulk_add, isfolder, isplayable, 
                         control._artwork_cache[cache_key] = selected
                         art['fanart'] = selected
                 else:
-                    art['fanart'] = control.OTAKU_FANART
+                    art['fanart'] = control.KANSO_FANART
             else:
                 # Use cached random selection if available
                 cache_key = f"fanart_{url}"

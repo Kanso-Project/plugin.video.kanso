@@ -9,10 +9,11 @@ def _get_browser():
     """Lazy-load browser instance on first access"""
     global _BROWSER_INSTANCE
     if _BROWSER_INSTANCE is None:
-        if control.getStr('browser.api') == 'otaku':
-            from resources.lib.OtakuBrowser import OtakuBrowser
-            _BROWSER_INSTANCE = OtakuBrowser()
-        elif control.getStr('browser.api') == 'mal':
+        api = control.getStr('browser.api')
+        if api in ('kanso', 'otaku'):
+            from resources.lib.KansoBrowser import KansoBrowser
+            _BROWSER_INSTANCE = KansoBrowser()
+        elif api == 'mal':
             from resources.lib.MalBrowser import MalBrowser
             _BROWSER_INSTANCE = MalBrowser()
         else:
@@ -47,9 +48,9 @@ def _fetch_episodes_for_provider(provider_name, mal_id, show_meta):
     if provider_name == 'kitsu':
         from resources.lib.indexers import kitsu
         return kitsu.KitsuAPI().get_episodes(mal_id, show_meta)
-    if provider_name == 'otaku':
-        from resources.lib.indexers import otaku
-        return otaku.OtakuAPI().get_episodes(mal_id, show_meta)
+    if provider_name in ('kanso', 'otaku'):
+        from resources.lib.indexers import kanso
+        return kanso.KansoAPI().get_episodes(mal_id, show_meta)
     return None
 
 
@@ -81,9 +82,11 @@ def get_anime_init(mal_id):
         if not show_meta or not show:
             return [], 'episodes'
 
-    default_order = ('simkl', 'anizip', 'jikanmoe', 'anidb', 'kitsu', 'otaku')
+    default_order = ('simkl', 'anizip', 'jikanmoe', 'anidb', 'kitsu', 'kanso')
     if control.getBool('override.meta.api'):
         meta_api = control.getSetting('meta.api')
+        if meta_api == 'otaku':
+            meta_api = 'kanso'
         order = [meta_api] + [p for p in default_order if p != meta_api] if meta_api else list(default_order)
     else:
         order = list(default_order)
@@ -202,8 +205,8 @@ def _get_next_up_api():
     """Lazy-load Next Up API instance"""
     global _NEXT_UP_API
     if _NEXT_UP_API is None:
-        from resources.lib.indexers import otaku_next_up
-        _NEXT_UP_API = otaku_next_up.Otaku_Next_Up_API()
+        from resources.lib.indexers import kanso_next_up
+        _NEXT_UP_API = kanso_next_up.KansoNextUpAPI()
     return _NEXT_UP_API
 
 

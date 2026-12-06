@@ -5,7 +5,8 @@ from resources.lib.ui import control, database, multipage, utils
 from resources.lib.ui.BrowserBase import BrowserBase
 from resources.lib.ui.router import Route, multi_route
 
-_MAL_OTAKU_APIS = frozenset(('mal', 'otaku'))
+_MAL_KANSO_APIS = frozenset(('mal', 'kanso', 'otaku'))
+_MAL_OTAKU_APIS = _MAL_KANSO_APIS
 
 # search_<api>/ URL prefix, internal type id, (mal_pair, anilist_pair)
 _SEARCH_ROUTE_META = (
@@ -166,7 +167,7 @@ def SEARCH(payload, params):
 
     for key in mappings:
         if Main.plugin_url.startswith(key):
-            format = mappings[key][0] if control.getStr('browser.api') in _MAL_OTAKU_APIS else mappings[key][1]
+            format = mappings[key][0] if control.getStr('browser.api') in _MAL_KANSO_APIS else mappings[key][1]
             break
 
     query = unquote(payload) if payload else payload

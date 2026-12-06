@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    Otaku Add-on - Playback Monitoring, Stream Selection, Filler & Scene-Marker Helpers
+    Kanso Add-on - Playback Monitoring, Stream Selection, Filler & Scene-Marker Helpers
     Extracted from ui/player.py (Wave 3) behind backwards-compatible re-exports
     while preserving all WatchlistPlayer instance state and mock targets.
 """

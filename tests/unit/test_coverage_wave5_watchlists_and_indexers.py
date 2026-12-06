@@ -163,35 +163,35 @@ class TestWave5Indexers(unittest.TestCase):
         j_p2 = _resp({'data': [{'mal_id': 2, 'episode': 2}]})
         with patch.object(api, 'get_kitsu_id', return_value='9'), \
              patch.object(api, 'get_anidb_id', return_value='10'), \
-             patch('resources.lib.indexers.otaku.client.get', side_effect=[
+             patch('resources.lib.indexers.kanso.client.get', side_effect=[
                  k_p1, k_p2, j_p1, j_p2, _resp({'data': [{'mal_id': 1}]}),
                  _resp({'data': {'titles': [{'title': 'Show'}]}}),
                  MagicMock(text='<anime><episodes><episode id="1"><epno type="1">1</epno><title xml:lang="en">Ep 1</title><airdate>2024-01-01</airdate></episode></episodes></anime>'),
              ]), \
-             patch('resources.lib.indexers.otaku.control.getInt', return_value=0), \
-             patch('resources.lib.indexers.otaku.control.setInt'), \
-             patch('resources.lib.indexers.otaku.control.monitor.waitForAbort', return_value=False):
+             patch('resources.lib.indexers.kanso.control.getInt', return_value=0), \
+             patch('resources.lib.indexers.kanso.control.setInt'), \
+             patch('resources.lib.indexers.kanso.control.monitor.waitForAbort', return_value=False):
             self.assertEqual(len(api.get_kitsu_episode_meta(1)), 2)
             self.assertEqual(len(api.get_episode_meta(1)), 2)
             self.assertIn('data', api.get_anime('airing', 1))
             self.assertIn('titles', api.get_anime_info(1))
             self.assertIsInstance(api.get_anidb_episode_meta(1), list)
 
-        with patch('resources.lib.indexers.otaku.database.get_show', return_value=self._show_row()), \
-             patch('resources.lib.indexers.otaku.database.get_unique_ids', return_value={'mal_id': '1'}), \
-             patch('resources.lib.indexers.otaku.indexers.should_hide_unaired_episode', return_value=False), \
-             patch('resources.lib.indexers.otaku.indexers.update_database', return_value={'info': {'episode': 1}, 'name': 'Ep 1'}), \
+        with patch('resources.lib.indexers.kanso.database.get_show', return_value=self._show_row()), \
+             patch('resources.lib.indexers.kanso.database.get_unique_ids', return_value={'mal_id': '1'}), \
+             patch('resources.lib.indexers.kanso.indexers.should_hide_unaired_episode', return_value=False), \
+             patch('resources.lib.indexers.kanso.indexers.update_database', return_value={'info': {'episode': 1}, 'name': 'Ep 1'}), \
              patch.object(api, 'get_anime_info', return_value={'titles': [{'title': 'Show'}]}), \
              patch.object(api, 'get_anidb_episode_meta', return_value=[{'episode': 1, 'title': 'Ep 1', 'airdate': '2024-01-01'}]), \
              patch.object(api, 'get_simkl_episode_meta', return_value=[{'type': 'episode', 'episode': 1}]), \
              patch.object(api, 'get_episode_meta', return_value=[{'mal_id': 1, 'episode': 1}]), \
              patch.object(api, 'get_anizip_episode_meta', return_value=[{'episode': '1'}]), \
              patch.object(api, 'get_kitsu_episode_meta', return_value=[{'attributes': {'number': 1}}]), \
-             patch('resources.lib.indexers.otaku.utils.get_season', return_value=1), \
-             patch('resources.lib.indexers.otaku.database.get_episode_list', side_effect=[[], [{'season': 1, 'last_updated': '2024-01-01'}]]), \
-             patch('resources.lib.indexers.otaku.indexers.get_diff', return_value=('2025-01-01', 99)), \
-             patch('resources.lib.indexers.otaku.control.getBool', return_value=False), \
-             patch('resources.lib.indexers.otaku.control.getInt', return_value=1):
+             patch('resources.lib.indexers.kanso.utils.get_season', return_value=1), \
+             patch('resources.lib.indexers.kanso.database.get_episode_list', side_effect=[[], [{'season': 1, 'last_updated': '2024-01-01'}]]), \
+             patch('resources.lib.indexers.kanso.indexers.get_diff', return_value=('2025-01-01', 99)), \
+             patch('resources.lib.indexers.kanso.control.getBool', return_value=False), \
+             patch('resources.lib.indexers.kanso.control.getInt', return_value=1):
             r1 = api.get_episodes(1, self._show_meta())
             r2 = api.get_episodes(1, self._show_meta())
         self.assertEqual(len(r1), 1)

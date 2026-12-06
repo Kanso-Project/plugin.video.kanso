@@ -405,7 +405,7 @@ class TestChallengerM1ReviewsCacheOffload(unittest.TestCase):
         # Clean test cache table
         with database.SQL(control.cacheFile) as cur:
             cur.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT, date INTEGER)")
-            cur.execute("DELETE FROM cache WHERE key LIKE 'otaku_reviews_%'")
+            cur.execute("DELETE FROM cache WHERE key LIKE 'kanso_reviews_%'")
             cur.connection.commit()
         control.homeWindow.clearProperty('kanso.reviews.cache')
         control.homeWindow.clearProperty('kanso.reviews.mal_id')
@@ -413,7 +413,7 @@ class TestChallengerM1ReviewsCacheOffload(unittest.TestCase):
 
     def tearDown(self):
         with database.SQL(control.cacheFile) as cur:
-            cur.execute("DELETE FROM cache WHERE key LIKE 'otaku_reviews_%'")
+            cur.execute("DELETE FROM cache WHERE key LIKE 'kanso_reviews_%'")
             cur.connection.commit()
         control.cleanup()
 
@@ -458,7 +458,7 @@ class TestChallengerM1ReviewsCacheOffload(unittest.TestCase):
         Main.draw_anime_reviews_listing(mal_id='54321', page=1, path='reviews', eps_watched=12)
 
         # 1. Verify SQLite cache.db contains the payload
-        row = database.cache_get('otaku_reviews_54321')
+        row = database.cache_get('kanso_reviews_54321')
         self.assertIsNotNone(row, "Review payload was not found in SQLite cache.db")
         cached_str = row['value'] if isinstance(row, dict) else row[1]
         self.assertEqual(len(cached_str.encode('utf-8')), payload_size)
@@ -488,7 +488,7 @@ class TestChallengerM1ReviewsCacheOffload(unittest.TestCase):
     def test_view_review_retrieval_from_sqlite_cache(self, mock_dialog):
         """Verify VIEW_REVIEW retrieves cached reviews from SQLite cache.db and renders text viewer dialog."""
         reviews = self._generate_synthetic_reviews(count=10, target_bytes=120000)
-        database.cache_insert('otaku_reviews_77777', json.dumps(reviews))
+        database.cache_insert('kanso_reviews_77777', json.dumps(reviews))
         control.setGlobalProp('kanso.reviews.mal_id', '77777')
         control.setGlobalProp('kanso.reviews.page', '1')
 

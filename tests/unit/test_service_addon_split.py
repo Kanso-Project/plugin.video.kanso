@@ -317,7 +317,7 @@ class TestDualAddonSettingsManagement(unittest.TestCase):
             with open(backup_path, 'r', encoding='utf-8') as f:
                 payload = json.load(f)
 
-            self.assertEqual(payload['otaku_backup_version'], 2)
+            self.assertEqual(payload['kanso_backup_version'], 2)
             self.assertIn('plugin.video.kanso', payload['addon_versions'])
             self.assertIn('service.kanso', payload['addon_versions'])
             self.assertEqual(payload['settings']['db.sqlite.cache_size_mb'], 32)

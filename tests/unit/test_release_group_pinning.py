@@ -117,7 +117,7 @@ def test_schema_migration_1016_to_1017_preserves_existing_rows(tmp_path, monkeyp
     finally:
         conn.close()
 
-    assert SyncDatabase.SCHEMA_VERSION == '1.0.17'
+    assert SyncDatabase.SCHEMA_VERSION == '1.1.0'
     SyncDatabase._ensure_column_migrations()
 
     row = database.get_series_override(52991)

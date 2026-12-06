@@ -23,7 +23,7 @@ def _apply_spoiler_shield(parsed):
     img_dict = parsed.get('image') if isinstance(parsed.get('image'), dict) else {}
     primary = _pick_art_str(img_dict.get('fanart')) if shield_mode == 0 else _pick_art_str(img_dict.get('poster'))
     secondary = _pick_art_str(img_dict.get('poster')) if shield_mode == 0 else _pick_art_str(img_dict.get('fanart'))
-    shield_art = primary or secondary or getattr(control, 'OTAKU_FANART', '') or ''
+    shield_art = primary or secondary or getattr(control, 'KANSO_FANART', '') or ''
     if shield_art:
         if isinstance(parsed.get('image'), dict):
             parsed['image']['thumb'] = shield_art

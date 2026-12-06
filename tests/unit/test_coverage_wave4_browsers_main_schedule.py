@@ -13,7 +13,7 @@ from resources.lib import (
     Main as main_mod,
     MalBrowser as mal_mod,
     MetaBrowser as meta_mod,
-    OtakuBrowser as otaku_mod,
+    KansoBrowser as otaku_mod,
     WatchlistIntegration as wi_mod,
 )
 from resources.lib.ui.BrowserBase import BrowserBase
@@ -136,20 +136,20 @@ class TestWave4BrowsersAndBase(unittest.TestCase):
              patch('resources.lib.indexers.jikanmoe.JikanAPI.get_episodes', return_value=['j']), \
              patch('resources.lib.indexers.anidb.ANIDBAPI.get_episodes', return_value=['ad']), \
              patch('resources.lib.indexers.kitsu.KitsuAPI.get_episodes', return_value=['k']), \
-             patch('resources.lib.indexers.otaku.OtakuAPI.get_episodes', return_value=['o']):
-            for prov in ('simkl', 'anizip', 'jikanmoe', 'anidb', 'kitsu', 'otaku'):
+             patch('resources.lib.indexers.kanso.KansoAPI.get_episodes', return_value=['o']):
+            for prov in ('simkl', 'anizip', 'jikanmoe', 'anidb', 'kitsu', 'kanso'):
                 self.assertTrue(meta_mod._fetch_episodes_for_provider(prov, 1, {}))
             self.assertIsNone(meta_mod._fetch_episodes_for_provider('unknown', 1, {}))
 
         # OtakuBrowser.process_mal_view & get_anilist_base_res (fetch_page)
-        ob = otaku_mod.OtakuBrowser()
-        with patch.object(ob, 'process_otaku_view', return_value=['v']) as mock_ov:
+        ob = otaku_mod.KansoBrowser()
+        with patch.object(ob, 'process_kanso_view', return_value=['v']) as mock_ov:
             self.assertEqual(ob.process_mal_view({}, 'url', 1), ['v'])
         mock_ov.assert_called_once()
 
         p1 = _json_resp({'data': {'Page': {'pageInfo': {'hasNextPage': True}, 'media': [{'id': 1}]}}})
         p2 = _json_resp({'data': {'Page': {'pageInfo': {'hasNextPage': False}, 'media': [{'id': 2}]}}})
-        with patch('resources.lib.OtakuBrowser.client.post', side_effect=[p1, p2]):
+        with patch('resources.lib.KansoBrowser.client.post', side_effect=[p1, p2]):
             media = ob.get_anilist_base_res([1, 2])
         self.assertEqual(len(media), 2)
 

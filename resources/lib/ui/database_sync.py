@@ -27,7 +27,7 @@ class SyncDatabase:
     # Bump this whenever the metadata schema changes;
     # a mismatch triggers re_build_database(silent=True) and refreshes
     # embed host defaults (see check_database_version).
-    SCHEMA_VERSION = '1.0.17'
+    SCHEMA_VERSION = '1.1.0'
 
     def __init__(self):
         self.activites = None
@@ -65,7 +65,7 @@ class SyncDatabase:
             cur.execute(
                 'CREATE TABLE IF NOT EXISTS activities '
                 '(sync_id INTEGER PRIMARY KEY, '
-                'otaku_version TEXT NOT NULL)')
+                'kanso_version TEXT NOT NULL)')
             cur.connection.commit()
 
     @staticmethod
@@ -326,7 +326,7 @@ class SyncDatabase:
     def set_base_activites(self):
         with SQL(control.malSyncDB) as cur:
             cur.execute(
-                'INSERT INTO activities(sync_id, otaku_version) VALUES(1, ?)',
+                'INSERT INTO activities(sync_id, kanso_version) VALUES(1, ?)',
                 (self.last_meta_update,))
             cur.connection.commit()
 
@@ -334,6 +334,21 @@ class SyncDatabase:
     def _ensure_column_migrations():
         """Unconditionally inspect PRAGMA table_info and apply missing columns idempotently."""
         with SQL(control.malSyncDB) as cur:
+            # Migrate legacy activities.otaku_version -> kanso_version non-destructively
+            cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='activities'")
+            if cur.fetchone():
+                cur.execute("PRAGMA table_info(activities)")
+                cols = {col['name'] for col in cur.fetchall()}
+                if 'otaku_version' in cols and 'kanso_version' not in cols:
+                    try:
+                        cur.execute("ALTER TABLE activities RENAME COLUMN otaku_version TO kanso_version")
+                    except Exception:
+                        try:
+                            cur.execute('ALTER TABLE activities ADD COLUMN kanso_version TEXT NOT NULL DEFAULT ""')
+                            cur.execute('UPDATE activities SET kanso_version = otaku_version')
+                        except Exception:
+                            pass
+
             # Check watchlist_cache table
             cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='watchlist_cache'")
             if cur.fetchone():
@@ -405,12 +420,17 @@ class SyncDatabase:
         # 1. Ensure all standard tables, indexes & column migrations exist
         self._create_all_tables()
 
-        # 2. Update otaku_version in activities
+        # 2. Update kanso_version in activities & migrate legacy 'otaku' API setting values
         with SQL(control.malSyncDB) as cur:
             cur.execute(
-                'INSERT OR REPLACE INTO activities(sync_id, otaku_version) VALUES(1, ?)',
+                'INSERT OR REPLACE INTO activities(sync_id, kanso_version) VALUES(1, ?)',
                 (self.last_meta_update,))
             cur.connection.commit()
+
+        try:
+            control.migrate_legacy_api_settings()
+        except Exception:
+            pass
 
         # 3. Refresh SQL view
         SyncDatabase._build_watchlist_view()
@@ -420,7 +440,11 @@ class SyncDatabase:
         control.log("Database: Non-destructive schema migration complete")
 
     def check_database_version(self):
-        if not self.activites or self.activites.get('otaku_version') != self.last_meta_update:
+        current_ver = (
+            (self.activites.get('kanso_version') or self.activites.get('otaku_version'))
+            if self.activites else None
+        )
+        if not self.activites or current_ver != self.last_meta_update:
             first_time = control.getBool('first_time')
             # was_returning_user = not first_time
 

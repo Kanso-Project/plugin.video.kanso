@@ -1,4 +1,20 @@
 ========================
+[B]KANSO v1.1.0.piers.1[/B]
+Internal Kanso Symbol Refactor
+========================
+
+v1.1.0.piers.1 Highlights:
+  * Renames internal modules & classes (KansoBrowser,
+    indexers/kanso.py, indexers/kanso_next_up.py) with
+    backward-compatible re-export shims
+  * Migrates browser.api & meta.api 'otaku' -> 'kanso',
+    activities.otaku_version -> kanso_version, and
+    otaku_backup_version -> kanso_backup_version
+  * Updates database/scraper telemetry headers & artwork
+    constants with zero-breakage v1.0.x upgrade shims
+
+--------------------------------
+========================
 [B]KANSO v1.0.0.piers.4[/B]
 Speed, Tail Cap & Clean Exit
 ========================
