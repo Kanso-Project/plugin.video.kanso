@@ -449,8 +449,8 @@ def extract_chapter_skip_windows(
                 score = getattr(source_utils, 'score_intro_chapter', lambda t, d: 50)(title, duration)
                 intro_candidates.append({
                     'title': title,
-                    'start': int(start),
-                    'end': int(end),
+                    'start': round(start, 2),
+                    'end': round(end, 2),
                     'score': score,
                     'raw_start': float(ch.get('start', 0) or 0),
                 })
@@ -488,6 +488,10 @@ def extract_chapter_skip_windows(
             end = float(outro_ch.get('end', 0)) + skipoutro_offset
             if end <= start:
                 end = total
+            if total > 10.0 and end > total:
+                clamped_end = total - 0.5
+                if clamped_end > start:
+                    end = clamped_end
             duration = end - start
             if (
                 start < end <= max_end
@@ -497,8 +501,8 @@ def extract_chapter_skip_windows(
             ):
                 result['outro'] = {
                     'title': title,
-                    'start': int(start),
-                    'end': int(end),
+                    'start': round(start, 2),
+                    'end': round(end, 2),
                 }
 
     return result
@@ -508,7 +512,7 @@ def find_contiguous_skip_end(markers, current_time, default_end):
     """Extend intro skip target if contiguous Recap + Intro segments sit back-to-back."""
     if not markers:
         return None
-    cur = int(current_time or 0)
+    cur = float(current_time or 0)
     cur_marker = None
     for m in markers:
         if m['start'] - 2 <= cur <= m['end']:
@@ -520,7 +524,7 @@ def find_contiguous_skip_end(markers, current_time, default_end):
     for m in markers:
         if m['start'] >= cur_marker['end'] - 1 and m['start'] - end_target <= 12.0 and m.get('kind') in ('recap', 'intro'):
             end_target = max(end_target, float(m.get('end') or end_target))
-    return int(end_target) if end_target > (default_end or 0) else None
+    return round(end_target, 2) if end_target > (default_end or 0) else None
 
 
 def _classify_chapter_kind(title):

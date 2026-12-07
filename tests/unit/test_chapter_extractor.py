@@ -342,8 +342,8 @@ class TestChapterOrchestrationAndPrecedence(unittest.TestCase):
         self.assertEqual(linkinfo['chapters'], [])
 
     @patch('resources.lib.endpoints.aniskip.get_skip_times')
-    def test_aniskip_precedence_over_chapter_extraction(self, mock_get_skip):
-        """Verify that AniSkip skip times override chapter-extracted times."""
+    def test_chapter_extraction_precedence_over_aniskip(self, mock_get_skip):
+        """Verify embedded file chapters always take precedence over AniSkip (in both execution orders)."""
         player = WatchlistPlayer()
         player.mal_id = '99999'
         player.episode = 1
@@ -353,18 +353,19 @@ class TestChapterOrchestrationAndPrecedence(unittest.TestCase):
 
         # Pre-load chapters from extraction
         player.ffprobe_chapters = [
-            {'title': 'Opening', 'start': 10.0, 'end': 100.0},
-            {'title': 'Ending', 'start': 1200.0, 'end': 1290.0},
+            {'title': 'Opening', 'start': 10.5, 'end': 100.5},
+            {'title': 'Ending', 'start': 1200.25, 'end': 1290.25},
         ]
 
-        # Step 1: Process chapter skips first (sets fallback times)
+        # Step 1: Process chapter skips first
         player.process_ffprobe_chapter_skips()
         self.assertTrue(player.skipintro_aniskip)
         self.assertTrue(player.skipintro_from_chapters)
-        self.assertEqual(player.skipintro_start, 10)
-        self.assertEqual(player.skipintro_end, 100)
+        self.assertEqual(player._skipintro_source, 'chapter')
+        self.assertEqual(player.skipintro_start, 10.5)
+        self.assertEqual(player.skipintro_end, 100.5)
 
-        # Step 2: AniSkip returns verified skip times (different from chapter times)
+        # Step 2: AniSkip returns different WEB-DL skip times
         mock_get_skip.side_effect = lambda mal_id, ep, skip_type: {
             'op': {'results': [{'interval': {'startTime': 75.0, 'endTime': 165.0}}]},
             'ed': {'results': [{'interval': {'startTime': 1250.0, 'endTime': 1340.0}}]},
@@ -372,13 +373,33 @@ class TestChapterOrchestrationAndPrecedence(unittest.TestCase):
 
         player.process_aniskip()
 
-        # Step 3: Assert AniSkip OVERRODE the chapter extraction times!
+        # Step 3: Assert embedded chapters REMAINED authoritative and AniSkip did not overwrite them
         self.assertTrue(player.skipintro_aniskip)
-        self.assertFalse(player.skipintro_from_chapters)
-        self.assertEqual(player.skipintro_start, 75)
-        self.assertEqual(player.skipintro_end, 165)
-        self.assertEqual(player.skipoutro_start, 1250)
-        self.assertEqual(player.skipoutro_end, 1340)
+        self.assertTrue(player.skipintro_from_chapters)
+        self.assertTrue(player.skipoutro_from_chapters)
+        self.assertEqual(player.skipintro_start, 10.5)
+        self.assertEqual(player.skipintro_end, 100.5)
+        self.assertEqual(player.skipoutro_start, 1200.25)
+        self.assertEqual(player.skipoutro_end, 1290.25)
+        mock_get_skip.assert_not_called()
+
+        # Step 4: Reverse order (cached AniSkip finishes before keepAlive runs process_ffprobe_chapter_skips)
+        player2 = WatchlistPlayer()
+        player2.mal_id = '99999'
+        player2.episode = 1
+        player2.total_time = 1400.0
+        player2.skipintro_aniskip_enable = True
+        player2.skipoutro_aniskip_enable = True
+        player2.ffprobe_chapters = list(player.ffprobe_chapters)
+        player2.process_aniskip()
+        self.assertEqual(player2.skipintro_start, 75.0)
+        player2.process_ffprobe_chapter_skips()
+        self.assertTrue(player2.skipintro_from_chapters)
+        self.assertTrue(player2.skipoutro_from_chapters)
+        self.assertEqual(player2.skipintro_start, 10.5)
+        self.assertEqual(player2.skipintro_end, 100.5)
+        self.assertEqual(player2.skipoutro_start, 1200.25)
+        self.assertEqual(player2.skipoutro_end, 1290.25)
 
 
 if __name__ == '__main__':
