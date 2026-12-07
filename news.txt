@@ -1,5 +1,28 @@
 ========================
-[B]KANSO v1.2.0.piers.9[/B]
+[B]KANSO v1.3.0[/B]
+SeaDex, TsukiHime & Reliability
+========================
+
+v1.3.0 Highlights:
+  * New SeaDex (seadex.moe) curated best-release torrent provider
+    with SEADEX/BEST badges and batch file matching
+  * New TsukiHime (api.tsukihime.org) ID-indexed torrent provider
+    matching MAL/AniList/AniDB IDs directly
+  * New Provider Priority sort criterion in Sort Select
+    (SeaDex > Nyaa > AnimeTosho > NekoBT > TsukiHime > Torrentio)
+  * Removed blocking "BAD LINK" modal dialogs across AllDebrid,
+    Debrid-Link, and Real-Debrid (replaced with single non-blocking
+    toast in Resolver + cancelled File Select & token-refresh fixes)
+  * Hardened Watchlist retry queue (skips stale progress, syncs
+    auto-complete on replay, toasts once on first failure)
+  * Fixed Kitsu KeyError on failed lookups + live Kitsu ID lookup
+  * Fixed MAL/Tenrai filter hiding R+ shows (now excludes Rx/Hentai)
+  * Improved nekoBT split-cour/alt-season matching, AniDB 24h ban
+    cooldown with atomic 4s slot claiming, and multi-title artwork
+    fallback search
+
+--------------------------------
+[B]KANSO v1.2.0[/B]
 Standalone Scraper Module & Fixes
 ========================
 

@@ -44,7 +44,7 @@ class TestScraperAddonSplit(unittest.TestCase):
         health = scraper_bridge.get_external_scraper_health()
         self.assertIsInstance(health, dict)
         self.assertEqual(health.get('addon_id'), 'service.scraper.kanso')
-        self.assertEqual(len(health['providers']['torrents']), 6)
+        self.assertEqual(len(health['providers']['torrents']), 8)
         self.assertEqual(len(health['providers']['embeds']), 5)
 
         cleared = scraper_bridge.clear_external_scraper_caches()

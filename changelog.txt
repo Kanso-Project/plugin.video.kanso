@@ -1,4 +1,18 @@
-Changelog v1.2.0.piers.9 (2026-12-07):
+Changelog v1.3.0 (2026-12-07):
+- New Native Curated/ID-Indexed Torrent Scrapers & Provider Priority Sorting:
+  - Added SeaDex (seadex.moe) provider querying curated community best releases by AniList ID with batch file filtering and SEADEX/BEST badges.
+  - Added TsukiHime (api.tsukihime.org) ID-indexed torrent provider querying Nyaa/AnimeTosho/nekoBT infohashes directly by MAL/AniList/AniDB ID.
+  - Added 'provider' sort criterion to Sort Select (ranking SeaDex > Nyaa > AnimeTosho > NekoBT > TsukiHime > Torrentio > ... explicitly) with backward-compatible sort_options.json migration.
+- Debrid, Watchlist, Browser & Indexer Reliability Hardening (Otaku-Testing #158-#161 Ports):
+  - Removed all 7 blocking "BAD LINK" modal dialogs from AllDebrid, Debrid-Link, and Real-Debrid; added single non-blocking toast per resolve run in Resolver, cancelled File Select guards (including TorBox), progressDialog cleanup on early abort, and proactive 600s token refresh in RealDebrid/DebridLink __init__.
+  - Hardened Watchlist scrobble retry queue to skip stale progress entries, sync auto-complete/watching status after replay, and notify only on first failure per show.
+  - Fixed Kitsu KeyError: 'data' on failed library lookups and added live Kitsu ID resolution via /edge/mappings when mappings.db lacks new shows.
+  - Fixed MAL Browser Tenrai content filter (replaced sfw=true with rating_exclude=rx & genres_exclude=12,49 so R+ anime remain visible) and added null-safe payload guards.
+  - Added nekoBT non-digit TVDB ID guard, split-cour season_episode matching, Roman-numeral-safe alt_season hints ("Lupin III" guard), and pack_select File Select override in get_best_match().
+  - Added AniDB 24h ban cooldown cache, atomic 4s slot claiming via non-blocking waitForAbort(), and max_wait widget guard.
+  - Added multi-title artwork fallback search (romaji, English, and stripped (TV)/(OVA) qualifiers) in get_meta.py.
+
+Changelog v1.2.0 (2026-12-07):
 - Chapter-First Auto-Skip Precision & Offline Resilience Hardening:
   - Prioritized embedded MKV/demuxer chapters over crowd-sourced AniSkip/IntroDB/Anime-Skip timestamps whenever valid Opening/Ending chapters exist (preventing WEB-DL-vs-BD release drift and keyframe snap overshoot), with automatic API fallback when chapters are absent.
   - Preserved sub-second float skip precision (removing `int()` floor truncation), clamped positive outro offsets safely inside `total_time`, tightened `_run_unified_episode_monitor()` polling from 2000ms to 200ms within 6s of skip boundaries, and logged exact chapter timestamps.

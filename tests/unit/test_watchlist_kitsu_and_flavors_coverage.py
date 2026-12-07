@@ -154,7 +154,7 @@ class TestKitsuWatchlistCoverage(unittest.TestCase):
             mock_add_map.assert_called_once_with('52991', 'kitsu_id', '99999')
 
         # get_watchlist_anime_entry + update_list_status / update_num_episodes / update_score / delete_anime (both create & update branches)
-        with patch.object(self.kw, '_get_mapping_id', return_value='7442'), \
+        with patch.object(self.kw, '_get_kitsu_id', return_value=7442), \
              patch('resources.lib.WatchlistFlavor.Kitsu.client.get', side_effect=[
                  _mock_http(sample),          # get_watchlist_anime_entry
                  _mock_http({'data': []}),    # update_list_status create branch
