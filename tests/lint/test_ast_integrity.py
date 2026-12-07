@@ -489,6 +489,23 @@ class TestASTIntegrity(unittest.TestCase):
         self.assertEqual(bare_excepts, [], f"service.scraper.kanso must not contain bare except blocks: {bare_excepts}")
         self.assertEqual(bs4_css, [], f"service.scraper.kanso must not use soupsieve .select()/.select_one(): {bs4_css}")
 
+        # All torrent scrapers must stay 100% bs4-free so Umbrella (which lacks script.module.beautifulsoup4) loads all 6 cleanly
+        torrent_bs4 = []
+        torrents_dir = os.path.join(pkg_dir, 'sources_kanso', 'torrents')
+        for path in sorted(glob.glob(os.path.join(torrents_dir, '*.py'))):
+            rel = os.path.relpath(path, SCRAPER_ADDON_DIR)
+            with open(path, 'r', encoding='utf-8') as fp:
+                tree = ast.parse(fp.read(), filename=path)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        if alias.name.split('.')[0] == 'bs4':
+                            torrent_bs4.append((rel, node.lineno, alias.name))
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    if node.module.split('.')[0] == 'bs4':
+                        torrent_bs4.append((rel, node.lineno, node.module))
+        self.assertEqual(torrent_bs4, [], f"Torrent scrapers must be pure-stdlib (zero bs4 for Umbrella compat): {torrent_bs4}")
+
     def test_zero_bs4_css_selectors_requiring_soupsieve(self):
         """BeautifulSoup .select() / .select_one() require optional soupsieve not guaranteed in Kodi; use find/find_all."""
         violations = []
