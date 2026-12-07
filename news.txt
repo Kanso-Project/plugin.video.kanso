@@ -3,7 +3,13 @@
 Standalone Scraper Module & Fixes
 ========================
 
-v1.2.0.piers.3 Highlights:
+v1.2.0 Highlights:
+  * Hardened offline resilience & scrape cancellation: skips LatencyGrace
+    when dns_gate is tripped, fast-aborts after 3s offline, and stops
+    HiAnime mirror retries cleanly before default.py teardown
+  * Fixed startup demux playbackerror failover in WatchlistPlayer to
+    immediately clear stale preResolved properties and advance to the
+    next backup stream
   * Split all 6 Torrent & 5 Embed providers into standalone companion
     module service.scraper.kanso (CocoScrapers/Umbrella-compatible,
     bare-Python CLI, and optional local HTTP JSON API)
