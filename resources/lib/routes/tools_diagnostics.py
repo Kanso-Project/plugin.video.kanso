@@ -169,7 +169,7 @@ def generate_diagnostics_report():
     lines.append(f"  • {'flaresolverr':<16}: {fs_health:<16} | URL: {fs_url}")
 
     all_scrapers = [
-        'nyaa', 'animetosho', 'torrentio', 'nekobt', 'bitsearch', 'piratebay',
+        'seadex', 'nyaa', 'animetosho', 'tsukihime', 'torrentio', 'nekobt', 'bitsearch', 'piratebay',
         'hianime', 'animepahe', 'anikoto', 'watchnixtoons2',
     ]
     snap = circuit_breaker.get_snapshot() if hasattr(circuit_breaker, 'get_snapshot') else {}

@@ -17,8 +17,10 @@ import xml.etree.ElementTree as ET
 from resources.lib.ui import control, database
 
 PRIMARY_SCRAPERS = (
+    ('seadex', 'SeaDex', 'torrent', 'provider.seadex'),
     ('nyaa', 'Nyaa', 'torrent', 'provider.nyaa'),
     ('animetosho', 'AnimeTosho', 'torrent', 'provider.animetosho'),
+    ('tsukihime', 'TsukiHime', 'torrent', 'provider.tsukihime'),
     ('torrentio', 'Torrentio', 'torrent', 'provider.torrentio'),
     ('nekobt', 'NekoBT', 'torrent', 'provider.nekobt'),
     ('bitsearch', 'Bitsearch', 'torrent', 'provider.bitsearch'),

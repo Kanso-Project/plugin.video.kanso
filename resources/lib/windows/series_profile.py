@@ -49,9 +49,11 @@ _SUB_MODE_CHOICES = [
 
 _PROVIDER_CHOICES = [
     (None, 'Global Default'),
+    ('seadex', 'SeaDex'),
     ('nyaa', 'Nyaa'),
     ('animetosho', 'AnimeTosho'),
     ('nekobt', 'NekoBT'),
+    ('tsukihime', 'TsukiHime'),
     ('bitsearch', 'Bitsearch'),
     ('piratebay', 'The Pirate Bay'),
     ('torrentio', 'Torrentio'),

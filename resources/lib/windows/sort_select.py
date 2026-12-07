@@ -5,7 +5,7 @@ from resources.lib.windows.base_window import BaseWindow
 from resources.lib.ui import control
 
 # Define available sort methods
-SORT_METHODS = ['none', 'source type', 'debrid provider', 'audio', 'subtitles', 'resolution', 'size', 'seeders', 'audio channels']
+SORT_METHODS = ['none', 'source type', 'debrid provider', 'audio', 'subtitles', 'resolution', 'size', 'seeders', 'audio channels', 'provider']
 
 # Define sort options for each category
 SORT_OPTIONS = {
@@ -13,12 +13,24 @@ SORT_OPTIONS = {
     'none': [],
     "source type": ['files', 'cloud', 'torrent', 'hoster', 'embeds', "none"],
     "debrid provider": ['Real-Debrid', 'Premiumize', 'Alldebrid', 'Debrid-Link', 'Torbox', 'EasyDebrid', 'Easynews', 'none'],
+    "provider": ['SeaDex', 'Nyaa', 'AnimeTosho', 'NekoBT', 'TsukiHime', 'Torrentio', 'Bitsearch', 'PirateBay', 'Anikoto', 'AnimePahe', 'HiAnime', 'Watchnixtoons2', 'Gogo', 'Easynews', 'none'],
     "audio": ['multi-audio', 'dual-audio', 'sub', 'dub', 'none'],
     "subtitles": ['multi sub', 'none'],
     "resolution": [],
     "size": [],
     "seeders": [],
     "audio channels": []
+}
+
+_DEFAULT_PROVIDER_SLOTS = {
+    'provider.1': 0,  # SeaDex
+    'provider.2': 1,  # Nyaa
+    'provider.3': 2,  # AnimeTosho
+    'provider.4': 3,  # NekoBT
+    'provider.5': 4,  # TsukiHime
+    'provider.6': 5,  # Torrentio
+    'provider.7': 6,  # Bitsearch
+    'provider.8': 7,  # PirateBay
 }
 
 # Define audio type mapping
@@ -243,6 +255,16 @@ default_multi_sub_options = {
 }
 
 
+for _preset in (
+    default_sort_options,
+    default_sub_options,
+    default_dub_options,
+    default_multi_audio_options,
+    default_multi_sub_options,
+):
+    _preset.update(_DEFAULT_PROVIDER_SLOTS)
+
+
 def load_sort_options():
     """Merge JSON on disk with defaults (Seren-style), so new keys keep working."""
     path = os.path.join(control.dataPath, 'sort_options.json')
@@ -320,6 +342,25 @@ def _debrid_priorities(opts):
             continue
         canon = _DEBRID_UI_TO_CANONICAL.get(label, label)
         pri[canon] = -i
+    return pri
+
+
+def _provider_priorities(opts):
+    labels = SORT_OPTIONS['provider']
+    pri = {}
+    for i in range(1, 9):
+        key = f'provider.{i}'
+        if key not in opts:
+            continue
+        idx = int(opts[key])
+        if idx < 0 or idx >= len(labels):
+            continue
+        label = labels[idx]
+        if label == 'none':
+            break
+        canon = label.strip().lower()
+        if canon not in pri:
+            pri[canon] = -i
     return pri
 
 
@@ -409,6 +450,9 @@ def _build_sort_key_tuples(opts):
             tuples.append((_seeders_key, reverse))
         elif name == 'audio channels':
             tuples.append((_audio_channels_key, reverse))
+        elif name == 'provider':
+            pri = _provider_priorities(opts)
+            tuples.append((lambda s, p=pri: p.get(str(s.get('provider') or '').strip().lower(), -99), reverse))
     return tuples
 
 
@@ -566,7 +610,7 @@ class SortSelect(BaseWindow):
             midx = 0
         method = SORT_METHODS[midx]
         options = SORT_OPTIONS[method]
-        loops = len(options) + 1
+        loops = min(len(options), 8) + 1
 
         last_skip = False
         for idx in range(loops):
@@ -593,6 +637,7 @@ class SortSelect(BaseWindow):
                 if label == 'none' and method in (
                     'source type',
                     'debrid provider',
+                    'provider',
                     'audio',
                     'subtitles',
                 ):

@@ -197,6 +197,57 @@ class WatchlistFlavor:
         return reconciled
 
     @staticmethod
+    def _get_show_completion_meta(mal_id):
+        """Return (kodi_episodes, finished_airing, show, kodi_meta) for a MAL ID."""
+        from resources.lib.ui import database
+        show = database.get_show(mal_id)
+        kodi_episodes = None
+        finished_airing = False
+        kodi_meta = {}
+        if show:
+            kodi_meta = database.loads(show['kodi_meta']) or {}
+            kodi_episodes = kodi_meta.get('episodes')
+            status = kodi_meta.get('status')
+            finished_airing = status in ['Finished Airing', 'FINISHED']
+        return kodi_episodes, finished_airing, show, kodi_meta
+
+    @staticmethod
+    def _sync_flavor_status_after_episode(flavor, mal_id, episode, kodi_episodes=None, finished_airing=False):
+        """Auto-complete or mark watching on *flavor* after a successful episode update."""
+        entry = flavor.get_watchlist_anime_entry(mal_id)
+        total = entry.get('total_episodes') if entry else None
+        current_status = entry.get('status') if entry else None
+        if total is None:
+            total = kodi_episodes
+        if total and int(episode) >= int(total) and finished_airing:
+            mapped = WatchlistFlavor._STATUS_MAP['completed'].get(flavor.flavor_name, 'completed')
+            flavor.update_list_status(mal_id, mapped)
+            control.log(f'Auto-completed {flavor.flavor_name} (ep {episode}/{total})')
+            return True
+        mapped = WatchlistFlavor._STATUS_MAP['watching'].get(flavor.flavor_name, 'watching')
+        if current_status not in (mapped, 'REPEATING'):
+            flavor.update_list_status(mal_id, mapped)
+            control.log(f'Set watching on {flavor.flavor_name} (ep {episode}/{total})')
+        return False
+
+    @staticmethod
+    def _is_scrobble_retry_queued(service_name, action, mal_id):
+        """Return True when a pending retry already exists for (service_name, action, mal_id)."""
+        from resources.lib.ui import database
+        try:
+            target_mid = int(mal_id)
+        except (TypeError, ValueError):
+            return False
+        for row in (database.list_scrobble_retry_queue() or []):
+            if (
+                row.get('service') == str(service_name)
+                and row.get('action') == str(action)
+                and int(row.get('mal_id') or 0) == target_mid
+            ):
+                return True
+        return False
+
+    @staticmethod
     def process_scrobble_retry_queue(limit=25):
         """Drain due items from scrobble_retry_queue and return count of succeeded retries."""
         from resources.lib.ui import database
@@ -216,6 +267,20 @@ class WatchlistFlavor:
                 database.remove_scrobble_retry(svc, action, mid)
                 control.log(f"{svc} retry dropped (service disabled) for mal_id={mid} action={action} ep={ep}", 'info')
                 continue
+            flavor = WatchlistFlavor.get_flavor_by_name(svc)
+            if action == 'update_episode' and flavor is not None and ep > 0:
+                try:
+                    current_entry = flavor.get_watchlist_anime_entry(mid) or {}
+                    remote_eps = current_entry.get('eps_watched')
+                    if remote_eps is not None and int(remote_eps) >= ep:
+                        database.remove_scrobble_retry(svc, action, mid)
+                        control.log(
+                            f"{svc} retry skipped (stale: remote ep {remote_eps} >= queued ep {ep}) for mal_id={mid}",
+                            'info',
+                        )
+                        continue
+                except Exception as e:
+                    control.log(f"{svc} stale-check skipped for mal_id={mid}: {e}", 'debug')
             ok = False
             exc_err = None
             try:
@@ -232,6 +297,12 @@ class WatchlistFlavor:
                 database.remove_scrobble_retry(svc, action, mid)
                 succeeded += 1
                 control.log(f"{svc} retry succeeded for mal_id={mid} action={action} ep={ep}", 'info')
+                if action == 'update_episode' and flavor is not None:
+                    try:
+                        kodi_eps, finished, _, _ = WatchlistFlavor._get_show_completion_meta(mid)
+                        WatchlistFlavor._sync_flavor_status_after_episode(flavor, mid, ep, kodi_eps, finished)
+                    except Exception as e:
+                        control.log(f"{svc} post-retry status sync failed for mal_id={mid}: {e}", 'debug')
             elif int(row.get('attempts') or 0) >= 5:
                 database.remove_scrobble_retry(svc, action, mid)
                 err_detail = exc_err or row.get('last_error') or 'unknown'
@@ -363,14 +434,7 @@ class WatchlistFlavor:
         from resources.lib.ui import database
 
         # Get show info for completion detection fallback
-        show = database.get_show(mal_id)
-        kodi_episodes = None
-        finished_airing = False
-        if show:
-            kodi_meta = database.loads(show['kodi_meta'])
-            kodi_episodes = kodi_meta.get('episodes')
-            status = kodi_meta.get('status')
-            finished_airing = status in ['Finished Airing', 'FINISHED']
+        kodi_episodes, finished_airing, show, kodi_meta = WatchlistFlavor._get_show_completion_meta(mal_id)
 
         # Update local eps_watched in kodi_meta so watch indicators refresh immediately
         if show:
@@ -384,37 +448,27 @@ class WatchlistFlavor:
             try:
                 updated = flavor.update_num_episodes(mal_id, episode, up_to=up_to)
                 if not updated:
+                    already_queued = WatchlistFlavor._is_scrobble_retry_queued(flavor.flavor_name, 'update_episode', mal_id)
                     control.log(f'Failed to update episode {episode} on {flavor.flavor_name} (returned False); queuing retry', 'warning')
                     database.enqueue_scrobble_retry(flavor.flavor_name, 'update_episode', mal_id, episode=int(episode or 0), error='update_returned_false')
+                    if not already_queued:
+                        control.notify(control.ADDON_NAME, f"Couldn't update {flavor.flavor_name}; will retry automatically")
                     continue
                 database.remove_scrobble_retry(flavor.flavor_name, 'update_episode', mal_id)
                 control.log(f'Updated episode {episode} on {flavor.flavor_name}')
 
                 # Per-flavor completion detection using each service's own total episode count
-                entry = flavor.get_watchlist_anime_entry(mal_id)
-                total = entry.get('total_episodes') if entry else None
-                current_status = entry.get('status') if entry else None
-
-                # DEBUG: Log what each API returns for total_episodes
-                # control.print(f'[DEBUG] {flavor.flavor_name}: API total_episodes={total}, kodi_meta fallback={kodi_episodes}, entry={entry}')
-
-                if total is None:
-                    total = kodi_episodes  # Fallback to kodi_meta
-
-                if total and int(episode) >= int(total) and finished_airing:
-                    mapped = WatchlistFlavor._STATUS_MAP['completed'].get(flavor.flavor_name, 'completed')
-                    flavor.update_list_status(mal_id, mapped)
+                if WatchlistFlavor._sync_flavor_status_after_episode(
+                    flavor, mal_id, episode, kodi_episodes, finished_airing
+                ):
                     any_completed = True
-                    control.log(f'Auto-completed {flavor.flavor_name} (ep {episode}/{total})')
-                else:
-                    mapped = WatchlistFlavor._STATUS_MAP['watching'].get(flavor.flavor_name, 'watching')
-                    if current_status not in (mapped, 'REPEATING'):
-                        flavor.update_list_status(mal_id, mapped)
-                        control.log(f'Set watching on {flavor.flavor_name} (ep {episode}/{total})')
 
             except Exception as e:
+                already_queued = WatchlistFlavor._is_scrobble_retry_queued(flavor.flavor_name, 'update_episode', mal_id)
                 control.log(f'Failed to update on {flavor.flavor_name}: {e}; queuing retry', 'warning')
                 database.enqueue_scrobble_retry(flavor.flavor_name, 'update_episode', mal_id, episode=int(episode or 0), error=str(e))
+                if not already_queued:
+                    control.notify(control.ADDON_NAME, f"Couldn't update {flavor.flavor_name}; will retry automatically")
 
         return any_completed
 

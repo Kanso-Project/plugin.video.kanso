@@ -11,6 +11,7 @@ Artwork Merging       - merge_artwork (multi-provider combine & dedupe)
 
 import concurrent.futures
 import random
+import re
 
 from resources.lib.endpoints import fanart, tmdb, tvdb
 from resources.lib.ui import database, control
@@ -146,37 +147,20 @@ def update_meta(mal_id, mtype='tv', anilist_banner=None, in_batch=False):
 
     # Title-based artwork search fallback when ID lookups produced no useful artwork
     if not combined_art.get('fanart') and not combined_art.get('thumb') and control.getBool('artwork.titlesearch'):
-        title = meta_ids.get('mal_title')
-        if not title:
-            # Fallback: try title from show's kodi_meta
-            show = database.get_show(mal_id)
-            if show and show.get('kodi_meta'):
-                try:
-                    km = database.loads(show['kodi_meta'])
-                    title = km.get('title_userPreferred') or km.get('title_english') or km.get('title_romaji')
-                except (EOFError, AttributeError, ValueError, TypeError, Exception) as e:
-                    control.log(f"get_meta show unpickle error: {e}", 'debug')
-        if title:
-            control.log(f"Artwork: ID lookup returned no art for mal_id={mal_id}, trying title search: '{title}'")
+        titles = _artwork_search_titles(mal_id, meta_ids)
+        if titles:
+            control.log(f"Artwork: ID lookup returned no art for mal_id={mal_id}, trying title search: {titles}")
             discovered = False
             if not meta_ids.get('themoviedb_id'):
-                try:
-                    found_id = tmdb.searchByTitle(title, mtype)
-                    if found_id:
-                        meta_ids['themoviedb_id'] = found_id
-                        discovered = True
-                        control.log(f"Artwork: Discovered TMDB ID {found_id} via title search")
-                except Exception as e:
-                    control.log(f"Artwork: TMDB title search error: {e}")
+                found_id = _search_title_ids(tmdb, titles, mtype, 'TMDB')
+                if found_id:
+                    meta_ids['themoviedb_id'] = found_id
+                    discovered = True
             if not meta_ids.get('thetvdb_id'):
-                try:
-                    found_id = tvdb.searchByTitle(title, mtype)
-                    if found_id:
-                        meta_ids['thetvdb_id'] = found_id
-                        discovered = True
-                        control.log(f"Artwork: Discovered TVDB ID {found_id} via title search")
-                except Exception as e:
-                    control.log(f"Artwork: TVDB title search error: {e}")
+                found_id = _search_title_ids(tvdb, titles, mtype, 'TVDB')
+                if found_id:
+                    meta_ids['thetvdb_id'] = found_id
+                    discovered = True
             if discovered:
                 # Re-fetch artwork with newly discovered IDs (closures see updated meta_ids)
                 f_art, t_art, tv_art = {}, {}, {}
@@ -211,6 +195,48 @@ def update_meta(mal_id, mtype='tv', anilist_banner=None, in_batch=False):
                 )
 
     database.update_show_meta(mal_id, meta_ids, combined_art)
+
+
+def _artwork_search_titles(mal_id, meta_ids):
+    """Titles to try for artwork title search, best first (romaji, English, and stripped qualifiers)."""
+    titles = [(meta_ids or {}).get('mal_title')]
+    show = database.get_show(mal_id)
+    if show and show.get('kodi_meta'):
+        try:
+            km = database.loads(show['kodi_meta']) or {}
+            titles += [
+                km.get('ename'),
+                km.get('title_english'),
+                km.get('title_userPreferred'),
+                km.get('name'),
+                km.get('title_romaji'),
+            ]
+        except Exception as e:
+            control.log(f"get_meta show unpickle error: {e}", 'debug')
+    titles += [re.sub(r'\s*\((?:TV|OVA|ONA|Movie|Special)\)$', '', t, flags=re.IGNORECASE) for t in titles if t]
+    unique = []
+    seen = set()
+    for title in titles:
+        cleaned = (title or '').strip()
+        low = cleaned.lower()
+        if cleaned and low not in seen:
+            seen.add(low)
+            unique.append(cleaned)
+    return unique[:5]
+
+
+def _search_title_ids(api, titles, mtype, name):
+    """Return the first ID found by api.searchByTitle across *titles*, or None."""
+    for title in titles:
+        try:
+            found_id = api.searchByTitle(title, mtype)
+        except Exception as e:
+            control.log(f"Artwork: {name} title search error for '{title}': {e}")
+            continue
+        if found_id:
+            control.log(f"Artwork: Discovered {name} ID {found_id} via title search: '{title}'")
+            return found_id
+    return None
 
 
 # ═══════════════════════════════════════════════════════════════════════════

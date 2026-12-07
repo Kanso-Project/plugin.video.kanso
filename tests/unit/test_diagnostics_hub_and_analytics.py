@@ -236,7 +236,7 @@ class TestDatabaseAndTelemetryCollector(unittest.TestCase):
     def test_collect_hub_snapshot_and_category_reports(self):
         snap = diagnostics_telemetry.collect_hub_snapshot(include_network=False)
         self.assertIn(snap['health']['grade'], ('HEALTHY', 'DEGRADED', 'ATTENTION'))
-        self.assertEqual(len(snap['scrapers']['scrapers']), 10)
+        self.assertEqual(len(snap['scrapers']['scrapers']), 12)
         self.assertEqual(len(snap['databases']['databases']), 6)
         self.assertEqual(len(snap['watchlists']['trackers']), 4)
         self.assertGreater(snap['backup']['canonical_settings_count'], 400)

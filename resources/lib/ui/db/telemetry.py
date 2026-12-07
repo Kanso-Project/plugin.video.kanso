@@ -22,7 +22,7 @@ def _format_db_bytes(bytes_count):
     return f"{b:.2f} TB"
 
 _PROVIDER_CACHE_TOKENS = (
-    'nyaa', 'animetosho', 'nekobt', 'torrentio', 'bitsearch', 'piratebay', 'easynews',
+    'seadex', 'nyaa', 'animetosho', 'nekobt', 'tsukihime', 'torrentio', 'bitsearch', 'piratebay', 'easynews',
     'animepahe', 'animix', 'aniwave', 'hianime', 'animekai',
     'anikoto', 'watchnixtoons2', 'gogoanime', 'kaido', 'kissanime',
     'tokyotosho',

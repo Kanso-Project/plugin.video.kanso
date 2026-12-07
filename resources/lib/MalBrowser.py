@@ -55,7 +55,8 @@ class MalBrowser(BrowserBase):
         self.format_in_type = ['tv', 'movie', 'tv_special', 'special', 'ova', 'ona', 'music'][control.getInt('contentformat.menu')] if control.getBool('contentformat.bool') else ''
         self.status = ['airing', 'complete', 'upcoming'][control.getInt('contentstatus.menu.mal')] if control.getBool('contentstatus.bool') else ''
         self.rating = ['g', 'pg', 'pg13', 'r17', 'r', 'rx'][control.getInt('contentrating.menu.mal')] if control.getBool('contentrating.bool') else ''
-        self.adult = 'false' if control.getBool('search.adult') else 'true'
+        # Tenrai's sfw=true hides all R+ shows (not just hentai); exclude Rx rating and Hentai/Erotica genres instead.
+        self.content_filter = {} if control.getBool('search.adult') else {'rating_exclude': 'rx', 'genres_exclude': '12,49'}
         self.genre = self.load_genres_from_json() if control.getBool('contentgenre.bool') else ''
 
     def load_genres_from_json(self):
@@ -67,13 +68,15 @@ class MalBrowser(BrowserBase):
         return ''
 
     def process_mal_view(self, res, base_plugin_url, page, peek_fn=None, filter_text=None):
-        if not res or 'data' not in res:
+        res = res or {}
+        if not isinstance(res, dict) or 'data' not in res:
+            control.log(f'MalBrowser: missing data payload for {base_plugin_url}', 'warning')
             return []
         data = res.get('data') or []
         get_meta.collect_meta(data)
         mapfunc = partial(self.base_mal_view, completed=self.open_completed())
         all_results = list(map(mapfunc, data))
-        has_next = res.get('pagination', {}).get('has_next_page', False)
+        has_next = (res.get('pagination') or {}).get('has_next_page', False)
         return self.process_multipage_view(
             all_results,
             has_next,
@@ -190,7 +193,7 @@ class MalBrowser(BrowserBase):
         params = {
             'page': page,
             'limit': self.perpage,
-            'sfw': self.adult,
+            **self.content_filter,
         }
         if extra_params:
             params.update(extra_params)
@@ -296,7 +299,7 @@ class MalBrowser(BrowserBase):
         params = {
             'page': page,
             'limit': self.perpage,
-            'sfw': self.adult,
+            **self.content_filter,
         }
         self._apply_season_format_params(params, format)
         url = f"{self._BASE_URL}/seasons/{year}/{season}"
@@ -322,7 +325,7 @@ class MalBrowser(BrowserBase):
         params = {
             'page': page,
             'limit': self.perpage,
-            'sfw': self.adult,
+            **self.content_filter,
             'order_by': 'members',
             'genres': mal_genre_id,
             'sort': 'desc',
@@ -536,7 +539,7 @@ class MalBrowser(BrowserBase):
             "q": query,
             "page": page,
             "limit": self.perpage,
-            'sfw': self.adult
+            **self.content_filter,
         }
         if format:
             params['type'] = format
@@ -620,7 +623,7 @@ class MalBrowser(BrowserBase):
         params = {
             'page': page,
             'limit': self.perpage,
-            'sfw': self.adult,
+            **self.content_filter,
         }
         self._apply_anime_type_params(params, format)
         self._apply_content_filters(params)
@@ -670,7 +673,7 @@ class MalBrowser(BrowserBase):
             'page': page,
             'limit': self.perpage,
             'genres': genre,
-            'sfw': self.adult,
+            **self.content_filter,
             'order_by': 'popularity'
         }
 
