@@ -1,4 +1,4 @@
-Changelog v1.3.0 (2026-12-07):
+Changelog v1.3.0.piers.1 (2026-12-07):
 - New Native Curated/ID-Indexed Torrent Scrapers & Provider Priority Sorting:
   - Added SeaDex (seadex.moe) provider querying curated community best releases by AniList ID with batch file filtering and SEADEX/BEST badges.
   - Added TsukiHime (api.tsukihime.org) ID-indexed torrent provider querying Nyaa/AnimeTosho/nekoBT infohashes directly by MAL/AniList/AniDB ID.
