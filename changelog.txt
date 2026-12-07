@@ -1,4 +1,4 @@
-Changelog v1.2.0.piers.6 (2026-12-07):
+Changelog v1.2.0.piers.7 (2026-12-07):
 - Offline Resilience, Scrape Cancellation & Startup Failover Hardening:
   - Added thread-local scrape cancellation (`is_scrape_canceled()`) and offline fast-abort in `pages/__init__.py` (skipping `LatencyGrace` while `dns_gate` is tripped and aborting after 3s offline with 0 sources).
   - Guarded HiAnime mirror/fallback/refresh loops AND intra-mirror stages (`_scrape_mirror` search/episode/server/megaplay/sub-thread steps) against Kodi abort, tripped `dns_gate`, and scrape cancellation so workers exit immediately on timeout/teardown.
