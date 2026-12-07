@@ -161,3 +161,85 @@ def test_hianime_scrape_mirror_aborts_before_megaplay_extraction_when_canceled(m
     finally:
         pages._tls_scrape.cancel_event = None
         hianime._ANIME_ID_CACHE.pop(('https://hianime.at/', '46569'), None)
+
+
+def test_skip_precision_eof_clamp_and_200ms_boundary_polling(monkeypatch):
+    """Verify sub-second float bounds, EOF-safe outro clamp, and 200ms polling near skip boundaries."""
+    from resources.lib.ui import playback_monitor
+
+    # 1. Chapter extraction preserves sub-second float precision and clamps outro_end inside total_time
+    chapters = [
+        {'title': 'Prologue', 'start': 0.0, 'end': 93.45},
+        {'title': 'Opening', 'start': 93.45, 'end': 183.45},
+        {'title': 'Part A', 'start': 183.45, 'end': 1375.25},
+        {'title': 'Ending', 'start': 1375.25, 'end': 1465.0},
+    ]
+    windows = playback_monitor.extract_chapter_skip_windows(
+        chapters, total_time=1465.0, skipintro_offset=0, skipoutro_offset=1
+    )
+    assert windows['intro']['start'] == 93.45
+    assert windows['intro']['end'] == 183.45
+    assert windows['outro']['start'] == 1376.25
+    assert windows['outro']['end'] == 1464.5  # clamped safely below 1465.0 EOF
+
+    # 2. _run_unified_episode_monitor tightens to 1x200ms near outro boundary and triggers accurately
+    p = player.WatchlistPlayer.__new__(player.WatchlistPlayer)
+    p.mal_id = 46569
+    p.episode = 7
+    p.media_type = 'episode'
+    p.total_time = 1465
+    p.current_time = 1373
+    p.updated = True
+    p.update_percent = 80
+    p._playback_stopped = False
+    p._monitor = None
+    p.skipintro_aniskip = True
+    p.skipintro_aniskip_auto = True
+    p.skipintro_start = 93.45
+    p.skipintro_end = 183.45
+    p.skipoutro_aniskip = True
+    p.skipoutro_aniskip_auto = True
+    p.skipoutro_start = 1376.25
+    p.skipoutro_end = 1464.5
+
+    # Playback approaches 1376.25 in 0.2s steps starting from 1375.85 (within 6s boundary window)
+    positions = iter([1375.85, 1376.05, 1376.25])
+    seeks = []
+    sleep_calls = []
+
+    monkeypatch.setattr(p, 'isPlaying', lambda: True)
+    monkeypatch.setattr(p, 'getTime', lambda: next(positions))
+    monkeypatch.setattr(p, '_safe_seek_time', lambda target: seeks.append(target) or True)
+    monkeypatch.setattr(p, '_trigger_background_prescrape', lambda: None)
+    monkeypatch.setattr(player.xbmc, 'getCondVisibility', lambda _: False)
+    monkeypatch.setattr(player.xbmc, 'sleep', lambda ms: sleep_calls.append(ms))
+
+    p._run_unified_episode_monitor()
+
+    assert seeks == [1464.5]
+    # First two iterations waited only 1x200ms each (NOT 10x200ms = 2000ms) while approaching 1376.25!
+    assert len(sleep_calls) <= 3
+    assert all(ms == 200 for ms in sleep_calls)
+
+
+def test_apply_skip_interval_never_overwrites_embedded_chapters():
+    """Guard inside _apply_skip_interval ensures async API threads cannot race and clobber embedded chapters."""
+    p = player.WatchlistPlayer.__new__(player.WatchlistPlayer)
+    p.total_time = 1465
+    p.skipintro_offset = 0
+    p.skipoutro_offset = 1
+    p.skipintro_from_chapters = True
+    p.skipoutro_from_chapters = True
+    p.skipintro_start = 0.0
+    p.skipintro_end = 90.0
+    p.skipoutro_start = 1376.0
+    p.skipoutro_end = 1464.5
+    p._skipintro_source = 'chapter'
+    p._skipoutro_source = 'chapter'
+
+    assert p._apply_skip_interval('intro', {'startTime': 15.5, 'endTime': 105.2}, 'aniskip') is False
+    assert p._apply_skip_interval('outro', {'startTime': 1360.0, 'endTime': 1451.0}, 'aniskip') is False
+    assert p.skipintro_start == 0.0
+    assert p.skipintro_end == 90.0
+    assert p.skipoutro_start == 1376.0
+    assert p.skipoutro_end == 1464.5
