@@ -80,10 +80,12 @@ class Sources(BrowserBase):
         self.season_episode = None
         self.absolute_episode = None
 
-    def _resolve_anime(self, mal_id):
+    def _resolve_anime(self, mal_id, rescrape=False):
         mapping = database.get_mappings(mal_id, 'mal_id') or {}
         anilist_id = mapping.get('anilist_id')
         anidb_id = mapping.get('anidb_id')
+        if rescrape:
+            return _lookup_anime(mal_id, anilist_id, anidb_id)
         return database.get(_lookup_anime, 24, mal_id, anilist_id, anidb_id, key='tsukihime')
 
     @staticmethod
@@ -154,7 +156,7 @@ class Sources(BrowserBase):
             })
         return items
 
-    def get_sources(self, query, mal_id, episode, status, media_type, season=None, part=None, hints=None):
+    def get_sources(self, query, mal_id, episode, status, media_type, season=None, part=None, rescrape=False, hints=None):
         empty = {'cached': [], 'uncached': []}
         if _should_abort_scrape():
             return empty
@@ -164,7 +166,7 @@ class Sources(BrowserBase):
             self.season_episode = hints.get('season_episode')
             self.absolute_episode = hints.get('absolute_episode')
 
-            anime = self._resolve_anime(mal_id)
+            anime = self._resolve_anime(mal_id, rescrape=bool(rescrape))
             if not anime or _should_abort_scrape():
                 return empty
 

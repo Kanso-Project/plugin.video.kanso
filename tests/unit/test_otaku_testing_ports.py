@@ -554,3 +554,17 @@ def test_artwork_title_search_candidates_and_discovery(monkeypatch):
     found = get_meta._search_title_ids(_FakeApi(), titles, 'tv', 'TMDB')
     assert found == 1095
     assert 'Ghost in the Shell' in tried
+
+
+def test_all_torrent_modules_accept_rescrape_before_hints():
+    """Every _TORRENT_MODULES provider must accept rescrape= and place rescrape before hints (pages/__init__.py contract)."""
+    import inspect
+
+    for name, (mod, _) in pages._TORRENT_MODULES.items():
+        params = list(inspect.signature(mod.Sources.get_sources).parameters.keys())
+        assert 'rescrape' in params, f"Torrent provider '{name}' missing 'rescrape' parameter: {params}"
+        if 'hints' in params:
+            assert params.index('rescrape') < params.index('hints'), (
+                f"Torrent provider '{name}' must accept 'rescrape' before 'hints': {params}"
+            )
+

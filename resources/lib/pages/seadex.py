@@ -196,22 +196,22 @@ class Sources(BrowserBase):
             })
         return items
 
-    def get_sources(self, query, mal_id, episode, status, media_type, season=None, part=None, hints=None):
+    def get_sources(self, query, mal_id, episode, status, media_type, season=None, part=None, rescrape=False, hints=None):
         empty = {'cached': [], 'uncached': []}
         if _should_abort_scrape():
             return empty
         try:
-            return self._get_sources(mal_id, episode, media_type, hints or {})
+            return self._get_sources(mal_id, episode, media_type, hints or {}, rescrape=bool(rescrape))
         except Exception as e:
             control.log(f'SeaDex: Scrape failed: {e}', 'warning')
             return empty
 
-    def _get_sources(self, mal_id, episode, media_type, hints):
+    def _get_sources(self, mal_id, episode, media_type, hints, rescrape=False):
         empty = {'cached': [], 'uncached': []}
         anilist_id = self._get_anilist_id(mal_id)
         if not anilist_id or _should_abort_scrape():
             return empty
-        torrents = database.get(self._fetch_torrents, 24, anilist_id)
+        torrents = self._fetch_torrents(anilist_id) if rescrape else database.get(self._fetch_torrents, 24, anilist_id)
         if not torrents or _should_abort_scrape():
             return empty
 
