@@ -14,6 +14,9 @@ v1.2.0.omega.1 Highlights:
     History, Last Watched, or My Cloud are enabled in Main.py
   * Fixed Kodi C++ meta.api/browser.api "otaku" load warning by
     rewriting stale userdata settings.xml entries to "kanso"
+  * Busted Kodi Textures13.db icon/artwork cache via versioned
+    resources/kanso_*.png asset paths and pinned service.scraper.kanso
+    v1.0.0.2 (visible in Kodi repository Services & Program add-ons)
 
 --------------------------------
 [B]KANSO v1.0.0[/B]
