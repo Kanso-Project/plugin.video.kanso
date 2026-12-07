@@ -1,4 +1,4 @@
-Changelog v1.2.0.piers.2 (2026-12-06):
+Changelog v1.2.0.piers.3 (2026-12-06):
 - Standalone Kanso Scraper Module, Kodi 22 Hotfixes & Icon Cache Bust:
   - Extracted 6 Torrent and 5 Embed providers into standalone service.scraper.kanso (CocoScrapers/Umbrella-compatible, CLI, opt-in local HTTP JSON API), wired via 4-way SettingsRouter, one-time settings migration, and Tools/Providers shortcut.
   - Fixed lazy-dispatch NameError in Main.py when watch_history, last_watched, or my_cloud are enabled on the root menu (Kodi 22).
