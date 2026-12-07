@@ -1,8 +1,9 @@
-Changelog v1.2.0.piers.1 (2026-12-06):
-- Standalone Kanso Scraper Module & Kodi 22 Hotfixes:
+Changelog v1.2.0 (2026-12-06):
+- Standalone Kanso Scraper Module, Kodi 22 Hotfixes & Icon Cache Bust:
   - Extracted 6 Torrent and 5 Embed providers into standalone service.scraper.kanso (CocoScrapers/Umbrella-compatible, CLI, opt-in local HTTP JSON API), wired via 4-way SettingsRouter, one-time settings migration, and Tools/Providers shortcut.
   - Fixed lazy-dispatch NameError in Main.py when watch_history, last_watched, or my_cloud are enabled on the root menu (Kodi 22).
   - Fixed persistent Kodi C++ CAddonSettings warning for stale "otaku" values in browser.api/meta.api by rewriting userdata settings.xml entries to "kanso".
+  - Busted Kodi Textures13.db stale icon/artwork cache by pointing addon.xml <assets> at resources/kanso_{icon,fanart,logo,poster}.png and bumped service.scraper.kanso dependency to v1.0.0.2.
 
 Changelog v1.0.0 (2026-12-05):
 - Initial Kanso-Project Release:

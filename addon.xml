@@ -26,10 +26,10 @@
     <website>https://kanso-project.github.io/</website>
     <source>https://github.com/Kanso-Project/plugin.video.kanso</source>
     <assets>
-      <icon>icon.png</icon>
-      <fanart>fanart.png</fanart>
-      <clearlogo>logo.png</clearlogo>
-      <poster>poster.png</poster>
+      <icon>resources/kanso_icon.png</icon>
+      <fanart>resources/kanso_fanart.png</fanart>
+      <clearlogo>resources/kanso_logo.png</clearlogo>
+      <poster>resources/kanso_poster.png</poster>
       <screenshot>resources/screenshots/screenshot-01.jpg</screenshot>
       <screenshot>resources/screenshots/screenshot-02.jpg</screenshot>
       <screenshot>resources/screenshots/screenshot-03.jpg</screenshot>
