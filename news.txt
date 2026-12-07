@@ -3,7 +3,11 @@
 Standalone Scraper Module & Fixes
 ========================
 
-v1.2.0.piers.7 Highlights:
+v1.2.0 Highlights:
+  * Prioritized embedded MKV/demuxer chapters over crowd-sourced
+    AniSkip/IntroDB timestamps with sub-second float precision,
+    EOF-safe outro clamping, and 200ms boundary polling for accurate
+    auto-skip marks
   * Hardened offline resilience & scrape cancellation: skips LatencyGrace
     when dns_gate is tripped, fast-aborts after 3s offline, and stops
     HiAnime mirror retries cleanly before default.py teardown

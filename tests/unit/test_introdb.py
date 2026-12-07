@@ -222,23 +222,32 @@ class TestPlayerIntroDBIntegration(unittest.TestCase):
             # Verify get_skip_times was NEVER called for 'op'
             self.assertNotIn(mock.call(9999, 1, 'op'), mock_get_skip.call_args_list)
 
-    def test_process_introdb_overrides_chapters(self):
+    def test_process_introdb_preserves_embedded_chapters(self):
         p = self._create_mock_player()
         p.skipintro_aniskip = True
-        p.skipintro_from_chapters = True  # Found by chapter extraction, but IntroDB takes precedence
-        p.skipintro_start = 10
-        p.skipintro_end = 100
+        p.skipintro_from_chapters = True  # Embedded file chapters take priority over IntroDB
+        p.skipintro_start = 10.0
+        p.skipintro_end = 100.0
+        p.skipoutro_aniskip = False  # No Ending chapter -> IntroDB fills outro fallback
 
         sample_op = {'results': [{'skipType': 'op', 'interval': {'startTime': 30.0, 'endTime': 120.0}}]}
+        sample_ed = {'results': [{'skipType': 'ed', 'interval': {'startTime': 1300.0, 'endTime': 1390.0}}]}
 
-        with mock.patch.object(introdb, 'get_skip_times', side_effect=lambda mid, ep, stype: sample_op if stype == 'op' else None), \
+        with mock.patch.object(introdb, 'get_skip_times', side_effect=lambda mid, ep, stype: sample_op if stype == 'op' else sample_ed) as mock_get_skip, \
              mock.patch.object(introdb, 'get_extra_segments', return_value={}):
             p.process_introdb()
 
             self.assertTrue(p.skipintro_aniskip)
-            self.assertFalse(p.skipintro_from_chapters)  # Overridden by IntroDB
-            self.assertEqual(p.skipintro_start, 28)  # 30 - 2
-            self.assertEqual(p.skipintro_end, 118)  # 120 - 2
+            self.assertTrue(p.skipintro_from_chapters)
+            self.assertEqual(p.skipintro_start, 10.0)
+            self.assertEqual(p.skipintro_end, 100.0)
+            self.assertNotIn(mock.call(9999, 1, 'op'), mock_get_skip.call_args_list)
+
+            # Outro filled cleanly via IntroDB fallback when chapter was absent
+            self.assertTrue(p.skipoutro_aniskip)
+            self.assertFalse(p.skipoutro_from_chapters)
+            self.assertEqual(p.skipoutro_start, 1298.0)
+            self.assertEqual(p.skipoutro_end, 1388.0)
 
     def test_process_introdb_disabled_by_settings(self):
         p = self._create_mock_player()

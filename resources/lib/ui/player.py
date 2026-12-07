@@ -254,7 +254,13 @@ class WatchlistPlayer(player):
                 self._kodi_bookmarks_sig = str(bm_state.get('sig') or '')
         if self.ffprobe_chapters:
             control.log(
-                'ffprobe chapters (%d): %s' % (len(self.ffprobe_chapters), [c.get('title') for c in self.ffprobe_chapters]),
+                'ffprobe chapters (%d): %s' % (
+                    len(self.ffprobe_chapters),
+                    [
+                        f"{c.get('title')} ({float(c.get('start') or 0):.1f}-{float(c.get('end') or 0):.1f}s)"
+                        for c in self.ffprobe_chapters
+                    ],
+                ),
                 'info',
             )
 
@@ -1241,8 +1247,8 @@ class WatchlistPlayer(player):
             if self.ffprobe_chapters:
                 self.process_ffprobe_chapter_skips()
 
-            # 2. Only wait for external skip APIs if intro or outro has not yet been resolved by AniSkip
-            if not (self.skipintro_aniskip and self.skipoutro_aniskip) or self.skipintro_from_chapters or self.skipoutro_from_chapters:
+            # 2. Only wait for external skip APIs when embedded chapters did not already resolve both intro and outro
+            if not (self.skipintro_aniskip and self.skipoutro_aniskip):
                 timeout = 30
                 while not self._skip_processed and timeout > 0:
                     if self._playback_stopped or not self.isPlaying() or (self._monitor and self._monitor.abortRequested()):
@@ -1310,13 +1316,14 @@ class WatchlistPlayer(player):
         outro_enabled = (playnext_time > 0) or self.skipoutro_aniskip_auto or (self.skipoutro_aniskip and self.skipoutro_start > 0)
         outro_handled = not outro_enabled
         prescrape_triggered = False
-        stagnant_cycles = 0
-        last_pos = int(self.current_time or 0)
+        stagnant_ms = 0
+        last_poll_ms = 2000
+        last_pos = float(self.current_time or 0)
 
         while not self._playback_stopped and self.isPlaying() and not (intro_handled and self.updated and outro_handled):
             # When player is paused, yield to prevent CPU churn and preserve hardware-plane rendering
             if xbmc.getCondVisibility("Player.Paused"):
-                stagnant_cycles = 0
+                stagnant_ms = 0
                 for _ in range(5):
                     if self._playback_stopped or not self.isPlaying() or (self._monitor and self._monitor.abortRequested()):
                         break
@@ -1324,35 +1331,36 @@ class WatchlistPlayer(player):
                 continue
 
             try:
-                cur_pos = int(self.getTime())
-                self.current_time = cur_pos
+                exact_pos = float(self.getTime())
+                self.current_time = int(exact_pos)
                 if (self.total_time or 0) <= 0:
                     self.total_time = int(self.getTotalTime())
             except RuntimeError:
                 break
 
-            if (self.total_time or 0) > 120 and abs(cur_pos - last_pos) < 1:
-                stagnant_cycles += 1
-                if stagnant_cycles >= 8:
+            if (self.total_time or 0) > 120 and abs(exact_pos - last_pos) < 0.5:
+                stagnant_ms += last_poll_ms
+                if stagnant_ms >= 16000:
                     if self._attempt_midstream_failover('buffer_stall'):
                         break
-                    stagnant_cycles = 0
+                    stagnant_ms = 0
             else:
-                stagnant_cycles = 0
-                last_pos = cur_pos
+                stagnant_ms = 0
+                last_pos = exact_pos
 
             intro_start = self.skipintro_start if self.skipintro_aniskip else (control.getInt('skipintro.delay') or 1)
             intro_end = self.skipintro_end if self.skipintro_aniskip else intro_start + control.getInt('skipintro.duration')
 
             # 1. Intro Skip check
             if not intro_handled:
-                if self.current_time > intro_end:
+                if exact_pos > intro_end:
                     intro_handled = True
-                elif self.current_time >= intro_start:
+                elif exact_pos >= intro_start:
                     next_end = self._contiguous_skip_end(intro_end) if control.getBool('smartplay.scene_markers', default=True) else None
+                    target_end = next_end or intro_end
                     if self.skipintro_aniskip_auto and self.skipintro_aniskip:
-                        if self._safe_seek_time(next_end or intro_end):
-                            control.log(f'Auto-skipped intro: {intro_start}-{next_end or intro_end}', 'info')
+                        if self._safe_seek_time(target_end):
+                            control.log(f'Auto-skipped intro: {intro_start:g}-{target_end:g}', 'info')
                         else:
                             break
                     else:
@@ -1361,7 +1369,7 @@ class WatchlistPlayer(player):
 
             # 2. Watched Percentage check & 70% Background Pre-Scraping
             if self.total_time > 0:
-                watched_percentage = (self.current_time / self.total_time) * 100
+                watched_percentage = (exact_pos / self.total_time) * 100
                 if not self.updated and watched_percentage > self.update_percent:
                     self._update_watched_progress()
 
@@ -1371,11 +1379,11 @@ class WatchlistPlayer(player):
 
             # 3. Outro Skip & Playing Next check
             if not outro_handled and self.total_time > 0:
-                time_remaining = self.total_time - self.current_time
-                if self.skipoutro_aniskip_auto and self.skipoutro_aniskip and self.current_time >= self.skipoutro_start and self.skipoutro_start > 0:
+                time_remaining = self.total_time - exact_pos
+                if self.skipoutro_aniskip_auto and self.skipoutro_aniskip and exact_pos >= self.skipoutro_start and self.skipoutro_start > 0:
                     if self.skipoutro_end > 0:
                         if self._safe_seek_time(self.skipoutro_end):
-                            control.log(f'Auto-skipped outro: {self.skipoutro_start}-{self.skipoutro_end}', 'info')
+                            control.log(f'Auto-skipped outro: {self.skipoutro_start:g}-{self.skipoutro_end:g}', 'info')
                         else:
                             break
                     outro_handled = True
@@ -1392,7 +1400,7 @@ class WatchlistPlayer(player):
                         control.notify(control.ADDON_NAME, f"Up Next: {next_ep_str}...", sound=False)
                         if self.skipoutro_aniskip and self.skipoutro_end > 0:
                             if self._safe_seek_time(self.skipoutro_end):
-                                control.log(f'Auto-skipped outro (binge mode): {self.skipoutro_start}-{self.skipoutro_end}', 'info')
+                                control.log(f'Auto-skipped outro (binge mode): {self.skipoutro_start:g}-{self.skipoutro_end:g}', 'info')
                             else:
                                 break
                         outro_handled = True
@@ -1403,7 +1411,15 @@ class WatchlistPlayer(player):
                             PlayerDialogs().display_dialog(False, 0)
                         outro_handled = True
 
-            for _ in range(10):  # 10 x 200ms = 2000ms, responsive check every 200ms
+            if intro_handled and self.updated and outro_handled:
+                break
+
+            # Tighten polling from 2000ms -> 200ms within 6s of an upcoming skip boundary for <=0.2s accuracy
+            near_intro = not intro_handled and 0.0 <= (intro_start - exact_pos) <= 6.0
+            near_outro = not outro_handled and self.skipoutro_start > 0 and 0.0 <= (self.skipoutro_start - exact_pos) <= 6.0
+            poll_slices = 1 if (near_intro or near_outro) else 10
+            last_poll_ms = poll_slices * 200
+            for _ in range(poll_slices):
                 if self._playback_stopped or not self.isPlaying() or (self._monitor and self._monitor.abortRequested()):
                     break
                 xbmc.sleep(200)
@@ -1827,8 +1843,8 @@ class WatchlistPlayer(player):
     def process_ffprobe_chapter_skips(self):
         """
         Intro/outro windows from native demuxer chapters or ffprobe container chapters.
-        First queries native Kodi 22 Player.GetChapters directly (decoupled from ffprobe setting),
-        then processes pre-probed chapters.
+        Embedded file chapters take priority over crowd-sourced external APIs (AniSkip/IntroDB/Anime-Skip)
+        because they are authored directly on keyframes for the exact playing media file.
         """
         if not self.ffprobe_chapters:
             self.query_demuxer_chapters()
@@ -1841,8 +1857,8 @@ class WatchlistPlayer(player):
             self.total_time,
             skipintro_offset=self.skipintro_offset,
             skipoutro_offset=self.skipoutro_offset,
-            want_intro=bool(self.skipintro_aniskip_enable and not self.skipintro_aniskip),
-            want_outro=bool(self.skipoutro_aniskip_enable and not self.skipoutro_aniskip),
+            want_intro=bool(self.skipintro_aniskip_enable),
+            want_outro=bool(self.skipoutro_aniskip_enable),
         )
         best_intro = windows.get('intro')
         if best_intro:
@@ -1850,9 +1866,10 @@ class WatchlistPlayer(player):
             self.skipintro_end = best_intro['end']
             self.skipintro_aniskip = True
             self.skipintro_from_chapters = True
+            self._skipintro_source = 'chapter'
             control.log(
-                'ffprobe chapter intro fallback [%s] %s-%ss (score=%s)'
-                % (best_intro['title'], self.skipintro_start, self.skipintro_end, best_intro['score']),
+                f"Chapter intro [{best_intro['title']}] {self.skipintro_start:g}-{self.skipintro_end:g}s "
+                f"(score={best_intro['score']}, priority over AniSkip/IntroDB)",
                 'info',
             )
         best_outro = windows.get('outro')
@@ -1861,26 +1878,41 @@ class WatchlistPlayer(player):
             self.skipoutro_end = best_outro['end']
             self.skipoutro_aniskip = True
             self.skipoutro_from_chapters = True
+            self._skipoutro_source = 'chapter'
             control.log(
-                'ffprobe chapter outro fallback [%s] %s-%ss'
-                % (best_outro['title'], self.skipoutro_start, self.skipoutro_end),
+                f"Chapter outro [{best_outro['title']}] {self.skipoutro_start:g}-{self.skipoutro_end:g}s "
+                f"(priority over AniSkip/IntroDB)",
                 'info',
             )
 
     def _apply_skip_interval(self, kind, interval, source_label):
-        """Record intro or outro skip bounds with series/global offset and source tag."""
+        """Record intro or outro skip bounds with series/global offset and source tag.
+
+        Embedded file chapters always take priority over external skip APIs.
+        """
         if not isinstance(interval, dict) or 'startTime' not in interval or 'endTime' not in interval:
             return False
         if kind == 'intro':
-            self.skipintro_start = max(0, int(interval['startTime']) + self.skipintro_offset)
-            self.skipintro_end = int(interval['endTime']) + self.skipintro_offset
+            if self.skipintro_from_chapters:
+                return False
+            self.skipintro_start = round(max(0.0, float(interval['startTime']) + self.skipintro_offset), 2)
+            self.skipintro_end = round(float(interval['endTime']) + self.skipintro_offset, 2)
             self.skipintro_aniskip = True
             self.skipintro_from_chapters = False
             self._skipintro_source = source_label
             return True
         if kind == 'outro':
-            self.skipoutro_start = max(0, int(interval['startTime']) + self.skipoutro_offset)
-            self.skipoutro_end = int(interval['endTime']) + self.skipoutro_offset
+            if self.skipoutro_from_chapters:
+                return False
+            start = round(max(0.0, float(interval['startTime']) + self.skipoutro_offset), 2)
+            end = round(float(interval['endTime']) + self.skipoutro_offset, 2)
+            total = float(self.total_time or 0)
+            if total > 10.0 and end > total:
+                clamped_end = round(total - 0.5, 2)
+                if clamped_end > start:
+                    end = clamped_end
+            self.skipoutro_start = start
+            self.skipoutro_end = end
             self.skipoutro_aniskip = True
             self.skipoutro_from_chapters = False
             self._skipoutro_source = source_label
@@ -1888,38 +1920,38 @@ class WatchlistPlayer(player):
         return False
 
     def process_aniskip(self):
-        # AniSkip integration takes precedence over chapter extraction fallback
-        if self.skipintro_aniskip_enable and (not self.skipintro_aniskip or self.skipintro_from_chapters):
+        # AniSkip fallback when embedded chapters did not provide intro/outro
+        if self.skipintro_aniskip_enable and not self.skipintro_aniskip:
             skipintro_aniskip_res = aniskip.get_skip_times(self.mal_id, self.episode, 'op')
             if not skipintro_aniskip_res or not skipintro_aniskip_res.get('results'):
                 skipintro_aniskip_res = aniskip.get_skip_times(self.mal_id, self.episode, 'mixed-op')
             if skipintro_aniskip_res and skipintro_aniskip_res.get('results'):
                 if self._apply_skip_interval('intro', skipintro_aniskip_res['results'][0]['interval'], 'aniskip'):
-                    control.log(f'AniSkip: applied intro {self.skipintro_start}-{self.skipintro_end}s (precedence over chapters)', 'info')
+                    control.log(f'AniSkip: applied intro {self.skipintro_start:g}-{self.skipintro_end:g}s (fallback from chapters)', 'info')
 
-        if self.skipoutro_aniskip_enable and (not self.skipoutro_aniskip or self.skipoutro_from_chapters):
+        if self.skipoutro_aniskip_enable and not self.skipoutro_aniskip:
             skipoutro_aniskip_res = aniskip.get_skip_times(self.mal_id, self.episode, 'ed')
             if not skipoutro_aniskip_res or not skipoutro_aniskip_res.get('results'):
                 skipoutro_aniskip_res = aniskip.get_skip_times(self.mal_id, self.episode, 'mixed-ed')
             if skipoutro_aniskip_res and skipoutro_aniskip_res.get('results'):
                 if self._apply_skip_interval('outro', skipoutro_aniskip_res['results'][0]['interval'], 'aniskip'):
-                    control.log(f'AniSkip: applied outro {self.skipoutro_start}-{self.skipoutro_end}s (precedence over chapters)', 'info')
+                    control.log(f'AniSkip: applied outro {self.skipoutro_start:g}-{self.skipoutro_end:g}s (fallback from chapters)', 'info')
 
     def process_animeskip(self):
-        # Anime-Skip tertiary fallback when AniSkip and IntroDB return 404 or empty results
+        # Anime-Skip tertiary fallback when embedded chapters, AniSkip, and IntroDB have no data
         need_intro = (
             self.skipintro_aniskip_enable
             and self.animeskip_enable
             and self.skipintro_animeskip_enable
             and bool(self.animeskip_apikey)
-            and (not self.skipintro_aniskip or self.skipintro_from_chapters)
+            and not self.skipintro_aniskip
         )
         need_outro = (
             self.skipoutro_aniskip_enable
             and self.animeskip_enable
             and self.skipoutro_animeskip_enable
             and bool(self.animeskip_apikey)
-            and (not self.skipoutro_aniskip or self.skipoutro_from_chapters)
+            and not self.skipoutro_aniskip
         )
 
         if not need_intro and not need_outro:
@@ -1929,40 +1961,40 @@ class WatchlistPlayer(player):
             intro_res = anime_skip.get_skip_times(self.mal_id, self.episode, 'op', client_id=self.animeskip_apikey)
             if intro_res and intro_res.get('results'):
                 if self._apply_skip_interval('intro', intro_res['results'][0]['interval'], 'animeskip'):
-                    control.log(f'Anime-Skip: applied intro {self.skipintro_start}-{self.skipintro_end}s (fallback from AniSkip/IntroDB)', 'info')
+                    control.log(f'Anime-Skip: applied intro {self.skipintro_start:g}-{self.skipintro_end:g}s (fallback from chapters/AniSkip/IntroDB)', 'info')
 
         if need_outro:
             outro_res = anime_skip.get_skip_times(self.mal_id, self.episode, 'ed', client_id=self.animeskip_apikey)
             if outro_res and outro_res.get('results'):
                 if self._apply_skip_interval('outro', outro_res['results'][0]['interval'], 'animeskip'):
-                    control.log(f'Anime-Skip: applied outro {self.skipoutro_start}-{self.skipoutro_end}s (fallback from AniSkip/IntroDB)', 'info')
+                    control.log(f'Anime-Skip: applied outro {self.skipoutro_start:g}-{self.skipoutro_end:g}s (fallback from chapters/AniSkip/IntroDB)', 'info')
 
     def process_introdb(self):
-        # IntroDB secondary fallback for OP/ED and standalone source for recap/post-credits segments
+        # IntroDB secondary fallback for OP/ED (when chapters & AniSkip lack data) and standalone source for recap/post-credits
         if not self.introdb_enable:
             return
         need_intro = (
             self.skipintro_aniskip_enable
             and self.skipintro_introdb_enable
-            and (not self.skipintro_aniskip or self.skipintro_from_chapters)
+            and not self.skipintro_aniskip
         )
         need_outro = (
             self.skipoutro_aniskip_enable
             and self.skipoutro_introdb_enable
-            and (not self.skipoutro_aniskip or self.skipoutro_from_chapters)
+            and not self.skipoutro_aniskip
         )
 
         if need_intro:
             intro_res = introdb.get_skip_times(self.mal_id, self.episode, 'op')
             if intro_res and intro_res.get('results'):
                 if self._apply_skip_interval('intro', intro_res['results'][0]['interval'], 'introdb'):
-                    control.log(f'IntroDB: applied intro {self.skipintro_start}-{self.skipintro_end}s (fallback from AniSkip)', 'info')
+                    control.log(f'IntroDB: applied intro {self.skipintro_start:g}-{self.skipintro_end:g}s (fallback from chapters/AniSkip)', 'info')
 
         if need_outro:
             outro_res = introdb.get_skip_times(self.mal_id, self.episode, 'ed')
             if outro_res and outro_res.get('results'):
                 if self._apply_skip_interval('outro', outro_res['results'][0]['interval'], 'introdb'):
-                    control.log(f'IntroDB: applied outro {self.skipoutro_start}-{self.skipoutro_end}s (fallback from AniSkip)', 'info')
+                    control.log(f'IntroDB: applied outro {self.skipoutro_start:g}-{self.skipoutro_end:g}s (fallback from chapters/AniSkip)', 'info')
 
         extras = introdb.get_extra_segments(self.mal_id, self.episode)
         if extras.get('recap'):
