@@ -1,7 +1,7 @@
 Changelog v1.2.0.omega.6 (2026-12-07):
 - Offline Resilience, Scrape Cancellation & Startup Failover Hardening:
   - Added thread-local scrape cancellation (`is_scrape_canceled()`) and offline fast-abort in `pages/__init__.py` (skipping `LatencyGrace` while `dns_gate` is tripped and aborting after 3s offline with 0 sources).
-  - Guarded HiAnime mirror/fallback/refresh loops against Kodi abort, tripped `dns_gate`, and scrape cancellation so workers exit cleanly before `default.py` teardown (preventing SWIG C++ leaks and bogus offline mirror retries).
+  - Guarded HiAnime mirror/fallback/refresh loops AND intra-mirror stages (`_scrape_mirror` search/episode/server/megaplay/sub-thread steps) against Kodi abort, tripped `dns_gate`, and scrape cancellation so workers exit immediately on timeout/teardown.
   - Cleared stale `kanso.preResolved_*` properties on startup `playbackerror` / failed failover in `ui/player.py` and triggered `_attempt_midstream_failover('playback_error')` on startup demux errors.
 - Standalone Kanso Scraper Module, Kodi 22 Hotfixes & Icon Cache Bust:
   - Extracted 6 Torrent and 5 Embed providers into standalone service.scraper.kanso (CocoScrapers/Umbrella-compatible, CLI, opt-in local HTTP JSON API), wired via 4-way SettingsRouter, one-time settings migration, and Tools/Providers shortcut.

@@ -105,3 +105,59 @@ def test_player_keepalive_playbackerror_clears_preresolved_and_attempts_failover
     assert failover_reasons == ['playback_error']
     assert len(finalize_calls) == 1
     assert control.playerWindow.getProperty('kanso.preResolved_url') == ''
+
+
+def test_hianime_scrape_mirror_aborts_immediately_after_search_when_canceled(monkeypatch):
+    """If parent getSources() times out while _resolve_anime_id is in-flight, _scrape_mirror must skip episodes/servers/extraction."""
+    monkeypatch.setattr(client, 'is_connectivity_gate_tripped', lambda: False)
+    ev = threading.Event()
+    pages._tls_scrape.cancel_event = ev
+
+    calls = {'episode': 0, 'servers': 0, 'extract': 0, 'parallel': 0}
+    src = hianime.Sources()
+
+    def slow_resolve_anime_id(*args, **kwargs):
+        ev.set()  # Parent timed out while search was running
+        return '411'
+
+    monkeypatch.setattr(src, '_resolve_anime_id', slow_resolve_anime_id)
+    monkeypatch.setattr(src, '_resolve_episode_id', lambda *a, **kw: calls.__setitem__('episode', calls['episode'] + 1) or 'ep-1')
+    monkeypatch.setattr(src, '_resolve_servers', lambda *a, **kw: calls.__setitem__('servers', calls['servers'] + 1) or {'dub': [{'url': 'https://megaplay.buzz/e/1', 'name': 'HD-1', 'domain': 'megaplay.buzz'}]})
+    monkeypatch.setattr(hianime, 'extract_megaplay_sources', lambda *a, **kw: calls.__setitem__('extract', calls['extract'] + 1) or {'sources': [{'file': 'https://cdn/1.m3u8'}]})
+    monkeypatch.setattr(hianime.utils, 'parallel_process', lambda *a, **kw: calls.__setitem__('parallel', calls['parallel'] + 1) or [])
+
+    try:
+        res = src._scrape_mirror('https://hianime.at/', "Hell's Paradise", {}, 46569, 1, ['dub'], ['ayame', 'ryu', 'volt'])
+        assert res == []
+        assert calls == {'episode': 0, 'servers': 0, 'extract': 0, 'parallel': 0}
+    finally:
+        pages._tls_scrape.cancel_event = None
+        hianime._ANIME_ID_CACHE.pop(('https://hianime.at/', '46569'), None)
+
+
+def test_hianime_scrape_mirror_aborts_before_megaplay_extraction_when_canceled(monkeypatch):
+    """If cancel fires after _resolve_servers returns, _scrape_mirror must not call extract_megaplay_sources or parallel_process."""
+    monkeypatch.setattr(client, 'is_connectivity_gate_tripped', lambda: False)
+    ev = threading.Event()
+    pages._tls_scrape.cancel_event = ev
+
+    calls = {'extract': 0, 'parallel': 0}
+    src = hianime.Sources()
+    monkeypatch.setattr(src, '_resolve_anime_id', lambda *a, **kw: '411')
+    monkeypatch.setattr(src, '_resolve_episode_id', lambda *a, **kw: 'ep-1')
+
+    def slow_servers(*args, **kwargs):
+        ev.set()
+        return {'dub': [{'url': 'https://megaplay.buzz/e/1', 'name': 'HD-1', 'domain': 'megaplay.buzz'}]}
+
+    monkeypatch.setattr(src, '_resolve_servers', slow_servers)
+    monkeypatch.setattr(hianime, 'extract_megaplay_sources', lambda *a, **kw: calls.__setitem__('extract', calls['extract'] + 1) or {'sources': [{'file': 'https://cdn/1.m3u8'}]})
+    monkeypatch.setattr(hianime.utils, 'parallel_process', lambda *a, **kw: calls.__setitem__('parallel', calls['parallel'] + 1) or [])
+
+    try:
+        res = src._scrape_mirror('https://hianime.at/', "Hell's Paradise", {}, 46569, 1, ['dub'], ['ayame', 'ryu', 'volt'])
+        assert res == []
+        assert calls == {'extract': 0, 'parallel': 0}
+    finally:
+        pages._tls_scrape.cancel_event = None
+        hianime._ANIME_ID_CACHE.pop(('https://hianime.at/', '46569'), None)
