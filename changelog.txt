@@ -1,4 +1,4 @@
-Changelog v1.2.0 (2026-12-07):
+Changelog v1.2.0.piers.8 (2026-12-07):
 - Chapter-First Auto-Skip Precision & Offline Resilience Hardening:
   - Prioritized embedded MKV/demuxer chapters over crowd-sourced AniSkip/IntroDB/Anime-Skip timestamps whenever valid Opening/Ending chapters exist (preventing WEB-DL-vs-BD release drift and keyframe snap overshoot), with automatic API fallback when chapters are absent.
   - Preserved sub-second float skip precision (removing `int()` floor truncation), clamped positive outro offsets safely inside `total_time`, tightened `_run_unified_episode_monitor()` polling from 2000ms to 200ms within 6s of skip boundaries, and logged exact chapter timestamps.
