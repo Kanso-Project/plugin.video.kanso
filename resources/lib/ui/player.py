@@ -679,6 +679,7 @@ class WatchlistPlayer(player):
             failing_host=failing_host,
         )
         if not backup or not backup.get('url'):
+            self._clear_preresolved_properties()
             if reason != 'buffer_stall':
                 if failing_host:
                     domains.adaptive_circuit_breaker.record_failure(failing_host, category='debrid')
@@ -1150,6 +1151,11 @@ class WatchlistPlayer(player):
         self._monitor = Monitor()
         for i in range(40):  # Increased attempts but shorter waits
             if self._monitor.playbackerror:
+                self._clear_preresolved_properties()
+                if self._attempt_midstream_failover('playback_error'):
+                    self._finalize_keepalive_cleanup()
+                    return
+                self._user_stopped_or_errored = True
                 self._cleanup_kodi_bookmarks()
                 self._finalize_keepalive_cleanup()
                 return control.log('playbackerror', 'warning')

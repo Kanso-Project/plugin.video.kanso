@@ -14,6 +14,16 @@ _ANIME_ID_CACHE = {}
 _ANIME_ID_TTL_SECS = 24 * 3600
 
 
+def _should_abort_scrape():
+    if control.abort_requested() or client.is_connectivity_gate_tripped():
+        return True
+    try:
+        from resources.lib import pages as _pages
+        return _pages.is_scrape_canceled()
+    except Exception:
+        return False
+
+
 class Sources(BrowserBase):
     _MEGAPLAY_S2 = 'https://megaplay.buzz/stream/s-2/{0}/{1}'
     _MEGAPLAY_ANI = 'https://megaplay.buzz/stream/ani/{0}/{1}/{2}'
@@ -58,6 +68,9 @@ class Sources(BrowserBase):
         failed_embed_urls = set()
 
         for mirror in mirrors:
+            if _should_abort_scrape():
+                control.log("HiAnime: Aborting mirror scan (scrape canceled or connectivity gate active)", 'info')
+                break
             try:
                 sources = self._scrape_mirror(
                     mirror,
@@ -84,13 +97,15 @@ class Sources(BrowserBase):
                 domains.mark_mirror_failure(mirror)
                 control.log(f"HiAnime: Mirror {mirror} failed: {e}", 'warning')
 
-        # Conditional fallback: ONLY if all mirrors failed AND internet is verified
-        if all_failed and failed_count >= len(mirrors):
-            if domains.is_internet_available():
+        # Conditional fallback: ONLY if all mirrors failed, scrape is still active, gate isn't tripped, AND internet is verified
+        if all_failed and failed_count >= len(mirrors) and not _should_abort_scrape():
+            if domains.is_internet_available() and not _should_abort_scrape():
                 control.log("HiAnime: All mirrors failed but internet is available; refreshing domains from hianime.pw", 'info')
                 success, new_mirrors = domains.refresh_hianime_domains(force=True)
-                if success:
+                if success and not _should_abort_scrape():
                     for mirror in new_mirrors:
+                        if _should_abort_scrape():
+                            break
                         if mirror not in mirrors:
                             try:
                                 sources = self._scrape_mirror(
