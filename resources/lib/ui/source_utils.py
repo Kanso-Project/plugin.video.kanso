@@ -1068,7 +1068,7 @@ def get_best_match(dict_key, dictionary_list, episode, pack_select=False, filena
         path = _RE_SQUARE_BRACKETS.sub('', i[dict_key].split('/')[-1])
         if not is_file_ext_valid(path):
             continue
-        if filename and filename in i.get(dict_key, ''):
+        if filename and not pack_select and filename in i.get(dict_key, ''):
             return i
         valid_files.append((i, path))
 
@@ -1106,7 +1106,7 @@ def get_best_match(dict_key, dictionary_list, episode, pack_select=False, filena
 # ═══════════════════════════════════════════════════════════════════════════
 
 UNVERIFIED_TAG = 'UNVERIFIED-SEASON'
-_ID_BASED_PROVIDERS = {'torrentio'}
+_ID_BASED_PROVIDERS = {'torrentio', 'tsukihime', 'seadex'}
 
 _RE_FILTER_SEASON = re.compile(r"(?i)\b(?:s(?:eason)?[ ._-]?(\d{1,2}))(?!\d)")
 _RE_FILTER_ORDINAL_SEASON = re.compile(r"(?i)\b(\d{1,2})(?:st|nd|rd|th)[ ._-]+season\b")
@@ -1147,6 +1147,7 @@ def filter_kwargs(hints):
     return {
         'season_source': hints.get('season_source'),
         'absolute_episode': hints.get('absolute_episode'),
+        'alt_season': hints.get('alt_season'),
     }
 
 
@@ -1273,7 +1274,7 @@ def expand_split_cour_aliases(target_title, aliases, part=None, absolute_episode
     return out
 
 
-def filter_sources(provider, torrent_list, mal_id, season=None, episode=None, part=None, anidb_id=True, show_title=None, aliases=None, season_source=None, absolute_episode=None):
+def filter_sources(provider, torrent_list, mal_id, season=None, episode=None, part=None, anidb_id=True, show_title=None, aliases=None, season_source=None, absolute_episode=None, alt_season=None):
     from resources.lib.ui import database
     """
     Filter torrents based on season, episode, and part information.
@@ -1307,6 +1308,8 @@ def filter_sources(provider, torrent_list, mal_id, season=None, episode=None, pa
         if (show_title or merged_aliases)
         else merged_aliases
     )
+    if alt_season and (show_title or effective_aliases):
+        effective_aliases = expand_sequel_season_aliases(show_title, effective_aliases, alt_season)
     if show_title or effective_aliases:
         effective_aliases = expand_split_cour_aliases(
             show_title, effective_aliases, part=part, absolute_episode=absolute_episode
@@ -1327,7 +1330,7 @@ def filter_sources(provider, torrent_list, mal_id, season=None, episode=None, pa
         seen_hashes = set()
 
         for torrent in torrent_list:
-            if provider in ('animetosho', 'nekobt', 'bitsearch', 'piratebay'):
+            if provider in ('animetosho', 'nekobt', 'bitsearch', 'piratebay', 'tsukihime', 'seadex'):
                 if 'hash' not in torrent:
                     continue
             elif provider == 'nyaa':
@@ -1508,8 +1511,13 @@ def filter_sources(provider, torrent_list, mal_id, season=None, episode=None, pa
 
                 if season_nums:
                     try:
-                        req_season = int(season)
-                        if req_season not in season_nums:
+                        allowed_seasons = {int(season)}
+                        if alt_season:
+                            try:
+                                allowed_seasons.add(int(alt_season))
+                            except (ValueError, TypeError):
+                                pass
+                        if not (allowed_seasons & set(season_nums)):
                             valid = False
                     except (ValueError, TypeError):
                         valid = False

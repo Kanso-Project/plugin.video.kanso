@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 
 from resources.lib.pages import (
-    nyaa, animetosho, nekobt, torrentio, debrid_cloudfiles, easynews,
+    seadex, nyaa, animetosho, nekobt, tsukihime, torrentio, debrid_cloudfiles, easynews,
     animepahe, anikoto, hianime, watchnixtoons2, localfiles,
     bitsearch, piratebay, gogoanime
 )
@@ -26,9 +26,11 @@ def is_scrape_canceled() -> bool:
 
 # (python_module, database.get cache key) — provider ids = dict keys below (insertion order)
 _TORRENT_MODULES = {
+    'seadex': (seadex, 'seadex'),
     'nyaa': (nyaa, 'nyaa'),
     'animetosho': (animetosho, 'animetosho'),
     'nekobt': (nekobt, 'nekobt'),
+    'tsukihime': (tsukihime, 'tsukihime'),
     'torrentio': (torrentio, 'torrentio'),
     'bitsearch': (bitsearch, 'bitsearch'),
     'piratebay': (piratebay, 'piratebay'),

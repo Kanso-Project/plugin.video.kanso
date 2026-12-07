@@ -12,6 +12,7 @@ Parallel Helpers  - parallel_fetch, parallel_process
 """
 
 import os
+import re
 import concurrent.futures
 
 from functools import partial
@@ -146,6 +147,10 @@ _SEASON_PATTERNS = (
     r'第\s*(\d{1,2})\s*[期季]',                           # 第2期
     rf'第\s*([{_CJK_NUMERALS}])\s*[期季]',                # 第二季
 )
+# A trailing uppercase Roman numeral marks a sequel ("Overlord III"); V and X are skipped as too ambiguous.
+_ROMAN_SEASONS = {'II': 2, 'III': 3, 'IV': 4, 'VI': 6, 'VII': 7, 'VIII': 8, 'IX': 9}
+_ROMAN_SEASON_RE = re.compile(r'(?<!\bPart )(?<!\bpart )(?<=\s)(II|III|IV|VI|VII|VIII|IX)(?=\s*(?:\(.*\))?$)')
+_CONTINUATION_RE = re.compile(r'\b(?:part|cour)[\s._-]*([2-9])\b|\b([2-9])(?:nd|rd|th)[\s._-]+(?:part|cour)\b', re.IGNORECASE)
 
 
 def _normalize_title_items(titles_list):
@@ -179,13 +184,13 @@ def _mapped_season(mal_id):
     return None
 
 
-def _parse_season(titles_list):
+def _parse_season(titles_list, roman=True):
     """Read a season from titles. Returns (season, source).
 
     source is 'title' for an explicit season marker, or 'default' when nothing
     trustworthy was found, including a bare trailing number ("Kaiju No. 8").
+    roman=False ignores Roman numerals, which are often part of the name ("Lupin III").
     """
-    import re
     titles = _normalize_title_items(titles_list)
     for pattern in _SEASON_PATTERNS:
         for title in titles:
@@ -195,6 +200,11 @@ def _parse_season(titles_list):
                 season = _CJK_NUMERALS.index(value) + 1 if value in _CJK_NUMERALS else int(value)
                 if 1 <= season <= 10:
                     return season, 'title'
+
+    for title in (titles if roman else ()):
+        match = _ROMAN_SEASON_RE.search(title)
+        if match:
+            return _ROMAN_SEASONS[match.group(1)], 'title'
 
     if not any(' part ' in title.lower() or ' cour ' in title.lower() for title in titles):
         for title in titles:
@@ -240,10 +250,14 @@ def _fetch_anizip_summary(mal_id):
     elif isinstance(episode_number, int) and episode_number > first_key:
         offset = episode_number - first_key
 
-    return {
+    summary = {
         'season': season if isinstance(season, int) and season > 0 else None,
         'offset': offset,
     }
+    tvdb_id = (data.get('mappings') or {}).get('thetvdb_id')
+    if tvdb_id:
+        summary['tvdb_id'] = tvdb_id
+    return summary
 
 
 def get_anizip_summary(mal_id):
@@ -264,37 +278,56 @@ def resolve_season(titles_list, mal_id):
 def get_source_context(mal_id, kodi_meta, stored_season, episode):
     """Season and filter hints for a scrape. Returns (season, hints)."""
     kodi_meta = kodi_meta or {}
-    season, source = resolve_season([kodi_meta.get('name'), kodi_meta.get('ename')], mal_id)
+    title_candidates = [t for t in (kodi_meta.get('name'), kodi_meta.get('ename')) if t]
+    season, source = resolve_season(title_candidates, mal_id)
     if source == 'default' and stored_season and int(stored_season) > 1:
         season, source = int(stored_season), 'title'
     if stored_season and int(stored_season) != season and source != 'default':
         control.log(f'Correcting stored season {stored_season} -> {season} for {mal_id} ({source})')
         database.update_show_season(mal_id, season)
 
+    mp = database.resolve_mappings_with_fallback(
+        mal_id, required_keys=('thetvdb_id', 'global_media_episodes'), require_all=False, fetch_remote=False
+    ) or {}
+    summary = {}
     offset = database.get_episode_offset_from_mappings(mal_id, episode or 1)
     if not offset:
-        mp = database.resolve_mappings_with_fallback(
-            mal_id, required_keys=('thetvdb_id', 'global_media_episodes'), require_all=False, fetch_remote=False
-        )
         has_offline_season_scope = isinstance(mp, dict) and bool(mp) and (
             mp.get('thetvdb_id') is not None
             or mp.get('global_media_episodes')
             or int(season or 1) <= 1
         )
         if not has_offline_season_scope:
-            summary = get_anizip_summary(mal_id)
-            offset = (summary or {}).get('offset') or 0
+            summary = get_anizip_summary(mal_id) or {}
+            offset = summary.get('offset') or 0
     try:
         offset_int = int(offset or 0)
         abs_ep = int(episode) + offset_int if offset_int and episode is not None else None
     except (ValueError, TypeError):
         offset_int = 0
         abs_ep = None
-    return season, {
+
+    season_episode = None
+    if abs_ep is not None and any(_CONTINUATION_RE.search(t) for t in title_candidates):
+        season_episode = abs_ep
+
+    tvdb_raw = mp.get('thetvdb_id') or summary.get('tvdb_id')
+    tvdb_id = int(tvdb_raw) if str(tvdb_raw or '').isdigit() else None
+
+    hints = {
         'season_source': source,
         'absolute_episode': abs_ep,
+        'season_episode': season_episode,
         'episode_offset': offset_int,
+        'tvdb_id': tvdb_id,
     }
+    if source in ('mapping', 'anizip'):
+        # TVDB can keep later parts in an earlier season while releases say "3rd Season".
+        # Only accept a higher title season and ignore Roman numerals ("Lupin III").
+        title_season, title_source = _parse_season(title_candidates, roman=False)
+        if title_source == 'title' and title_season > season:
+            hints['alt_season'] = title_season
+    return season, hints
 
 
 def allocate_offline_mapping_items(rows, show_relation=False):

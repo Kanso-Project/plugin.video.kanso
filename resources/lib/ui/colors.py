@@ -22,8 +22,10 @@ PROVIDER_COLORS = {
     'anikoto': 'FFFF4081',          # AniKoto Pink
     'aniwave': 'FFAEEA00',          # AniWave Lime Green
     'animix': 'FF9C27B0',           # Animix Amethyst
-    'animetosho': 'FF26A69A',       # AnimeTosho Teal
+    'seadex': 'FF00E5FF',           # SeaDex Curated Cyan
     'nyaa': 'FFFF7043',             # Nyaa Deep Coral
+    'animetosho': 'FF26A69A',       # AnimeTosho Teal
+    'tsukihime': 'FFEC407A',        # TsukiHime Rose
     'torrentio': 'FFAB47BC',        # Torrentio Violet
     'nekobt': 'FF7E57C2',           # NekoBT Deep Purple
     'bitsearch': 'FF00B0FF',        # Bitsearch Sky Blue

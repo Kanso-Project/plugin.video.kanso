@@ -18,6 +18,13 @@ class DebridLink:
         self.OauthTimeout = 0
         self.OauthTotalTimeout = 0
         self.dialog = None
+        if self.refresh:
+            try:
+                expiry = control.getInt('debridlink.expiry')
+                if expiry > 0 and time.time() > expiry - 600:
+                    self.refreshToken()
+            except Exception:
+                pass
 
     def headers(self):
         if self.token and self.refresh:
@@ -170,12 +177,20 @@ class DebridLink:
         url = f"{self.api_url[:-3]}/oauth/token"
         response = client.post(url, data=postData, headers={'User-Agent': self.USER_AGENT})
         if not response:
+            control.log(
+                f"debridlink.refresh failed: status {response.status_code if response is not None else 'no response'}",
+                'warning',
+            )
             return
-        response = response.json()
-        if response.get('access_token'):
-            self.token = response['access_token']
+        try:
+            payload = response.json()
+            if not isinstance(payload, dict) or not payload.get('access_token'):
+                return
+            self.token = payload['access_token']
             control.setSetting('debridlink.token', self.token)
-            control.setInt('debridlink.expiry', int(time.time()) + response['expires_in'])
+            control.setInt('debridlink.expiry', int(time.time()) + int(payload['expires_in']))
+        except (ValueError, KeyError, TypeError) as e:
+            control.log(f"debridlink.refresh error: {str(e)}", 'warning')
 
     def addMagnet(self, magnet):
         postData = {
@@ -201,8 +216,9 @@ class DebridLink:
             folder_details = [{'link': x.get('downloadUrl'), 'path': x.get('name')} for x in files if x.get('downloadUrl')]
             if episode and folder_details:
                 selected_file = source_utils.get_best_match('path', folder_details, episode, pack_select, filename)
-                if selected_file and selected_file.get('link'):
-                    selected_link = selected_file['link']
+                if selected_file is not None:
+                    # None when File Select was cancelled or nothing matched
+                    selected_link = selected_file.get('link')
                     return selected_link
 
             sources = [(item.get('size') or 0, item.get('downloadUrl')) for item in files if item.get('downloadUrl') and any(str(item.get('name', '')).lower().endswith(x) for x in ['avi', 'mp4', 'mkv'])]
@@ -224,7 +240,7 @@ class DebridLink:
         """
         magnet_data = self.addMagnet(magnet)
         if not magnet_data or not magnet_data.get('id'):
-            control.ok_dialog(control.ADDON_NAME, "BAD LINK")
+            control.log('Debrid-Link: could not add magnet', 'warning')
             return None, None, None
         status = magnet_data.get('downloadPercent') == 100
         return magnet_data['id'], status, magnet_data

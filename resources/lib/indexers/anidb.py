@@ -6,6 +6,10 @@ from functools import partial
 from resources.lib.ui import client, database, control, utils
 from resources.lib import indexers
 
+BAN_CACHE_KEY = 'anidb_banned'
+BAN_COOLDOWN_HOURS = 24
+STALE_SLOT_SECONDS = 60  # a claimed slot this far ahead is left over from a clock change
+
 
 class ANIDBAPI:
     def __init__(self):
@@ -19,21 +23,34 @@ class ANIDBAPI:
         )
         return meta_ids.get('anidb_id')
 
-    def get_episode_meta(self, mal_id):
+    def get_anime(self, anidb_id, max_wait=None):
+        """Fetch AniDB anime XML with a 24h ban cooldown and atomic 4-second slot claiming.
+
+        Returns None without making a network request if recently banned, if the next
+        available slot exceeds *max_wait* seconds, or if Kodi aborts while waiting.
+        """
         import time
-        anidb_id = self.get_anidb_id(mal_id)
-        if not anidb_id:
-            return []
-        # Use Kodi settings for persistent rate limiting
-        last_request = control.getInt('anidb_last_request')
+        if not anidb_id or control.abort_requested():
+            return None
+        banned = database.cache_get(BAN_CACHE_KEY)
+        if banned and database.is_cache_valid(banned['date'], BAN_COOLDOWN_HOURS):
+            control.log('AniDB: skipping request, banned recently', 'warning')
+            return None
+
         now = int(time.time())
-        if last_request > 0:
-            elapsed = now - last_request
-            if elapsed < 4:
-                if control.monitor.waitForAbort(4 - elapsed):
-                    return []
+        last_request = control.getInt('anidb_last_request')
+        if last_request > now + STALE_SLOT_SECONDS:
+            last_request = 0
+        slot = max(now, last_request + 4) if last_request > 0 else now
+        if max_wait is not None and (slot - now) > max_wait:
+            return None
+        control.setInt('anidb_last_request', slot)
+        if slot > now:
+            if control.monitor.waitForAbort(slot - now):
+                return None
         if control.abort_requested():
-            return []
+            return None
+
         params = {
             'request': 'anime',
             'client': self.client_name,
@@ -42,7 +59,20 @@ class ANIDBAPI:
             'aid': anidb_id
         }
         response = client.get(self.base_url, params=params)
-        control.setInt('anidb_last_request', int(time.time()))
+        text = getattr(response, 'text', '') or ''
+        if response and '<error' in text[:200] and 'banned' in text.lower():
+            control.log('AniDB: client banned, pausing AniDB requests for 24h', 'warning')
+            database.cache_insert(BAN_CACHE_KEY, '1')
+            return None
+        return response
+
+    def get_episode_meta(self, mal_id, max_wait=None):
+        anidb_id = self.get_anidb_id(mal_id)
+        if not anidb_id:
+            return []
+        response = self.get_anime(anidb_id, max_wait=max_wait)
+        if not response:
+            return []
         alt_titles = []
         episodes = []
         if response:

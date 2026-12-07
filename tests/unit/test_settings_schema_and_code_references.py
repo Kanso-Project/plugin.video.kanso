@@ -404,6 +404,8 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         non_setting_allowlist = {
             'skipintro.start', 'skipintro.end', 'skipoutro.start', 'skipoutro.end',
             'subtitles.1', 'subtitles.2', 'subtitles.languages', 'subtitles.movie', 'subtitles.tv',
+            'provider.1', 'provider.2', 'provider.3', 'provider.4',
+            'provider.5', 'provider.6', 'provider.7', 'provider.8',
         }
         dotted_re = re.compile(r'^[a-z]+(?:\.[a-z0-9_]+)+$')
         bad = {}
@@ -589,7 +591,7 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         self.assertEqual(counts['plugin'], [297, 119], f"Expected plugin [297 visible, 119 level-4], found {counts['plugin']}")
         self.assertEqual(counts['service'], [53, 9], f"Expected service [53 visible, 9 level-4], found {counts['service']}")
         self.assertEqual(counts['subtitles'], [28, 1], f"Expected subtitles [28 visible, 1 level-4], found {counts['subtitles']}")
-        self.assertEqual(counts['scraper'], [34, 1], f"Expected scraper [34 visible, 1 level-4], found {counts['scraper']}")
+        self.assertEqual(counts['scraper'], [36, 1], f"Expected scraper [36 visible, 1 level-4], found {counts['scraper']}")
         self.assertEqual(
             len(user_visible_missing), 0,
             f"Found {len(user_visible_missing)} user-visible (level 0-3) settings MISSING help tooltips:\n" +
@@ -755,7 +757,7 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         self.assertEqual(len(plugin_active_ids), 416, f"Expected 416 plugin active setting IDs, got {len(plugin_active_ids)}")
         self.assertEqual(len(service_active_ids), 62, f"Expected 62 service active setting IDs, got {len(service_active_ids)}")
         self.assertEqual(len(subtitle_active_ids), 29, f"Expected 29 subtitle active setting IDs, got {len(subtitle_active_ids)}")
-        self.assertEqual(len(scraper_active_ids), 35, f"Expected 35 scraper active setting IDs, got {len(scraper_active_ids)}")
+        self.assertEqual(len(scraper_active_ids), 37, f"Expected 37 scraper active setting IDs, got {len(scraper_active_ids)}")
         self.assertEqual(plugin_active_ids, set(self.plugin_declared_settings.keys()))
         self.assertEqual(service_active_ids, set(self.service_declared_settings.keys()))
         self.assertEqual(subtitle_active_ids, set(self.subtitle_declared_settings.keys()))
