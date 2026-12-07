@@ -589,7 +589,7 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         self.assertEqual(counts['plugin'], [297, 119], f"Expected plugin [297 visible, 119 level-4], found {counts['plugin']}")
         self.assertEqual(counts['service'], [53, 9], f"Expected service [53 visible, 9 level-4], found {counts['service']}")
         self.assertEqual(counts['subtitles'], [28, 1], f"Expected subtitles [28 visible, 1 level-4], found {counts['subtitles']}")
-        self.assertEqual(counts['scraper'], [30, 1], f"Expected scraper [30 visible, 1 level-4], found {counts['scraper']}")
+        self.assertEqual(counts['scraper'], [34, 1], f"Expected scraper [34 visible, 1 level-4], found {counts['scraper']}")
         self.assertEqual(
             len(user_visible_missing), 0,
             f"Found {len(user_visible_missing)} user-visible (level 0-3) settings MISSING help tooltips:\n" +
@@ -755,7 +755,7 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         self.assertEqual(len(plugin_active_ids), 416, f"Expected 416 plugin active setting IDs, got {len(plugin_active_ids)}")
         self.assertEqual(len(service_active_ids), 62, f"Expected 62 service active setting IDs, got {len(service_active_ids)}")
         self.assertEqual(len(subtitle_active_ids), 29, f"Expected 29 subtitle active setting IDs, got {len(subtitle_active_ids)}")
-        self.assertEqual(len(scraper_active_ids), 31, f"Expected 31 scraper active setting IDs, got {len(scraper_active_ids)}")
+        self.assertEqual(len(scraper_active_ids), 35, f"Expected 35 scraper active setting IDs, got {len(scraper_active_ids)}")
         self.assertEqual(plugin_active_ids, set(self.plugin_declared_settings.keys()))
         self.assertEqual(service_active_ids, set(self.service_declared_settings.keys()))
         self.assertEqual(subtitle_active_ids, set(self.subtitle_declared_settings.keys()))

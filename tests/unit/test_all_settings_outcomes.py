@@ -126,6 +126,10 @@ PROVIDERS_SETTING_IDS = {
     "provider.hianime",
     "provider.watchnixtoons2",
     "embed.umbrella_direct_passthrough",
+    "filter.non_anime.strict",
+    "filter.undesirables",
+    "filter.foreign.single.audio",
+    "filter.skip_anime_providers_for_non_anime",
     "embeds.enable_all",
     "embeds.disable_all",
     "http.enabled",
@@ -819,8 +823,8 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         across plugin.video.kanso, service.kanso, and service.subtitles.kanso,
         ensuring 0 omitted settings.
         """
-        self.assertEqual(len(self.declared_settings), 538, f"Expected 538 declared settings, got {len(self.declared_settings)}")
-        self.assertEqual(len(TESTED_SETTING_IDS), 538, f"Expected 538 tested settings in registry, got {len(TESTED_SETTING_IDS)}")
+        self.assertEqual(len(self.declared_settings), 542, f"Expected 542 declared settings, got {len(self.declared_settings)}")
+        self.assertEqual(len(TESTED_SETTING_IDS), 542, f"Expected 542 tested settings in registry, got {len(TESTED_SETTING_IDS)}")
         self.assertEqual(
             set(self.declared_settings.keys()), TESTED_SETTING_IDS,
             "TESTED_SETTING_IDS does not match declared_settings across plugin + service + subtitles + scraper settings.xml"
@@ -828,7 +832,7 @@ class TestAllSettingsOutcomes(unittest.TestCase):
 
         # Assert individual category counts match expectations
         self.assertEqual(len(GENERAL_SETTING_IDS), 47)
-        self.assertEqual(len(PROVIDERS_SETTING_IDS), 33)
+        self.assertEqual(len(PROVIDERS_SETTING_IDS), 37)
         self.assertEqual(len(SCRAPING_SETTING_IDS), 16)
         self.assertEqual(len(CACHE_SETTING_IDS), 16)
         self.assertEqual(len(PLAYBACK_SETTING_IDS), 47)
@@ -1544,7 +1548,7 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         self.assertEqual(len(active_ids), 416)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.service_settings_xml_path)), 62)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.subtitle_settings_xml_path)), 29)
-        self.assertEqual(len(clean_settings.get_active_setting_ids(self.scraper_settings_xml_path)), 31)
+        self.assertEqual(len(clean_settings.get_active_setting_ids(self.scraper_settings_xml_path)), 35)
         for legacy_key in LEGACY_LEVEL_4_KEYS:
             self.assertIn(legacy_key, active_ids)
 
