@@ -1,9 +1,9 @@
 ========================
-[B]KANSO v1.2.0.omega.8[/B]
+[B]KANSO v1.2.0.omega.9[/B]
 Standalone Scraper Module & Fixes
 ========================
 
-v1.2.0 Highlights:
+v1.2.0.omega.9 Highlights:
   * Prioritized embedded MKV/demuxer chapters over crowd-sourced
     AniSkip/IntroDB timestamps with sub-second float precision,
     EOF-safe outro clamping, and 200ms boundary polling for accurate
