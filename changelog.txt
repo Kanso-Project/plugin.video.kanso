@@ -1,7 +1,7 @@
 Changelog v1.3.0.omega.2 (2026-12-07):
 - New Native Curated/ID-Indexed Torrent Scrapers & Provider Priority Sorting:
-  - Added SeaDex (seadex.moe) provider querying curated community best releases by AniList ID with batch file filtering and SEADEX/BEST badges.
-  - Added TsukiHime (api.tsukihime.org) ID-indexed torrent provider querying Nyaa/AnimeTosho/nekoBT infohashes directly by MAL/AniList/AniDB ID.
+  - Added SeaDex (seadex.moe) provider querying curated community best releases by AniList ID with batch file filtering, rescrape cache bypass, and SEADEX/BEST badges.
+  - Added TsukiHime (api.tsukihime.org) ID-indexed torrent provider querying Nyaa/AnimeTosho/nekoBT infohashes directly by MAL/AniList/AniDB ID with rescrape support.
   - Added 'provider' sort criterion to Sort Select (ranking SeaDex > Nyaa > AnimeTosho > NekoBT > TsukiHime > Torrentio > ... explicitly) with backward-compatible sort_options.json migration.
 - Debrid, Watchlist, Browser & Indexer Reliability Hardening (Otaku-Testing #158-#161 Ports):
   - Removed all 7 blocking "BAD LINK" modal dialogs from AllDebrid, Debrid-Link, and Real-Debrid; added single non-blocking toast per resolve run in Resolver, cancelled File Select guards (including TorBox), progressDialog cleanup on early abort, and proactive 600s token refresh in RealDebrid/DebridLink __init__.
