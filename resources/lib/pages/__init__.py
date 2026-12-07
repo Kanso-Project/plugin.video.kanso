@@ -9,12 +9,19 @@ from resources.lib.pages import (
     animepahe, anikoto, hianime, watchnixtoons2, localfiles,
     bitsearch, piratebay, gogoanime
 )
-from resources.lib.ui import control, database, domains, source_utils
+from resources.lib.ui import client, control, database, domains, source_utils
 from resources.lib.windows.get_sources_window import GetSources
 from resources.lib.windows import sort_select
 
 _SIZE_RE = re.compile(r'([\d.]+)\s*([KMGTP]?B)', re.IGNORECASE)
 _RELEASE_GROUP_RE = re.compile(r'^\[([^\]]+)\]')
+_tls_scrape = threading.local()
+
+
+def is_scrape_canceled() -> bool:
+    """Return True if the current scrape worker's parent getSources() call has timed out or canceled."""
+    ev = getattr(_tls_scrape, 'cancel_event', None)
+    return bool(ev is not None and ev.is_set())
 
 
 # (python_module, database.get cache key) — provider ids = dict keys below (insertion order)
@@ -133,16 +140,30 @@ class Sources(GetSources):
         self.cloud_files = []
         self.local_files = []
         self._results_lock = threading.Lock()
+        self._cancel_event = threading.Event()
 
     @classmethod
     def _start_worker(cls, fn):
         sem = _get_scrape_semaphore()
+
         def _throttled_fn():
             with sem:
                 fn()
+
         t = threading.Thread(target=_throttled_fn, daemon=True)
         t.start()
         return t
+
+    def _run_cancellable(self, fn):
+        cancel_ev = getattr(self, '_cancel_event', None)
+        if cancel_ev is not None and cancel_ev.is_set():
+            return
+        prev_ev = getattr(_tls_scrape, 'cancel_event', None)
+        _tls_scrape.cancel_event = cancel_ev
+        try:
+            fn()
+        finally:
+            _tls_scrape.cancel_event = prev_ev
 
     def getSources(self, args):
         query = args['query']
@@ -185,7 +206,7 @@ class Sources(GetSources):
                         if provider in self.remainingProviders:
                             self.remainingProviders.remove(provider)
                     continue
-                self.threads.append(self._start_worker(partial(self._torrent_sources_worker, provider, *t_args)))
+                self.threads.append(self._start_worker(partial(self._run_cancellable, partial(self._torrent_sources_worker, provider, *t_args))))
             else:
                 with self._results_lock:
                     if provider in self.remainingProviders:
@@ -200,21 +221,21 @@ class Sources(GetSources):
                         if hoster in self.remainingProviders:
                             self.remainingProviders.remove(hoster)
                     continue
-                self.threads.append(self._start_worker(partial(self._hoster_sources_worker, hoster, *t_args)))
+                self.threads.append(self._start_worker(partial(self._run_cancellable, partial(self._hoster_sources_worker, hoster, *t_args))))
             else:
                 with self._results_lock:
                     if hoster in self.remainingProviders:
                         self.remainingProviders.remove(hoster)
 
         if common_debrids:
-            self.threads.append(self._start_worker(partial(self.user_cloud_inspection, query, mal_id, episode, season)))
+            self.threads.append(self._start_worker(partial(self._run_cancellable, partial(self.user_cloud_inspection, query, mal_id, episode, season))))
         else:
             with self._results_lock:
                 if 'Cloud Inspection' in self.remainingProviders:
                     self.remainingProviders.remove('Cloud Inspection')
 
         if control.getBool('provider.localfiles'):
-            self.threads.append(self._start_worker(partial(self.user_local_inspection, query, mal_id, episode, season)))
+            self.threads.append(self._start_worker(partial(self._run_cancellable, partial(self.user_local_inspection, query, mal_id, episode, season))))
         else:
             with self._results_lock:
                 if 'Local Inspection' in self.remainingProviders:
@@ -228,11 +249,11 @@ class Sources(GetSources):
                         if pid in self.remainingProviders:
                             self.remainingProviders.remove(pid)
                     continue
-                self.threads.append(self._start_worker(partial(
+                self.threads.append(self._start_worker(partial(self._run_cancellable, partial(
                     self._embed_sources_worker,
                     pid, mod, cache_key, skip_prefix, needs_media_type,
                     mal_id, episode, media_type, rescrape,
-                )))
+                ))))
             else:
                 with self._results_lock:
                     if pid in self.remainingProviders:
@@ -256,7 +277,11 @@ class Sources(GetSources):
                         with self._results_lock:
                             cached_yield = len(self.torrentCacheSources) + len(self.cloud_files) + len(self.local_files)
                             remaining_embeds = [p for p in self.remainingProviders if p in embed_provider_ids]
-                        if cached_yield == 0 and remaining_embeds and not (self.canceled or control.abort_requested()):
+                        if (
+                            cached_yield == 0
+                            and remaining_embeds
+                            and not (self.canceled or control.abort_requested() or client.is_connectivity_gate_tripped())
+                        ):
                             embed_grace_applied = True
                             p90_map = database.get_provider_p90_latencies(min_samples=3)
                             p90_vals = [p90_map[p] for p in remaining_embeds if p in p90_map]
@@ -326,11 +351,18 @@ class Sources(GetSources):
                         or (control.getBool('general.terminate.ontorrent') and has_torrent)
                     )
                 )
+                gate_offline_abort = (
+                    client.is_connectivity_gate_tripped()
+                    and cached_yield == 0
+                    and embed_yield == 0
+                    and runtime >= 3.0
+                )
                 if (
                     self.canceled
                     or control.abort_requested()
                     or no_remaining
                     or early_terminate
+                    or gate_offline_abort
                     or (embed_grace_applied and not remaining_embeds)
                 ):
                     break
@@ -367,6 +399,8 @@ class Sources(GetSources):
             self.return_data = []
         finally:
             self.canceled = True
+            if getattr(self, '_cancel_event', None) is not None:
+                self._cancel_event.set()
             self.close()
         return self.return_data
 
