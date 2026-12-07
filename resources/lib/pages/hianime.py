@@ -153,20 +153,26 @@ class Sources(BrowserBase):
             # returning None means the mirror answered cleanly with no catalog match.
             self._last_mirror_resolved = True
             return []
+        if _should_abort_scrape():
+            return []
 
         ep_id = self._resolve_episode_id(mirror, anime_id, ep_num, headers)
-        if not ep_id:
+        if not ep_id or _should_abort_scrape():
             return []
 
         servers = self._resolve_servers(mirror, ep_id, langs, headers)
-        if not servers:
+        if not servers or _should_abort_scrape():
             return []
 
         self._last_mirror_resolved = True
         lang_results = {}
         for lang in langs:
+            if _should_abort_scrape():
+                return []
             candidates = servers.get(lang) or []
             for candidate in candidates:
+                if _should_abort_scrape():
+                    return []
                 cand_url = candidate['url']
                 cand_name = candidate['name']
                 cand_domain = candidate['domain']
@@ -187,6 +193,9 @@ class Sources(BrowserBase):
                         failed_embed_urls.add(cand_url)
                     control.log(f"HiAnime: Extraction error for {cand_name} ({cand_domain}) [{lang}]: {e}", 'warning')
 
+        if _should_abort_scrape():
+            return []
+
         tasks = []
         for lang in langs:
             res = lang_results.get(lang)
@@ -194,6 +203,9 @@ class Sources(BrowserBase):
                 continue
             for server in enabled:
                 tasks.append((server, lang, res, {'mal_id': mal_id, 'episode': ep_num}, title, ep_num))
+
+        if not tasks or _should_abort_scrape():
+            return []
 
         results = utils.parallel_process(tasks, self._extract_server_source)
         return [src for src in results if src]
@@ -522,6 +534,8 @@ class Sources(BrowserBase):
         return subs
 
     def _extract_server_source(self, task):
+        if _should_abort_scrape():
+            return None
         server, lang, res, meta, title, episode = task
         try:
             play_referer = self._VIDNEST_REF
