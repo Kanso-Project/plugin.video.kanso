@@ -1,4 +1,11 @@
-Changelog v1.3.4.omega.1 (2026-12-12):
+Changelog v1.3.5.omega.1 (2026-12-13):
+- Exact Per-Episode Batch Pack Size Resolution (.torrent Metadata & Episode-Count Fallback):
+  - Added pure-Python HTTPS .torrent bencode parser (resources/lib/ui/torrent_meta.py) to read info.files / info.length directly for cached batch packs missing exact per-episode sizes, cached by infohash in cache.db for 7 days (zero native binaries, zero P2P traffic, zero new domains).
+  - Captured direct .torrent download URLs from Nyaa and AnimeTosho search rows, extracted exact episode_byte_size directly from SeaDex file lists, and preserved episode_byte_size / torrent_url / pack metadata across cross-provider deduplication.
+  - Updated sortSources() size filtering to prefer exact per-episode file sizes from .torrent / SeaDex / Torrentio metadata and fall back to real database show episode counts (including unmarked full-series BD/DVD packs >= 6 GB) instead of dropping valid 24-26+ episode packs against a hardcoded 12-episode divisor.
+  - Tagged multi-file SeaDex and TsukiHime batches cleanly as season packs and hardened SeaDex _EXTRA_VIDEO matching for NCOP.mkv / NCED.mkv filenames.
+
+Changelog v1.3.4 (2026-12-12):
 - Startup-Timeout Failover & Resume Preservation on Reload Failures:
   - Extended WatchlistPlayer.keepAlive() startup wait from 20s (40 x 0.5s) to 30s (60 x 0.5s) so it outlasts Kodi's playback dispatch delay + 20s CURL open timeout and catches onPlayBackError() cleanly.
   - Added automatic _attempt_midstream_failover('startup_timeout') when keepAlive() exits without video playing (guarding against Kodi abort, natural EOF, user stop, and preserving next-episode Zero-Wait preResolved_* properties).

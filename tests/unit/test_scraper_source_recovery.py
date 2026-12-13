@@ -601,6 +601,85 @@ class TestScraperSourceRecovery(unittest.TestCase):
             sd.get_sources('Show', 20, 1, 'Finished Airing', 'episode', rescrape=True)
         mock_db_get.assert_called_once()
 
+    def test_sort_sources_batch_size_uses_real_show_ep_count_and_detects_unmarked_bd_packs(self):
+        """Multi-episode BD packs divide by real show episode count / pack_episode_count while oversized single eps still drop."""
+        gb = 1024 ** 3
+        torrents = [
+            {
+                # S01 pack without explicit 01-26 range: 40 GB / 26 eps = 1.54 GB/ep (old /12 gave 3.33 GB/ep -> dropped!)
+                'release_title': '[GetItTwisted] Bodacious Space Pirates S01 [BD 1080p AVC Opus Dual-Audio]',
+                'hash': 'h_s01_pack',
+                'quality': 3,
+                'type': 'torrent',
+                'provider': 'nyaa',
+                'byte_size': int(40 * gb),
+                'size': '40.00 GB',
+                'info': ['DUAL-AUDIO', 'BD'],
+                'lang': 3,
+                'package': True,
+            },
+            {
+                # Unmarked full-series BD batch (no S01/Batch/01-26): 32 GB / 26 eps = 1.23 GB/ep -> kept!
+                'release_title': '[GHOST] Bodacious Space Pirates (BD 1080p HEVC 10bit Dual Audio AC3)',
+                'hash': 'h_ghost_pack',
+                'quality': 3,
+                'type': 'torrent',
+                'provider': 'animetosho',
+                'byte_size': int(32 * gb),
+                'size': '32.00 GB',
+                'info': ['DUAL-AUDIO', 'BD'],
+                'lang': 3,
+            },
+            {
+                # Negative control: genuine single episode (explicit "- 10") at 7.5 GB must NOT be divided -> dropped!
+                'release_title': '[SubsPlease] Bodacious Space Pirates - 10 (1080p) [Dual-Audio].mkv',
+                'hash': 'h_single_huge',
+                'quality': 3,
+                'type': 'torrent',
+                'provider': 'nyaa',
+                'byte_size': int(7.5 * gb),
+                'size': '7.50 GB',
+                'info': ['DUAL-AUDIO'],
+                'lang': 3,
+            },
+        ]
+        control.setSetting('general.fileFilter', '2')  # hard limit
+        control.settings.setInt('general.episode.maxGB', 2)
+        control.settings.setNumber('general.episode.minGB', 0.0)
+        try:
+            with patch.object(database, 'get_show', return_value={'kodi_meta': '{"name": "Bodacious Space Pirates", "episodes": 26, "year": 2012}'}), \
+                 patch.object(database, 'get_show_meta', return_value=None), \
+                 patch.object(database, 'get_mapping_aliases', return_value=[]), \
+                 patch.object(database, 'get_anilist_enrichment_batch', return_value={}), \
+                 patch.object(database, 'get_series_override', return_value=None):
+                out = Sources.sortSources(
+                    torrents, [], [], [], [], 'episode', 24,
+                    mal_id=8917, show_title='Bodacious Space Pirates',
+                )
+        finally:
+            control.setSetting('general.fileFilter', '0')
+
+        hashes = [s['hash'] for s in out]
+        self.assertIn('h_s01_pack', hashes)
+        self.assertIn('h_ghost_pack', hashes)
+        self.assertNotIn('h_single_huge', hashes)
+
+        # Verify SeaDex sets pack_episode_count excluding NCOP/NCED extras and dedup preserves it
+        tr_files = [(f'Show - {i:02d}.mkv', 1024 ** 3) for i in range(1, 27)] + [
+            ('NCOP.mkv', 200 * 1024 ** 2),
+            ('NCED.mkv', 200 * 1024 ** 2),
+        ]
+        sd_items = seadex.Sources()._to_list([{'hash': 'a' * 40, 'group': 'GetItTwisted', 'best': True, 'dual': True, 'files': tr_files}])
+        self.assertTrue(sd_items[0]['package'])
+        self.assertEqual(sd_items[0]['pack_episode_count'], 26)
+        deduped = Sources._dedup_cross_provider_torrents([
+            {'hash': 'a' * 40, 'provider': 'seadex', 'seeders': 0, 'package': True, 'is_pack': True, 'pack_episode_count': 26},
+            {'hash': 'a' * 40, 'provider': 'bitsearch', 'seeders': 15},
+        ])
+        self.assertEqual(len(deduped), 1)
+        self.assertTrue(deduped[0].get('package'))
+        self.assertEqual(deduped[0].get('pack_episode_count'), 26)
+
 
 if __name__ == '__main__':
     unittest.main()

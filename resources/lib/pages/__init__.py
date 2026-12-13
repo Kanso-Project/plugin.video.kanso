@@ -9,7 +9,7 @@ from resources.lib.pages import (
     animepahe, anikoto, hianime, watchnixtoons2, localfiles,
     bitsearch, piratebay, gogoanime
 )
-from resources.lib.ui import client, control, database, domains, source_utils
+from resources.lib.ui import client, control, database, domains, source_utils, torrent_meta
 from resources.lib.windows.get_sources_window import GetSources
 from resources.lib.windows import sort_select
 
@@ -670,11 +670,28 @@ class Sources(GetSources):
                     int(bool(existing.get('per_episode_size'))),
                 )
                 if new_rank > old_rank:
-                    if existing.get('absolute_episode') and not item.get('absolute_episode'):
-                        item['absolute_episode'] = existing['absolute_episode']
+                    winner, loser = item, existing
                     by_key[key] = item
-                elif item.get('absolute_episode') and not existing.get('absolute_episode'):
-                    existing['absolute_episode'] = item['absolute_episode']
+                else:
+                    winner, loser = existing, item
+                if loser.get('absolute_episode') and not winner.get('absolute_episode'):
+                    winner['absolute_episode'] = loser['absolute_episode']
+                if loser.get('package') or loser.get('is_pack'):
+                    winner['package'] = True
+                    winner['is_pack'] = True
+                if loser.get('pack_episode_count') and not winner.get('pack_episode_count'):
+                    winner['pack_episode_count'] = loser['pack_episode_count']
+                if loser.get('episode_byte_size') and not winner.get('episode_byte_size'):
+                    winner['episode_byte_size'] = loser['episode_byte_size']
+                elif (
+                    loser.get('per_episode_size')
+                    and loser.get('byte_size')
+                    and not winner.get('episode_byte_size')
+                    and not winner.get('per_episode_size')
+                ):
+                    winner['episode_byte_size'] = loser['byte_size']
+                if loser.get('torrent_url') and not winner.get('torrent_url'):
+                    winner['torrent_url'] = loser['torrent_url']
         out = []
         for kind, key, raw_item in order:
             out.append(raw_item if kind == '__raw__' else by_key[key])
@@ -692,7 +709,40 @@ class Sources(GetSources):
         # Filter by size
         filter_option = control.getInt('general.fileFilter')
 
+        # Enrich cached batch packs with exact per-episode file sizes from HTTPS .torrent
+        # bencode metadata (info.files) before falling back to total-size / episode-count division.
+        if media_type != 'movie' and filter_option in (1, 2):
+            try:
+                torrent_meta.enrich_pack_episode_sizes(torrent_list, media_type=media_type)
+            except Exception as e:
+                control.log(f"sortSources: torrent_meta enrichment skipped: {e}", 'debug')
+
+        # Resolve actual show episode count once so batch packs without an explicit "01-26" range
+        # divide total pack size by the real episode count instead of a hardcoded 12-ep assumption.
+        show_ep_count = 0
+        if mal_id and media_type != 'movie' and filter_option in (1, 2):
+            try:
+                _srow = database.get_show(mal_id)
+                if isinstance(_srow, dict):
+                    _kmeta = database.loads(_srow.get('kodi_meta')) if _srow.get('kodi_meta') else None
+                    _eps_val = (_kmeta.get('episodes') if isinstance(_kmeta, dict) else None) or _srow.get('episodes')
+                    if str(_eps_val or '').isdigit() and int(_eps_val) > 1:
+                        show_ep_count = int(_eps_val)
+            except Exception:
+                pass
+            if show_ep_count <= 1:
+                try:
+                    _ep_rows = database.get_episode_list(mal_id)
+                    if isinstance(_ep_rows, list) and len(_ep_rows) > 1:
+                        show_ep_count = len(_ep_rows)
+                except Exception:
+                    pass
+
         def _get_size_in_gb(item):
+            if media_type != 'movie':
+                ep_bytes = item.get('episode_byte_size')
+                if ep_bytes and isinstance(ep_bytes, (int, float)) and ep_bytes > 0:
+                    return ep_bytes / (1024.0 ** 3)
             size_gb = None
             byte_size = item.get('byte_size')
             if byte_size and isinstance(byte_size, (int, float)) and byte_size > 0:
@@ -725,10 +775,25 @@ class Sources(GetSources):
                 item.get('per_episode_size')
                 or str(item.get('provider') or '').startswith(('Tio (', 'Torrentio'))
             )
-            if size_gb is not None and media_type != 'movie' and not is_per_ep_size and source_utils.is_season_pack(item):
-                ep_range = source_utils.extract_episode_range(item.get('release_title') or '')
-                ep_count = max(1, ep_range[1] - ep_range[0] + 1) if ep_range else 12
-                size_gb = size_gb / ep_count
+            if size_gb is not None and media_type != 'movie' and not is_per_ep_size:
+                rtitle = item.get('release_title') or item.get('name') or ''
+                is_pack = source_utils.is_season_pack(item)
+                # Untyped full-series BD/DVD packs (e.g. "[GHOST] Show (BD 1080p Dual Audio)")
+                # lack S01/Batch/01-26 markers yet carry 20-80 GB total pack sizes.
+                if not is_pack and size_gb >= 6.0 and not source_utils.is_single_episode(rtitle):
+                    is_pack = True
+                if is_pack:
+                    explicit_count = item.get('pack_episode_count')
+                    ep_range = source_utils.extract_episode_range(rtitle)
+                    if isinstance(explicit_count, int) and explicit_count > 1:
+                        ep_count = explicit_count
+                    elif ep_range:
+                        ep_count = max(1, ep_range[1] - ep_range[0] + 1)
+                    elif show_ep_count > 1:
+                        ep_count = show_ep_count
+                    else:
+                        ep_count = 12
+                    size_gb = size_gb / ep_count
             return size_gb
 
         if filter_option == 1:

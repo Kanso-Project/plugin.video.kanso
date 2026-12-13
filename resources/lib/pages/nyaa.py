@@ -2,6 +2,7 @@ import re
 import threading
 
 from functools import partial
+from urllib.parse import urljoin
 from bs4 import BeautifulSoup, SoupStrainer
 from resources.lib.debrid import Debrid
 from resources.lib.pages.torrent_base import TorrentScraperBase
@@ -305,14 +306,22 @@ class Sources(TorrentScraperBase):
                 name = title_links[1].get('title') or title_links[1].text.strip()
                 if not name:
                     continue
-                list_.append({
+                dl_tag = i.find('a', {'href': re.compile(r'/download/\d+\.torrent')})
+                torrent_url = ''
+                if dl_tag and dl_tag.get('href'):
+                    dl_base = self._DIRECT_URL if 'translate.goog' in str(url or '') else (url or self._DIRECT_URL)
+                    torrent_url = urljoin(dl_base, dl_tag.get('href'))
+                entry = {
                     'magnet': magnet_href,
                     'name': name,
                     'size': tds[1].text.replace('i', ''),
                     'downloads': int(tds[-1].text),
                     'seeders': int(tds[-3].text),
                     'hash': hashes[0].lower()
-                })
+                }
+                if torrent_url:
+                    entry['torrent_url'] = torrent_url
+                list_.append(entry)
 
             target_show = show_title or getattr(self, 'show', None)
             aliases = None
