@@ -80,10 +80,24 @@ except (IndexError, ValueError):
         pass
 
 
+def _companion_addon_registered(addon_id):
+    """Avoid C++ AddonManager 'Unknown addon id' log noise during simultaneous quad-addon upgrades."""
+    try:
+        if xbmc.getCondVisibility(f'System.HasAddon({addon_id})'):
+            return True
+        if (
+            xbmc.getCondVisibility('System.HasAddon(xbmc.python)')
+            or xbmc.getCondVisibility('System.HasAddon(xbmc.addon)')
+        ):
+            return False
+    except Exception:
+        pass
+    return True
+
+
 try:
     _init_addon = xbmcaddon.Addon()
     _detected_id = _init_addon.getAddonInfo('id')
-    del _init_addon
     # When imported by companion add-ons (service.subtitles.kanso, context.kanso, service.kanso),
     # always bind settings, dataPath, and identity to plugin.video.kanso so Kodi 22
     # resolves paths and main settings cleanly without Invalid setting type errors.
@@ -91,7 +105,13 @@ try:
         ADDON_ID = 'plugin.video.kanso'
     else:
         ADDON_ID = _detected_id
-    _target_addon = xbmcaddon.Addon(ADDON_ID)
+    if ADDON_ID == _detected_id:
+        _target_addon = _init_addon
+    else:
+        del _init_addon
+        if not _companion_addon_registered(ADDON_ID):
+            raise RuntimeError(f'{ADDON_ID} not registered')
+        _target_addon = xbmcaddon.Addon(ADDON_ID)
     ADDON_NAME = _target_addon.getAddonInfo('name')
     ADDON_VERSION = _target_addon.getAddonInfo('version')
     ADDON_ICON = _target_addon.getAddonInfo('icon')
@@ -99,6 +119,8 @@ try:
     ADDON_PATH = _target_addon.getAddonInfo('path')
     dataPath = xbmcvfs.translatePath(_target_addon.getAddonInfo('profile'))
     del _target_addon
+    if '_init_addon' in locals():
+        del _init_addon
 except Exception:
     ADDON_ID = 'plugin.video.kanso'
     ADDON_NAME = 'Kanso'
@@ -120,20 +142,16 @@ ADDONS_PATH = xbmcvfs.translatePath('special://home/addons/')
 pathExists = xbmcvfs.exists
 
 _settings_cache = {}
-
-def _companion_addon_registered(addon_id):
-    """Avoid C++ AddonManager 'Unknown addon id' log noise during simultaneous quad-addon upgrades."""
-    try:
-        if xbmc.getCondVisibility(f'System.HasAddon({addon_id})'):
-            return True
-        if (
-            xbmc.getCondVisibility('System.HasAddon(xbmc.python)')
-            or xbmc.getCondVisibility('System.HasAddon(xbmc.addon)')
-        ):
-            return False
-    except Exception:
-        pass
-    return True
+_lang_cache = {}
+_addon_info_cache = {
+    'id': ADDON_ID,
+    'name': ADDON_NAME,
+    'version': ADDON_VERSION,
+    'icon': ADDON_ICON,
+    'fanart': KANSO_FANART,
+    'path': ADDON_PATH,
+    'profile': dataPath,
+}
 
 
 CONTEXT_ADDON_ID = 'context.kanso'
@@ -247,11 +265,28 @@ monitor = _MonitorProxy()
 
 
 def language(string_id):
-    return xbmcaddon.Addon(ADDON_ID).getLocalizedString(string_id)
+    cached = _lang_cache.get(string_id)
+    if cached is not None:
+        return cached
+    try:
+        text = ADDON.getLocalizedString(string_id)
+    except Exception:
+        try:
+            text = xbmcaddon.Addon().getLocalizedString(string_id)
+        except Exception:
+            return ''
+    _lang_cache[string_id] = text
+    return text
 
 
 def addonInfo(info_id):
-    return xbmcaddon.Addon(ADDON_ID).getAddonInfo(info_id)
+    try:
+        val = ADDON.getAddonInfo(info_id)
+        if val:
+            _addon_info_cache[info_id] = val
+        return val
+    except Exception:
+        return _addon_info_cache.get(info_id, '')
 
 
 # — External API endpoints —
@@ -622,6 +657,7 @@ def init_session():
 
 def release_kodi_proxies():
     """Release cached Kodi SWIG proxy handles (Window, Addon, Settings, PlayList, Monitor)."""
+    _lang_cache.clear()
     _kanso_settings.release_proxies((
         progressDialog, homeWindow, playerWindow, playList,
         ADDON, CONTEXT_ADDON, SERVICE_ADDON, SUBTITLE_ADDON, SCRAPER_ADDON,

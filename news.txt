@@ -1,4 +1,18 @@
 ========================
+[B]KANSO v1.3.11[/B]
+Hot-Update Resilience & Addon Lookup Caching
+========================
+
+v1.3.11 Highlights:
+  * Routed control.language() and control.addonInfo() through the
+    session-cached ADDON proxy with per-session string & metadata
+    fallbacks so background widget refreshes survive Kodi's brief
+    addon-unregistration window during live hot-updates
+  * Reused the startup xbmcaddon.Addon() handle and downgraded
+    transient "Unknown addon id" hot-update races in default.py to
+    clean warnings while preserving AutoWidget caches
+
+========================
 [B]KANSO v1.3.10[/B]
 Sort Selector on Discover Facet Menus
 ========================

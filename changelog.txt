@@ -1,3 +1,9 @@
+Changelog v1.3.11 (2026-12-13):
+- Hot-Update Resilience & SWIG Lookup Caching:
+  - Routed control.language() and control.addonInfo() through the session-cached ADDON proxy with per-session _lang_cache (cleared in release_kodi_proxies()) and _addon_info_cache fallbacks so transient Kodi AddonManager unregistration during live ZIP extraction no longer crashes mid-route widget refreshes or leaks SWIG wrappers.
+  - Reused the startup xbmcaddon.Addon() instance when invoked directly by plugin.video.kanso and guarded cross-addon lookup with _companion_addon_registered().
+  - Downgraded transient RuntimeError hot-update races (Unknown addon id / not registered in AddonManager) in default.py from unhandled errors to clean warnings while still calling endOfDirectory(succeeded=False) so AutoWidget preserves its cache cleanly.
+
 Changelog v1.3.10 (2026-12-13):
 - Discover Facet Menu Sort Selectors:
   - Added a [Sort: ...] selector (Top Rated, Most Popular, Trending, Most Favourited) to all 6 parent Discover facet menus (By Studio, By Demographic, By Theme, Browse All Themes, By Source Material, and By Country & Origin) so sort order can be chosen before entering an anime list.

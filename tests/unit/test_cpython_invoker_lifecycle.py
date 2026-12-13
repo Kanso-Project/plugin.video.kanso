@@ -366,6 +366,80 @@ class TestCPythonInvokerLifecycle(unittest.TestCase):
         control.setNumberList('edge.nlist', [1.5, 'bad', 3.0])
         self.assertEqual(control.getNumberList('edge.nlist'), [1.5, 0.0, 3.0])
 
+    def test_language_and_addon_info_cache_and_hot_update_resilience(self):
+        """control.language/addonInfo reuse ADDON proxy, cache strings, and survive transient hot-update unregistration."""
+        import os
+        import runpy
+        import xbmcplugin
+
+        control.release_kodi_proxies()
+        self.assertEqual(len(control._lang_cache), 0)
+
+        # 1. language() caches per-session via ADDON and clears on release_kodi_proxies()
+        with patch.object(control.ADDON, 'getLocalizedString', return_value='CachedLabel') as mock_loc:
+            self.assertEqual(control.language(30001), 'CachedLabel')
+            self.assertEqual(control.language(30001), 'CachedLabel')
+            mock_loc.assert_called_once_with(30001)
+        self.assertEqual(control._lang_cache.get(30001), 'CachedLabel')
+        control.release_kodi_proxies()
+        self.assertEqual(len(control._lang_cache), 0)
+
+        # 2. Transient hot-update RuntimeError falls back to own-invoker Addon() or '' without poisoning cache
+        own_addon = MagicMock()
+        own_addon.getLocalizedString.return_value = 'OwnInvokerLabel'
+        with patch.object(control.ADDON, 'getLocalizedString', side_effect=RuntimeError("Unknown addon id 'plugin.video.kanso'.")), \
+             patch.object(control.xbmcaddon, 'Addon', return_value=own_addon):
+            self.assertEqual(control.language(30002), 'OwnInvokerLabel')
+        control.release_kodi_proxies()
+
+        with patch.object(control.ADDON, 'getLocalizedString', side_effect=RuntimeError("Unknown addon id 'plugin.video.kanso'.")), \
+             patch.object(control.xbmcaddon, 'Addon', side_effect=RuntimeError("Unknown addon id 'plugin.video.kanso'.")):
+            self.assertEqual(control.language(30003), '')
+        self.assertNotIn(30003, control._lang_cache)
+
+        # 3. addonInfo() populates & falls back to _addon_info_cache during hot-update unregistration
+        with patch.object(control.ADDON, 'getAddonInfo', return_value='1.3.10.piers.1'):
+            self.assertEqual(control.addonInfo('version'), '1.3.10.piers.1')
+        with patch.object(control.ADDON, 'getAddonInfo', side_effect=RuntimeError("Unknown addon id 'plugin.video.kanso'.")):
+            self.assertEqual(control.addonInfo('version'), '1.3.10.piers.1')
+            self.assertEqual(control.addonInfo('nonexistent_key'), '')
+
+        # 4. default.py logs transient Unknown addon id hot-update races as warning (not unhandled error)
+        default_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'default.py'))
+        orig_argv = list(sys.argv)
+        try:
+            sys.argv = ['plugin://plugin.video.kanso/trending_this_season_tv_show', '156', '']
+            with patch.object(control, 'init_session'), \
+                 patch.object(control, 'cleanup'), \
+                 patch.object(control, 'is_addon_visible', return_value=False), \
+                 patch.object(control, 'is_interactive_video_nav', return_value=False), \
+                 patch.object(control, 'has_active_modal_dialog', return_value=False), \
+                 patch.object(control, 'getInt', return_value=0), \
+                 patch.object(control, 'getBool', return_value=False), \
+                 patch.object(control, 'getSetting', return_value=control.ADDON_VERSION), \
+                 patch.object(control, 'log') as mock_log, \
+                 patch.object(xbmcplugin, 'endOfDirectory') as mock_eod, \
+                 patch('resources.lib.ui.router.ensure_route_loaded'), \
+                 patch('resources.lib.ui.router.router_process', side_effect=RuntimeError("Unknown addon id 'plugin.video.kanso'.")):
+                runpy.run_path(default_path, run_name='__main__')
+            mock_eod.assert_called_with(156, succeeded=False)
+            self.assertTrue(
+                any(
+                    len(c.args) >= 2 and 'Transient addon hot-update race' in str(c.args[0]) and c.args[1] == 'warning'
+                    for c in mock_log.call_args_list
+                ),
+                f"Expected transient warning log, got: {mock_log.call_args_list}",
+            )
+            self.assertFalse(
+                any(
+                    len(c.args) >= 2 and 'Unhandled exception' in str(c.args[0]) and c.args[1] == 'error'
+                    for c in mock_log.call_args_list
+                ),
+                f"Did not expect unhandled error log: {mock_log.call_args_list}",
+            )
+        finally:
+            sys.argv = orig_argv
+
 
 if __name__ == '__main__':
     unittest.main()
