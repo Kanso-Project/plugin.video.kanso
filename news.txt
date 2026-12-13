@@ -1,5 +1,5 @@
 ========================
-[B]KANSO v1.3.4[/B]
+[B]KANSO v1.3.4.piers.1[/B]
 Startup-Timeout Failover Fix
 ========================
 

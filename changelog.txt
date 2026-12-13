@@ -1,4 +1,4 @@
-Changelog v1.3.4 (2026-12-12):
+Changelog v1.3.4.piers.1 (2026-12-12):
 - Startup-Timeout Failover & Resume Preservation on Reload Failures:
   - Extended WatchlistPlayer.keepAlive() startup wait from 20s (40 x 0.5s) to 30s (60 x 0.5s) so it outlasts Kodi's playback dispatch delay + 20s CURL open timeout and catches onPlayBackError() cleanly.
   - Added automatic _attempt_midstream_failover('startup_timeout') when keepAlive() exits without video playing (guarding against Kodi abort, natural EOF, user stop, and preserving next-episode Zero-Wait preResolved_* properties).
