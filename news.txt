@@ -1,5 +1,21 @@
 ========================
-[B]KANSO v1.3.0.piers.3[/B]
+[B]KANSO v1.3.1.piers.1[/B]
+Source Recovery & Domain Fixes
+========================
+
+v1.3.1 Highlights:
+  * Preserved ID-verified SeaDex, TsukiHime, and Torrentio batches
+    through sortSources() relevance gating (fixing dropped Dub packs)
+  * Improved title matching for Season 1 multi-season packs
+    (S1+S2 / S01-S04) and revision suffixes (01-25v2, v2, Eng Dub)
+  * Fixed 404 remote domains.json sync URL and updated primary
+    domains to hianime.fm and bitsearch.eu (eliminating 301 hops)
+  * HiAnime and GogoAnime now only check fallback mirrors when a
+    mirror fails to load (stopping cleanly on 0-result page loads)
+  * Defaulted AnimePahe and GogoAnime to off on fresh installs
+
+========================
+[B]KANSO v1.3.0[/B]
 SeaDex, TsukiHime & Reliability
 ========================
 

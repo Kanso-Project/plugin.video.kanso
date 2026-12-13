@@ -19,6 +19,7 @@ if _TESTS_DIR not in sys.path:
 
 import conftest  # Centralized Kodi mock harness  # noqa: F401
 
+import json
 import socket
 import unittest
 from unittest.mock import patch, MagicMock
@@ -27,6 +28,16 @@ from resources.lib.ui import control, domains
 
 
 class TestDomains(unittest.TestCase):
+
+    def tearDown(self):
+        domains._DOMAINS_CACHE = None
+        domains._DOMAINS_CACHE_TIME = 0
+        profile_file = domains._get_profile_domains_path()
+        if profile_file and os.path.exists(profile_file):
+            try:
+                os.remove(profile_file)
+            except OSError:
+                pass
 
     def test_default_domain_lookups(self):
         """Standard providers return non-empty URL strings ending with slash or path."""
@@ -143,7 +154,38 @@ class TestDomains(unittest.TestCase):
         with patch('resources.lib.ui.client.get', return_value=mock_resp):
             success = domains.refresh_domains()
             self.assertTrue(success)
-            self.assertEqual(domains.get_domain('hianime'), 'https://hianime.at/')
+            self.assertEqual(domains.get_domain('hianime'), 'https://hianime.fm/')
+
+    def test_domain_mirrors_url_and_legacy_normalization(self):
+        """DOMAIN_MIRRORS targets repo-root resources/data/domains.json and normalizes legacy domains."""
+        self.assertIn(
+            'https://raw.githubusercontent.com/Kanso-Project/plugin.video.kanso/main/resources/data/domains.json',
+            domains.DOMAIN_MIRRORS,
+        )
+        self.assertFalse(any('/main/plugin.video.kanso/resources/data/domains.json' in u for u in domains.DOMAIN_MIRRORS))
+
+        legacy = {
+            'animetosho': 'https://animetosho.org/',
+            'bitsearch': 'https://bitsearch.to',
+            'hianime': 'https://hianime.at/',
+            'hianime_mirrors': ['https://hianime.at/', 'https://hianime.ba/'],
+        }
+        norm = domains._normalize_legacy_domains(dict(legacy))
+        self.assertEqual(norm['animetosho'], 'https://animetosho.net/')
+        self.assertEqual(norm['bitsearch'], 'https://bitsearch.eu')
+        self.assertEqual(norm['hianime'], 'https://hianime.fm/')
+        self.assertEqual(norm['hianime_mirrors'][0], 'https://hianime.fm/')
+        self.assertIn('https://hianime.at/', norm['hianime_mirrors'])
+
+        bundled_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+            'resources', 'data', 'domains.json',
+        )
+        with open(bundled_path, 'r', encoding='utf-8') as f:
+            bundled = json.load(f)
+        self.assertEqual(bundled['hianime'], domains.DEFAULT_DOMAINS['hianime'])
+        self.assertEqual(bundled['hianime_mirrors'], domains.DEFAULT_DOMAINS['hianime_mirrors'])
+        self.assertEqual(bundled['bitsearch'], domains.DEFAULT_DOMAINS['bitsearch'])
 
 
 if __name__ == '__main__':

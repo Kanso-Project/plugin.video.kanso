@@ -215,7 +215,7 @@ class TestProviderIntegrationRegistration(unittest.TestCase):
         self.assertIn('piratebay', colors.PROVIDER_COLORS)
 
     def test_domains_registered(self):
-        self.assertEqual(domains.get_domain('bitsearch'), 'https://bitsearch.to')
+        self.assertEqual(domains.get_domain('bitsearch'), 'https://bitsearch.eu')
         self.assertEqual(domains.get_domain('piratebay'), 'https://apibay.org')
 
     def test_source_utils_filter_sources(self):
