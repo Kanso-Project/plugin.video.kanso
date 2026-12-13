@@ -100,7 +100,14 @@ if __name__ == "__main__":
                 router_process(plugin_url, plugin_params)
         except Exception as e:
             _route_ok = False
-            control.log(f'Unhandled exception in router_process: {e}', 'error')
+            _err_msg = str(e).lower()
+            if isinstance(e, RuntimeError) and (
+                'unknown addon id' in _err_msg
+                or 'not registered in addonmanager' in _err_msg
+            ):
+                control.log(f'Transient addon hot-update race during router_process: {e}', 'warning')
+            else:
+                control.log(f'Unhandled exception in router_process: {e}', 'error')
             try:
                 import xbmcplugin
                 handle = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else -1
