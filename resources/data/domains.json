@@ -1,6 +1,7 @@
 {
-  "hianime": "https://hianime.at/",
+  "hianime": "https://hianime.fm/",
   "hianime_mirrors": [
+    "https://hianime.fm/",
     "https://hianime.at/",
     "https://hianime.ba/",
     "https://hianime.gy/",
@@ -26,12 +27,12 @@
   "nekobt": "https://nekobt.to/api/v1",
   "tsukihime": "https://api.tsukihime.org",
   "torrentio": "https://torrentio.strem.fun",
-  "bitsearch": "https://bitsearch.to",
+  "bitsearch": "https://bitsearch.eu",
   "piratebay": "https://apibay.org",
   "watchnixtoons2": "https://www.wcostream.tv/",
   "_meta": {
     "source": "bundled_fallback",
     "description": "Kanso Scraper Canonical Domain Map",
-    "last_updated": "2026-10-31T23:30:00Z"
+    "last_updated": "2026-12-12T23:45:00Z"
   }
 }

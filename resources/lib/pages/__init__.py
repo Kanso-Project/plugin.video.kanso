@@ -890,11 +890,10 @@ class Sources(GetSources):
                     meta_ids = database.loads(show_meta.get('meta_ids'))
                     if isinstance(meta_ids, dict) and meta_ids:
                         _append_alias(meta_ids.get('mal_title'))
-                    else:
-                        if not target_title:
-                            target_title = show_meta.get('name') or show_meta.get('ename')
-                        for key in ('name', 'ename', 'title_english', 'title_romaji'):
-                            _append_alias(show_meta.get(key))
+                    if not target_title:
+                        target_title = show_meta.get('name') or show_meta.get('ename')
+                    for key in ('name', 'ename', 'title_english', 'title_romaji'):
+                        _append_alias(show_meta.get(key))
             except Exception:
                 pass
             try:
@@ -974,10 +973,21 @@ class Sources(GetSources):
                             target_title, s_title, aliases=target_aliases, year=target_year
                         )
 
-        # Gate out derivative/unrelated sources (relevance <= 40) when high-confidence sources exist
+        # Gate out derivative/unrelated text-search sources (relevance <= 40) when high-confidence
+        # sources exist, while preserving ID-verified providers (SeaDex, TsukiHime, Torrentio)
+        # which remain ordered below Tier 0/1 exact matches by _get_relevance_tier().
+        def _is_id_based_source(item):
+            prov = str(item.get('provider') or '').strip().lower()
+            return prov in ('seadex', 'tsukihime', 'torrentio') or prov.startswith('tio (')
+
         has_high_relevance = any(x.get('relevance') is not None and x.get('relevance') >= 100 for x in sortedList)
         if has_high_relevance:
-            sortedList = [x for x in sortedList if x.get('relevance') is None or x.get('relevance') > 40]
+            sortedList = [
+                x for x in sortedList
+                if x.get('relevance') is None
+                or x.get('relevance') > 40
+                or _is_id_based_source(x)
+            ]
         after_rel_torrents = sum(1 for x in sortedList if 'torrent' in str(x.get('type', '')))
         top_torrent_titles = [
             str(x.get('release_title') or x.get('name') or '')[:80]
