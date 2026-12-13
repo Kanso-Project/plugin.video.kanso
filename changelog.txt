@@ -1,3 +1,12 @@
+Changelog v1.3.8.piers.1 (2026-12-13):
+- Automatic Hot-Update Menu Migrations:
+  - Updated SyncDatabase.check_database_version() to run _migrate_legacy_watchlist_menu() and _migrate_discover_and_year_season_menu() unconditionally (independent of DB SCHEMA_VERSION) and added a once-per-version pre-dispatch migration hook in default.py so hot-updated menus appear immediately on the first Home draw without re-enabling explicitly hidden items.
+- Kodi 22 Piers Dialog Polish:
+  - Coerced yesno_dialog() nolabel and yeslabel defaults to empty strings in kodi_dialogs.py to eliminate Kodi 22 Piers "Passing None where a string is expected" warnings when opening confirmation dialogs (e.g. Menu Customization).
+- By Year & Season Performance & Diagnostics:
+  - Removed duplicate mappings.db get_mapping_years() scan from AniListBrowser.get_seasons_catalog() and cached offline year counts in discover._resolve_years_catalog() keyed by mappings.db (st_mtime_ns, st_size).
+  - Added browse_year info logging showing source=live|offline, api, sort, format, page, and item count.
+
 Changelog v1.3.7.piers.1 (2026-12-13):
 - Search Menu Repair:
   - Fixed colliding dynamic string IDs (#30061-#30067) in Main.py that caused unrelated settings tooltips (e.g. Target RSS memory) to appear inside Main Menu -> Search.

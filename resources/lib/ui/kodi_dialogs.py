@@ -186,9 +186,9 @@ def textviewer_dialog(title, text):
     xbmcgui.Dialog().textviewer(s(title), s(text))
 
 
-def yesno_dialog(title, text, nolabel=None, yeslabel=None):
+def yesno_dialog(title, text, nolabel='', yeslabel=''):
     s = _ctrl().sanitize_dialog_text
-    return xbmcgui.Dialog().yesno(s(title), s(text), nolabel, yeslabel)
+    return xbmcgui.Dialog().yesno(s(title), s(text), s(nolabel or ''), s(yeslabel or ''))
 
 
 def yesnocustom_dialog(title, text, customlabel='', nolabel='', yeslabel='', autoclose=0, defaultbutton=0):
