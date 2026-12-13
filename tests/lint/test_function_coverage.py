@@ -110,6 +110,9 @@ class TestFunctionCoverage(unittest.TestCase):
 
     def test_coverage_computation_genuine(self):
         """Assert compute_coverage functions genuinely against real catalog and tracer."""
+        # Ensure all discovered source modules are loaded in this worker (pytest-xdist isolation)
+        self.test_100_percent_module_import_and_reference()
+
         tracer = ExecutionTracer(self.repo_root)
         tracer.start()
         try:
