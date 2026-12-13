@@ -306,54 +306,13 @@ def BROWSE_YEAR_SEASON(payload, params):
     except Exception as e:
         control.log(f"browse_year live API failed ({year_int}/{season_tok}): {e}", 'warning')
 
-    items = []
-    sort_label = discover_catalog.SORT_LABELS[sort_key]
-
     if live_items:
         control.log(
             f"browse_year {year_int}/{season_tok}: source=live api={control.getStr('browser.api')} "
             f"sort={sort_key} fmt={media_fmt!r} page={page} items={len(live_items)}",
             'info',
         )
-        if page == 1:
-            items.append(
-                utils.allocate_item(
-                    f"[COLOR skyblue][Sort: {sort_label}][/COLOR]",
-                    f"browse_year_sort/{year_int}/{season_tok}{qs}",
-                    False,
-                    False,
-                    [],
-                    'sort_select.png',
-                    {'plot': f"Change sort order for {season_tok.title()} {year_int}"},
-                )
-            )
-            if media_fmt:
-                clear_qs = _build_qs(sort=sort_key if sort_key != 'popular' else '')
-                items.append(
-                    utils.allocate_item(
-                        f"[COLOR skyblue][Clear Format: {discover_catalog.FORMAT_LABELS[media_fmt]}][/COLOR]",
-                        f"browse_year/{year_int}/{season_tok}{clear_qs}",
-                        True,
-                        False,
-                        [],
-                        'genres_&_tags.png',
-                        {'plot': f"Show all formats for {season_tok.title()} {year_int}"},
-                    )
-                )
-            else:
-                items.append(
-                    utils.allocate_item(
-                        "[COLOR skyblue][Filter Format: All / TV / Movie / OVA / ONA...][/COLOR]",
-                        f"browse_year_filter/{year_int}/{season_tok}{qs}",
-                        False,
-                        False,
-                        [],
-                        'genres_&_tags.png',
-                        {'plot': f"Filter {season_tok.title()} {year_int} releases by format"},
-                    )
-                )
-        items.extend(live_items)
-        control.draw_items(items, 'tvshows')
+        control.draw_items(live_items, 'tvshows')
         return
 
     # Automatic Offline Fallback: mappings.db
@@ -364,33 +323,7 @@ def BROWSE_YEAR_SEASON(payload, params):
         page=page,
         per_page=40,
     )
-    if page == 1:
-        if media_fmt:
-            clear_qs = _build_qs(sort=sort_key if sort_key != 'popular' else '')
-            items.append(
-                utils.allocate_item(
-                    f"[COLOR skyblue][Clear Format: {discover_catalog.FORMAT_LABELS[media_fmt]}][/COLOR]",
-                    f"browse_year/{year_int}/{season_tok}{clear_qs}",
-                    True,
-                    False,
-                    [],
-                    'genres_&_tags.png',
-                    {'plot': f"Show all formats for {season_tok.title()} {year_int}"},
-                )
-            )
-        elif rows:
-            items.append(
-                utils.allocate_item(
-                    "[COLOR skyblue][Filter Format: All / TV / Movie / OVA / ONA...][/COLOR]",
-                    f"browse_year_filter/{year_int}/{season_tok}{qs}",
-                    False,
-                    False,
-                    [],
-                    'genres_&_tags.png',
-                    {'plot': f"Filter {season_tok.title()} {year_int} releases by format"},
-                )
-            )
-    items.extend(utils.allocate_offline_mapping_items(rows))
+    items = list(utils.allocate_offline_mapping_items(rows))
     items.extend(BrowserBase.handle_paging(has_next, base_url, page))
     control.log(
         f"browse_year {year_int}/{season_tok}: source=offline api={control.getStr('browser.api')} "
@@ -596,22 +529,6 @@ def DISCOVER_RANDOM(payload, params):
 
 # ── Facet Views (Studio, Demographic, Theme, Source, Origin) ───────────────
 
-def _prepend_facet_sort_pill(items, page, facet_kind, facet_key, sort_key):
-    if page != 1:
-        return items
-    sort_label = discover_catalog.SORT_LABELS[sort_key]
-    pill = utils.allocate_item(
-        f"[COLOR skyblue][Sort: {sort_label}][/COLOR]",
-        f"discover_facet_sort/{facet_kind}/{urllib.parse.quote(str(facet_key), safe='')}",
-        False,
-        False,
-        [],
-        'sort_select.png',
-        {'plot': f"Change sort order (Currently: {sort_label})"},
-    )
-    return [pill] + list(items or [])
-
-
 @Route('discover_facet_sort/*')
 def DISCOVER_FACET_SORT(payload, params):
     parts = str(payload or '').strip('/').split('/', 1)
@@ -700,7 +617,7 @@ def DISCOVER_BY_STUDIO(payload, params):
     sort_key = _parse_sort(params, default='score')
     prefix = f"discover_studio/{studio_id}{_build_qs(sort=sort_key)}"
     raw = MetaBrowser.BROWSER.get_by_studio(studio_id, page=page, sort=sort_key, prefix=prefix) or []
-    control.draw_items(_prepend_facet_sort_pill(raw, page, 'studio', studio_id, sort_key), 'tvshows')
+    control.draw_items(raw, 'tvshows')
 
 
 @Route('discover_demographics')
@@ -727,7 +644,7 @@ def DISCOVER_BY_DEMOGRAPHIC(payload, params):
     sort_key = _parse_sort(params, default='score')
     prefix = f"discover_demographic/{slug}{_build_qs(sort=sort_key)}"
     raw = MetaBrowser.BROWSER.get_discover_by_demographic(slug, page=page, sort=sort_key, prefix=prefix) or []
-    control.draw_items(_prepend_facet_sort_pill(raw, page, 'demographic', slug, sort_key), 'tvshows')
+    control.draw_items(raw, 'tvshows')
 
 
 @Route('discover_themes')
@@ -788,7 +705,7 @@ def DISCOVER_BY_THEME(payload, params):
     encoded_key = urllib.parse.quote(raw_key, safe='')
     prefix = f"discover_theme/{encoded_key}{_build_qs(sort=sort_key)}"
     raw = MetaBrowser.BROWSER.get_discover_by_theme(raw_key, page=page, sort=sort_key, prefix=prefix) or []
-    control.draw_items(_prepend_facet_sort_pill(raw, page, 'theme', raw_key, sort_key), 'tvshows')
+    control.draw_items(raw, 'tvshows')
 
 
 @Route('discover_sources')
@@ -815,7 +732,7 @@ def DISCOVER_BY_SOURCE(payload, params):
     sort_key = _parse_sort(params, default='score')
     prefix = f"discover_source/{slug}{_build_qs(sort=sort_key)}"
     raw = MetaBrowser.BROWSER.get_discover_by_source(slug, page=page, sort=sort_key, prefix=prefix) or []
-    control.draw_items(_prepend_facet_sort_pill(raw, page, 'source', slug, sort_key), 'tvshows')
+    control.draw_items(raw, 'tvshows')
 
 
 @Route('discover_origins')
@@ -842,7 +759,7 @@ def DISCOVER_BY_ORIGIN(payload, params):
     sort_key = _parse_sort(params, default='score')
     prefix = f"discover_origin/{code}{_build_qs(sort=sort_key)}"
     raw = MetaBrowser.BROWSER.get_discover_by_origin(code, page=page, sort=sort_key, prefix=prefix) or []
-    control.draw_items(_prepend_facet_sort_pill(raw, page, 'origin', code, sort_key), 'tvshows')
+    control.draw_items(raw, 'tvshows')
 
 
 # ═══════════════════════════════════════════════════════════════════════════
