@@ -3478,3 +3478,72 @@ msgstr ""
 msgctxt "#30977"
 msgid "Open settings for the standalone Kanso Scraper Module (service.scraper.kanso) to enable or configure Torrent providers, Embed providers, CocoScrapers/Umbrella external integration, and the optional Local HTTP JSON API."
 msgstr ""
+
+msgctxt "#30490"
+msgid "AniList Watchlist"
+msgstr ""
+
+msgctxt "#30491"
+msgid "Kitsu Watchlist"
+msgstr ""
+
+msgctxt "#30492"
+msgid "MyAnimeList Watchlist"
+msgstr ""
+
+msgctxt "#30493"
+msgid "Simkl Watchlist"
+msgstr ""
+
+msgctxt "#30612"
+msgid "Scraper Results"
+msgstr ""
+
+msgctxt "#30613"
+msgid "Enable Scraper Result Filters"
+msgstr ""
+
+msgctxt "#30614"
+msgid "Show the interactive filter bar under the Source Select scraper results list so you can switch between Cached, Uncached, Embeds, and combined views (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30615"
+msgid "Show View Both (Cached & Embeds)"
+msgstr ""
+
+msgctxt "#30616"
+msgid "Display the default View Both (Cached Torrents & Embeds) filter button in Source Select. Excludes uncached torrents (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30617"
+msgid "Show View Both (Including Uncached)"
+msgstr ""
+
+msgctxt "#30618"
+msgid "Display the View Both (Including Uncached) filter button in Source Select to show cached torrents, uncached torrents, and embeds together. Automatically hidden when Scrape Uncached Sources is disabled (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30619"
+msgid "Show View Cached"
+msgstr ""
+
+msgctxt "#30620"
+msgid "Display the View Cached filter button in Source Select to show only cached torrents and instant cloud/local/hoster sources (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30621"
+msgid "Show View Uncached"
+msgstr ""
+
+msgctxt "#30622"
+msgid "Display the View Uncached filter button in Source Select to show only uncached torrent sources. Automatically hidden when Scrape Uncached Sources is disabled (Default: Enabled)."
+msgstr ""
+
+msgctxt "#30623"
+msgid "Show View Embeds"
+msgstr ""
+
+msgctxt "#30624"
+msgid "Display the View Embeds filter button in Source Select to show only web embed and direct stream sources (Default: Enabled)."
+msgstr ""
+

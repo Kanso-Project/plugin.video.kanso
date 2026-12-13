@@ -323,6 +323,12 @@ SORT_AND_FILTER_SETTING_IDS = {
     "general.release_group.tiebreak",
     "general.release_group.select_excluded",
     "general.release_group.excluded",
+    "source_select.filters.enabled",
+    "source_select.filter.both",
+    "source_select.filter.both_uncached",
+    "source_select.filter.cached",
+    "source_select.filter.uncached",
+    "source_select.filter.embeds",
     "sort_filter.reset_category",
 }
 
@@ -825,8 +831,8 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         across plugin.video.kanso, service.kanso, and service.subtitles.kanso,
         ensuring 0 omitted settings.
         """
-        self.assertEqual(len(self.declared_settings), 544, f"Expected 544 declared settings, got {len(self.declared_settings)}")
-        self.assertEqual(len(TESTED_SETTING_IDS), 544, f"Expected 544 tested settings in registry, got {len(TESTED_SETTING_IDS)}")
+        self.assertEqual(len(self.declared_settings), 550, f"Expected 550 declared settings, got {len(self.declared_settings)}")
+        self.assertEqual(len(TESTED_SETTING_IDS), 550, f"Expected 550 tested settings in registry, got {len(TESTED_SETTING_IDS)}")
         self.assertEqual(
             set(self.declared_settings.keys()), TESTED_SETTING_IDS,
             "TESTED_SETTING_IDS does not match declared_settings across plugin + service + subtitles + scraper settings.xml"
@@ -839,7 +845,7 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         self.assertEqual(len(CACHE_SETTING_IDS), 16)
         self.assertEqual(len(PLAYBACK_SETTING_IDS), 47)
         self.assertEqual(len(SUBTITLES_SETTING_IDS), 38)
-        self.assertEqual(len(SORT_AND_FILTER_SETTING_IDS), 48)
+        self.assertEqual(len(SORT_AND_FILTER_SETTING_IDS), 54)
         self.assertEqual(len(ACCOUNTS_SETTING_IDS), 42)
         self.assertEqual(len(WATCHLIST_SETTING_IDS), 38)
         self.assertEqual(len(MENU_CUSTOMIZATION_SETTING_IDS), 73)
@@ -1550,7 +1556,7 @@ class TestAllSettingsOutcomes(unittest.TestCase):
 
         # Verify clean_settings.get_active_setting_ids() keeps all declared settings (including legacy keys)
         active_ids = clean_settings.get_active_setting_ids(self.settings_xml_path)
-        self.assertEqual(len(active_ids), 416)
+        self.assertEqual(len(active_ids), 422)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.service_settings_xml_path)), 62)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.subtitle_settings_xml_path)), 29)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.scraper_settings_xml_path)), 37)

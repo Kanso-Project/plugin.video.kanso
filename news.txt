@@ -1,4 +1,18 @@
 ========================
+[B]KANSO v1.3.6[/B]
+Watchlist Menus & Source Filters
+========================
+
+v1.3.6 Highlights:
+  * Individual AniList, Kitsu, MyAnimeList & Simkl Watchlist icons
+    can now be moved or hidden in Settings > Menu Customization
+  * New 5-mode filter bar under Source Select results defaulting
+    to View Both (Cached Torrents & Embeds)
+  * New Settings > Sort & Filter > Scraper Results subgroup to
+    disable filters or hide specific filter groupings
+  * Respects Scrape Uncached Sources strictly across all views
+
+========================
 [B]KANSO v1.3.5[/B]
 Exact Batch Pack Episode Sizes
 ========================
