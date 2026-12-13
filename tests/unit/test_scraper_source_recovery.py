@@ -2,7 +2,7 @@
 """Regression tests for scraper source recovery, ID-based relevance gating, and load-failure-only fallbacks."""
 
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from resources.lib.pages import Sources, gogoanime, hianime, seadex
 from resources.lib.ui import control, database, domains, player, source_utils
@@ -469,6 +469,137 @@ class TestScraperSourceRecovery(unittest.TestCase):
         self.assertEqual(control.playerWindow.getProperty('kanso.failover_attempts_8917_7'), '1')
         self.assertEqual(events2[0], 'stop_2')
         self.assertIn('play/8917/7?resume=225&auto_resume=1', events2[1])
+
+    def test_anitaku_animestream_search_and_base64_mirror_extraction(self):
+        """GogoAnime/Anitaku parses WordPress Animestream (?s=, div.bsx, div.eplister, base64 select/button/iframe)."""
+        import base64
+        src = gogoanime.Sources()
+        iframe_mp = '<iframe src="https://megaplays.se/stream/mal/61967/11/sub"></iframe>'
+        iframe_mu = '<iframe src="https://megaup.live/e/abc123"></iframe>'
+        b64_mp = base64.b64encode(iframe_mp.encode()).decode()
+        b64_mu = base64.b64encode(iframe_mu.encode()).decode()
+
+        search_html = (
+            '<div class="listupd"><div class="bsx">'
+            '<a href="https://anitaku.com.ro/black-clover-season-2/" title="Black Clover Season 2">Black Clover Season 2</a>'
+            '</div></div>'
+        )
+        ep_html = (
+            '<select name="mirror">'
+            '<option value="">Select Video Server</option>'
+            f'<option value="{b64_mp}">Ultra Fast Server</option>'
+            f'<option value="{b64_mu}">Standard Server</option>'
+            '</select>'
+        )
+
+        def fake_send(url, headers=None):
+            if '?s=' in url:
+                return search_html
+            if 'black-clover-season-2-episode-11' in url:
+                return ep_html
+            return ''
+
+        with patch.object(domains, 'get_healthy_mirrors', return_value=['https://anitaku.com.ro/']), \
+             patch.object(domains, 'get_domain', return_value='https://anitaku.com.ro/'), \
+             patch('resources.lib.pages.gogoanime.database.get_show', return_value={'kodi_meta': '{"name": "Black Clover Season 2"}'}), \
+             patch('resources.lib.pages.gogoanime.database.get', side_effect=lambda fn, ttl, *a, **kw: fn(*a, **kw)), \
+             patch.object(src, 'embeds', return_value=['megacloud', 'vidcdn']), \
+             patch.object(src, '_send_request', side_effect=fake_send):
+            results = src.get_sources(61967, 11)
+
+        urls = [r['hash'] for r in results]
+        self.assertIn('https://megaplays.se/stream/mal/61967/11/sub', urls)
+        self.assertIn('https://megaup.live/e/abc123', urls)
+
+        # Negative / fallback cases: button.server-item + direct iframe + invalid base64
+        btn_html = f'<button class="server-item" data-value="{b64_mp}" aria-label="HD">HD</button>'
+        btn_servers = src._extract_episode_servers(btn_html)
+        self.assertEqual(btn_servers[0][2], 'https://megaplays.se/stream/mal/61967/11/sub')
+        self.assertEqual(src._decode_iframe_payload('!!!not-base64!!!'), '')
+        direct_html = '<div class="player-embed"><iframe src="//megaplay.buzz/stream/s-2/123/sub"></iframe></div>'
+        self.assertEqual(src._extract_episode_servers(direct_html)[0][2], 'https://megaplay.buzz/stream/s-2/123/sub')
+
+    def test_megaplay_mp_cfg_extraction_and_anikoto_fallback_referer(self):
+        """megaplay_extractor parses window.MP_CFG (megaplays.se) and anikoto falls back with anitaku.com.ro Referer."""
+        from resources.lib.ui import megaplay_extractor
+        from resources.lib.pages import anikoto
+
+        megaplay_extractor.clear_dead_megaplay_cache()
+        fake_html = (
+            '<script>window.MP_CFG = {"qualities":{"1080p":"tok1080","720p":"tok720"},'
+            '"proxyBase":"https://megaplays.se/api/playlist.php?t=",'
+            '"subs":[{"url":"https://megaplays.se/api/subtitle.php?t=sub1","label":"English","default":true}]};</script>'
+        )
+        fake_resp = MagicMock(status_code=200, text=fake_html)
+        with patch('resources.lib.ui.megaplay_extractor.client.get', return_value=fake_resp):
+            data = megaplay_extractor.extract_megaplay_sources(
+                'https://megaplays.se/stream/mal/61967/11/sub',
+                referer='https://anitaku.com.ro/',
+            )
+        self.assertIsNotNone(data)
+        self.assertEqual(data['sources'][0]['file'], 'https://megaplays.se/api/playlist.php?t=tok1080')
+        self.assertEqual(data['tracks'][0]['file'], 'https://megaplays.se/api/subtitle.php?t=sub1')
+
+        # Negative case: missing/invalid MP_CFG returns None
+        self.assertIsNone(megaplay_extractor._extract_mp_cfg_sources('<html>no cfg</html>', 'https://megaplays.se/'))
+        self.assertIsNone(megaplay_extractor._extract_mp_cfg_sources('window.MP_CFG = {"qualities":{}};', 'https://megaplays.se/'))
+
+        # Anikoto fallback passes anitaku.com.ro Referer to megaplays.se when megaplay.buzz fails
+        called = []
+
+        def fake_extract(embed_url, referer=None):
+            called.append((embed_url, referer))
+            if 'megaplay.buzz' in embed_url:
+                return None
+            return {'sources': [{'file': 'https://megaplays.se/api/playlist.php?t=tok1080'}], 'tracks': []}
+
+        src = anikoto.Sources()
+        control.setInt('general.source', 1)  # sub only
+        try:
+            with patch('resources.lib.pages.anikoto.database.get_show', return_value={'kodi_meta': '{"name": "Black Clover"}'}), \
+                 patch('resources.lib.pages.anikoto.extract_megaplay_sources', side_effect=fake_extract), \
+                 patch.object(src, '_get_request', return_value=''):
+                res = src.get_sources(61967, 11)
+        finally:
+            control.setInt('general.source', 0)
+
+        self.assertEqual(len(res), 1)
+        self.assertEqual(called[0], ('https://megaplay.buzz/stream/mal/61967/11/sub', 'https://anikoto.me/'))
+        self.assertEqual(called[1], ('https://megaplays.se/stream/mal/61967/11/sub', 'https://anitaku.com.ro/'))
+
+    def test_domains_legacy_migration_and_seadex_rescrape_cache_fallback(self):
+        """Legacy gogoanime/anikoto profile caches migrate cleanly and SeaDex falls back to cache on rescrape failure."""
+        from resources.lib.pages import seadex
+
+        migrated = domains._normalize_legacy_domains({
+            'gogoanime': 'https://gogoanime.me/',
+            'gogoanime_mirrors': ['https://gogoanime.me/', 'https://anitaku.bz/'],
+            'anikoto': 'https://anikoto.com/',
+        })
+        self.assertEqual(migrated['gogoanime'], 'https://anitaku.com.ro/')
+        self.assertEqual(migrated['gogoanime_mirrors'], ['https://anitaku.com.ro/'])
+        self.assertEqual(migrated['anikoto'], 'https://anikoto.me/')
+
+        # SeaDex logs warning on failed API response and falls back to cached DB entry on rescrape=True
+        sd = seadex.Sources()
+        bad_resp = MagicMock(ok=False, status_code=429)
+        with patch('resources.lib.pages.seadex.client.get', return_value=bad_resp), \
+             patch('resources.lib.pages.seadex.control.log') as mock_log:
+            self.assertIsNone(sd._fetch_torrents(20))
+        self.assertTrue(any('status=429' in str(c.args[0]) for c in mock_log.call_args_list))
+
+        cached_torrents = [{
+            'info_hash': 'a' * 40,
+            'name': 'Show [BD 1080p]',
+            'best': True,
+            'files': [('Show - 01.mkv', 500_000_000)],
+        }]
+        with patch.object(sd, '_get_anilist_id', return_value=20), \
+             patch.object(sd, '_fetch_torrents', return_value=None), \
+             patch('resources.lib.pages.seadex.database.get', return_value=cached_torrents) as mock_db_get, \
+             patch('resources.lib.pages.seadex.Debrid.torrentCacheCheck', return_value=([], [])):
+            sd.get_sources('Show', 20, 1, 'Finished Airing', 'episode', rescrape=True)
+        mock_db_get.assert_called_once()
 
 
 if __name__ == '__main__':

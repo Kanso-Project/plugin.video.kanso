@@ -100,9 +100,15 @@ class Sources(BrowserBase):
             timeout=15,
         )
         if not response or not response.ok:
+            status = getattr(response, 'status_code', None) if response is not None else None
+            control.log(
+                f'SeaDex: API fetch failed for alID={anilist_id} (status={status})',
+                'warning',
+            )
             return None
         payload = response.json(default=None)
         if not isinstance(payload, dict):
+            control.log(f'SeaDex: API returned non-JSON payload for alID={anilist_id}', 'warning')
             return None
         items = payload.get('items') or []
         torrents = []
@@ -218,7 +224,12 @@ class Sources(BrowserBase):
         anilist_id = self._get_anilist_id(mal_id)
         if not anilist_id or _should_abort_scrape():
             return empty
-        torrents = self._fetch_torrents(anilist_id) if rescrape else database.get(self._fetch_torrents, 24, anilist_id)
+        if rescrape:
+            torrents = self._fetch_torrents(anilist_id)
+            if torrents is None:
+                torrents = database.get(self._fetch_torrents, 24, anilist_id)
+        else:
+            torrents = database.get(self._fetch_torrents, 24, anilist_id)
         if not torrents or _should_abort_scrape():
             return empty
 

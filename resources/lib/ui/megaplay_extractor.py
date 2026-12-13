@@ -97,9 +97,55 @@ def decrypt_megaplay_source(enc_data):
     return data.get('file') if isinstance(data, dict) else None
 
 
+def _extract_mp_cfg_sources(html_text, embed_url):
+    """Extract HLS playlist + subtitle tracks from window.MP_CFG (megaplays.se player)."""
+    m_cfg = re.search(r'window\.MP_CFG\s*=\s*(\{.*?\});', html_text, re.S)
+    if not m_cfg:
+        return None
+    cfg = control.loads_json(m_cfg.group(1), default=None)
+    if not isinstance(cfg, dict):
+        return None
+    qualities = cfg.get('qualities')
+    if not isinstance(qualities, dict) or not qualities:
+        return None
+    proxy_base = str(cfg.get('proxyBase') or '').strip()
+    if not proxy_base:
+        parsed = urllib.parse.urlparse(embed_url)
+        origin = f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme and parsed.netloc else ''
+        proxy_base = f"{origin}/api/playlist.php?t=" if origin else ''
+    if not proxy_base:
+        return None
+
+    chosen_token = ''
+    for pref in ('1080p', '720p', '480p', '360p'):
+        tok = str(qualities.get(pref) or '').strip()
+        if tok:
+            chosen_token = tok
+            break
+    if not chosen_token:
+        for tok in qualities.values():
+            if str(tok or '').strip():
+                chosen_token = str(tok).strip()
+                break
+    if not chosen_token:
+        return None
+
+    file_url = chosen_token if chosen_token.startswith('http') else f"{proxy_base}{chosen_token}"
+    tracks = []
+    for sub in cfg.get('subs') or []:
+        if isinstance(sub, dict) and sub.get('url'):
+            tracks.append({
+                'kind': 'captions',
+                'file': str(sub['url']).strip(),
+                'label': str(sub.get('label') or 'English').strip(),
+                'default': bool(sub.get('default')),
+            })
+    return {'sources': [{'file': file_url}], 'tracks': tracks}
+
+
 def extract_megaplay_sources(embed_url, referer=None):
     """
-    Extract stream data from megaplay.buzz embed URLs (Anikoto API).
+    Extract stream data from MegaPlay embed URLs (megaplay.buzz API or megaplays.se MP_CFG).
 
     Returns dict with sources, tracks, intro, outro — or None on failure.
     """
@@ -107,7 +153,7 @@ def extract_megaplay_sources(embed_url, referer=None):
         control.log(f"MegaPlay: Skipping negative-cached series URL: {embed_url}", level='debug')
         return None
 
-    referer = referer or 'https://anikototv.to/'
+    referer = referer or 'https://anikoto.me/'
     user_agent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'
 
     try:
@@ -118,6 +164,10 @@ def extract_megaplay_sources(embed_url, referer=None):
         response = client.get(embed_url, headers=headers, timeout=10)
         if not response or not response.text:
             return None
+
+        mp_cfg = _extract_mp_cfg_sources(response.text, embed_url)
+        if mp_cfg:
+            return mp_cfg
 
         match = re.search(
             r'id="megaplay-player"[^>]*data-id="(\d+)"',

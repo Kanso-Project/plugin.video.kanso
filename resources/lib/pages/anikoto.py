@@ -7,9 +7,11 @@ from resources.lib.ui.megaplay_extractor import extract_megaplay_sources
 
 
 class Sources(BrowserBase):
-    _BASE_URL = domains.get_domain('anikoto', 'https://anikoto.com/')
+    _BASE_URL = domains.get_domain('anikoto', 'https://anikoto.me/')
     _MEGAPLAY_MAL = 'https://megaplay.buzz/stream/mal/{0}/{1}/{2}'
-    _REFERER = 'https://anikototv.to/'
+    _MEGAPLAY_ALT_MAL = 'https://megaplays.se/stream/mal/{0}/{1}/{2}'
+    _REFERER = 'https://anikoto.me/'
+    _ALT_REFERER = 'https://anitaku.com.ro/'
 
     def get_sources(self, mal_id, episode):
         control.log(f"Anikoto: Getting sources for MAL ID {mal_id}, Episode {episode}", level='info')
@@ -50,6 +52,9 @@ class Sources(BrowserBase):
         for lang in langs:
             embed_url = self._MEGAPLAY_MAL.format(mal_id, ep_num, lang)
             source = self._build_source(embed_url, title, ep_num, lang)
+            if not source and self._MEGAPLAY_ALT_MAL:
+                alt_url = self._MEGAPLAY_ALT_MAL.format(mal_id, ep_num, lang)
+                source = self._build_source(alt_url, title, ep_num, lang)
             if source:
                 all_results.append(source)
 
@@ -63,7 +68,8 @@ class Sources(BrowserBase):
 
     def _build_source(self, embed_url, title, episode, lang):
         try:
-            res = extract_megaplay_sources(embed_url, self._REFERER)
+            ref = self._ALT_REFERER if 'megaplays.se' in str(embed_url or '').lower() else self._REFERER
+            res = extract_megaplay_sources(embed_url, ref)
             if not res or not res.get('sources'):
                 control.log(f"Anikoto: No stream for {embed_url}", level='info')
                 return None

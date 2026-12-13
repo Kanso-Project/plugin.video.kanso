@@ -284,13 +284,17 @@ class TestAnimePaheMirrorFallbackAndFlareSolverr(unittest.TestCase):
         src = animepahe.Sources()
         called_urls = []
 
+        # Broken translate.goog proxy must never be in candidate base URLs
+        self.assertFalse(any('translate.goog' in u for u in src._candidate_base_urls()))
+
         def _fake_query(api_url, headers, query_title):
             called_urls.append(api_url)
             if 'animepahe.pw' in api_url:
                 return None, False
             return [{'title': 'Bleach', 'year': 2004, 'session': 'sess-123'}], True
 
-        with patch.object(src, '_collect_search_titles', return_value=(['Bleach'], {})), \
+        with patch.object(domains, 'get_healthy_mirrors', return_value=['https://animepahe.pw/', 'https://animepahe.mirror.test/']), \
+             patch.object(src, '_collect_search_titles', return_value=(['Bleach'], {})), \
              patch.object(src, '_resolve_session_from_malsync', return_value=None), \
              patch.object(src, '_query_search_api', side_effect=_fake_query), \
              patch.object(src, '_process_ap', return_value=[{'provider': 'animepahe', 'hash': 'ok'}]):
@@ -299,6 +303,7 @@ class TestAnimePaheMirrorFallbackAndFlareSolverr(unittest.TestCase):
         self.assertEqual(len(results), 1)
         self.assertGreaterEqual(len(called_urls), 2)
         self.assertIn('animepahe.pw', called_urls[0])
+        self.assertIn('animepahe.mirror.test', called_urls[1])
         self.assertFalse(domains.is_mirror_healthy('https://animepahe.pw/'))
 
     def test_client_request_attempts_flaresolverr_on_animepahe_cf_403_when_enabled(self):
