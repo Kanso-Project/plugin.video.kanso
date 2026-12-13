@@ -911,7 +911,8 @@ __register_extractor(["https://megacloud.tv/embed-2/",
 def __extract_megaplay(url, page_content, referer=None):
     try:
         from resources.lib.ui.megaplay_extractor import extract_megaplay_sources
-        res = extract_megaplay_sources(url, referer or 'https://anikototv.to/')
+        default_ref = 'https://anitaku.com.ro/' if 'megaplays.se' in str(url or '').lower() else 'https://anikoto.me/'
+        res = extract_megaplay_sources(url, referer or default_ref)
         if res and res.get('sources'):
             srclink = res['sources'][0].get('file', '')
             if srclink:
@@ -925,5 +926,6 @@ def __extract_megaplay(url, page_content, referer=None):
     return
 
 
-__register_extractor(["https://megaplay.buzz/"],
+__register_extractor(["https://megaplay.buzz/",
+                      "https://megaplays.se/"],
                      __extract_megaplay)

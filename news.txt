@@ -1,5 +1,19 @@
 ========================
-[B]KANSO v1.3.2.omega.1[/B]
+[B]KANSO v1.3.3[/B]
+Verified Mirrors & MegaPlay Fix
+========================
+
+v1.3.3 Highlights:
+  * Replaced dead GogoAnime mirrors with live-verified anitaku.com.ro
+    and added WordPress Animestream search & base64 mirror parsing
+  * Added megaplays.se window.MP_CFG HLS + subtitle extraction and
+    registered megaplays.se in embed_extractor / AniKoto fallback
+  * Updated AniKoto domains to live anikoto.me / .net / anikototv.bz
+  * Removed broken animepahe-pw.translate.goog proxy fallback
+  * SeaDex now logs API failures and falls back to cache on rescrape
+
+========================
+[B]KANSO v1.3.2[/B]
 Stall Reload & Failover Hardening
 ========================
 
