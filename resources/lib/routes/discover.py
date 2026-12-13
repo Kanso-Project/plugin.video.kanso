@@ -529,12 +529,50 @@ def DISCOVER_RANDOM(payload, params):
 
 # ── Facet Views (Studio, Demographic, Theme, Source, Origin) ───────────────
 
+_FACET_PARENT_MENUS = {
+    'studios': 'discover_studios',
+    'demographics': 'discover_demographics',
+    'themes': 'discover_themes',
+    'themes_all': 'discover_themes_all',
+    'sources': 'discover_sources',
+    'origins': 'discover_origins',
+}
+
+
+def _facet_sort_menu_item(menu_slug, sort_key, query=''):
+    sort_label = discover_catalog.SORT_LABELS[sort_key]
+    qs = _build_qs(q=query)
+    return utils.allocate_item(
+        f"[COLOR skyblue][Sort: {sort_label}][/COLOR]",
+        f"discover_facet_sort/{menu_slug}{qs}",
+        False,
+        False,
+        [],
+        'sort_select.png',
+        {'plot': f"Change anime sort order before entering a list (Currently: {sort_label})"},
+    )
+
+
 @Route('discover_facet_sort/*')
 def DISCOVER_FACET_SORT(payload, params):
-    parts = str(payload or '').strip('/').split('/', 1)
-    if len(parts) < 2:
+    parts = [p for p in str(payload or '').strip('/').split('/', 1) if p]
+    if not parts:
         return
     facet_kind = parts[0].strip().lower()
+    options = [label for _k, label in discover_catalog.SORT_OPTIONS]
+
+    if len(parts) == 1 and facet_kind in _FACET_PARENT_MENUS:
+        choice = control.select_dialog(f"{control.ADDON_NAME}: Sort Order", options)
+        if choice < 0 or choice >= len(discover_catalog.SORT_OPTIONS):
+            return
+        sort_key = discover_catalog.SORT_OPTIONS[choice][0]
+        query = str((params or {}).get('q', '') or '').strip()
+        qs = _build_qs(q=query, sort=sort_key if sort_key != 'score' else '')
+        control.execute(f"Container.Update({control.addon_url(_FACET_PARENT_MENUS[facet_kind] + qs)})")
+        return
+
+    if len(parts) < 2:
+        return
     facet_key = parts[1].strip()
     route_map = {
         'studio': 'discover_studio',
@@ -546,7 +584,6 @@ def DISCOVER_FACET_SORT(payload, params):
     target_prefix = route_map.get(facet_kind)
     if not target_prefix:
         return
-    options = [label for _k, label in discover_catalog.SORT_OPTIONS]
     choice = control.select_dialog(f"{control.ADDON_NAME}: Sort Order", options)
     if choice < 0 or choice >= len(discover_catalog.SORT_OPTIONS):
         return
@@ -559,13 +596,16 @@ def DISCOVER_FACET_SORT(payload, params):
 def DISCOVER_STUDIOS(payload, params):
     page = _parse_page(params)
     query = str((params or {}).get('q', '') or '').strip()
+    sort_key = _parse_sort(params, default='score')
+    sort_qs = _build_qs(sort=sort_key if sort_key != 'score' else '')
     studios, has_next = MetaBrowser.BROWSER.get_studios_list(page=page, query=query or None)
     items = []
     if page == 1:
+        items.append(_facet_sort_menu_item('studios', sort_key, query=query))
         items.append(
             utils.allocate_item(
                 f"[COLOR skyblue][{control.lang(30952)}][/COLOR]",
-                'discover_studio_search',
+                f"discover_studio_search{sort_qs}",
                 False,
                 False,
                 [],
@@ -588,7 +628,7 @@ def DISCOVER_STUDIOS(payload, params):
         items.append(
             utils.allocate_item(
                 f"{name}{suffix}",
-                f"discover_studio/{st['id']}",
+                f"discover_studio/{st['id']}{sort_qs}",
                 True,
                 False,
                 [],
@@ -596,7 +636,7 @@ def DISCOVER_STUDIOS(payload, params):
                 {'plot': f"Browse anime produced by {name}"},
             )
         )
-    base_url = f"discover_studios{_build_qs(q=query)}"
+    base_url = f"discover_studios{_build_qs(q=query, sort=sort_key if sort_key != 'score' else '')}"
     items.extend(BrowserBase.handle_paging(has_next, base_url, page))
     control.draw_items(items, _menu_view_type())
 
@@ -606,7 +646,8 @@ def DISCOVER_STUDIO_SEARCH(payload, params):
     query = control.keyboard(control.lang(30952))
     if not query:
         return
-    qs = _build_qs(q=query.strip())
+    sort_key = _parse_sort(params, default='score')
+    qs = _build_qs(q=query.strip(), sort=sort_key if sort_key != 'score' else '')
     control.execute(f"Container.Update({control.addon_url('discover_studios' + qs)})")
 
 
@@ -622,10 +663,13 @@ def DISCOVER_BY_STUDIO(payload, params):
 
 @Route('discover_demographics')
 def DISCOVER_DEMOGRAPHICS(payload, params):
-    items = [
+    sort_key = _parse_sort(params, default='score')
+    sort_qs = _build_qs(sort=sort_key if sort_key != 'score' else '')
+    items = [_facet_sort_menu_item('demographics', sort_key)]
+    items.extend(
         utils.allocate_item(
             label,
-            f"discover_demographic/{slug}",
+            f"discover_demographic/{slug}{sort_qs}",
             True,
             False,
             [],
@@ -633,7 +677,7 @@ def DISCOVER_DEMOGRAPHICS(payload, params):
             {'plot': desc},
         )
         for slug, label, _mal_id, _al_tag, desc in discover_catalog.DEMOGRAPHICS
-    ]
+    )
     control.draw_items(items, _menu_view_type())
 
 
@@ -649,22 +693,25 @@ def DISCOVER_BY_DEMOGRAPHIC(payload, params):
 
 @Route('discover_themes')
 def DISCOVER_THEMES(payload, params):
+    sort_key = _parse_sort(params, default='score')
+    sort_qs = _build_qs(sort=sort_key if sort_key != 'score' else '')
     items = [
+        _facet_sort_menu_item('themes', sort_key),
         utils.allocate_item(
             f"[COLOR skyblue][{control.lang(30951)}][/COLOR]",
-            'discover_themes_all',
+            f"discover_themes_all{sort_qs}",
             True,
             False,
             [],
             'genres_&_tags.png',
             {'plot': 'Explore the complete live directory of themes and tags'},
-        )
+        ),
     ]
     for slug, label, _mal_id, _al_tag, desc in discover_catalog.CURATED_THEMES:
         items.append(
             utils.allocate_item(
                 label,
-                f"discover_theme/{slug}",
+                f"discover_theme/{slug}{sort_qs}",
                 True,
                 False,
                 [],
@@ -677,8 +724,10 @@ def DISCOVER_THEMES(payload, params):
 
 @Route('discover_themes_all')
 def DISCOVER_THEMES_ALL(payload, params):
+    sort_key = _parse_sort(params, default='score')
+    sort_qs = _build_qs(sort=sort_key if sort_key != 'score' else '')
     all_themes = MetaBrowser.BROWSER.get_all_themes() or []
-    items = []
+    items = [_facet_sort_menu_item('themes_all', sort_key)]
     for t in all_themes:
         cnt = t.get('count') or 0
         label = f"{t['name']} ({cnt:,})" if cnt else t['name']
@@ -686,7 +735,7 @@ def DISCOVER_THEMES_ALL(payload, params):
         items.append(
             utils.allocate_item(
                 label,
-                f"discover_theme/{encoded_key}",
+                f"discover_theme/{encoded_key}{sort_qs}",
                 True,
                 False,
                 [],
@@ -710,10 +759,13 @@ def DISCOVER_BY_THEME(payload, params):
 
 @Route('discover_sources')
 def DISCOVER_SOURCES(payload, params):
-    items = [
+    sort_key = _parse_sort(params, default='score')
+    sort_qs = _build_qs(sort=sort_key if sort_key != 'score' else '')
+    items = [_facet_sort_menu_item('sources', sort_key)]
+    items.extend(
         utils.allocate_item(
             label,
-            f"discover_source/{slug}",
+            f"discover_source/{slug}{sort_qs}",
             True,
             False,
             [],
@@ -721,7 +773,7 @@ def DISCOVER_SOURCES(payload, params):
             {'plot': desc},
         )
         for slug, label, _mal_src, _al_src, desc in discover_catalog.SOURCES
-    ]
+    )
     control.draw_items(items, _menu_view_type())
 
 
@@ -737,10 +789,13 @@ def DISCOVER_BY_SOURCE(payload, params):
 
 @Route('discover_origins')
 def DISCOVER_ORIGINS(payload, params):
-    items = [
+    sort_key = _parse_sort(params, default='score')
+    sort_qs = _build_qs(sort=sort_key if sort_key != 'score' else '')
+    items = [_facet_sort_menu_item('origins', sort_key)]
+    items.extend(
         utils.allocate_item(
             label,
-            f"discover_origin/{code}",
+            f"discover_origin/{code}{sort_qs}",
             True,
             False,
             [],
@@ -748,7 +803,7 @@ def DISCOVER_ORIGINS(payload, params):
             {'plot': desc},
         )
         for code, label, desc in discover_catalog.ORIGINS
-    ]
+    )
     control.draw_items(items, _menu_view_type())
 
 
