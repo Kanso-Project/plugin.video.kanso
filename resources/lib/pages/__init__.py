@@ -439,7 +439,7 @@ class Sources(GetSources):
             if not all_sources:
                 all_sources = {'cached': [], 'uncached': []}
             cached_list = all_sources.get('cached', [])
-            uncached_list = all_sources.get('uncached', [])
+            uncached_list = all_sources.get('uncached', []) if control.getBool('show.uncached') else []
             source_count = len(cached_list) + len(uncached_list)
             if cached_list or uncached_list:
                 circuit_breaker.record_success(provider, category='torrent')

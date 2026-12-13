@@ -871,9 +871,17 @@ def _collect_category_menu_items(menu_items_key, settings_key, extra_key_suffix)
         return fn([])
 
     # Map available generators for dynamic and fixed menu items
+    _watchlist_flavor_map = (
+        ('watchlist_anilist', 'anilist'),
+        ('watchlist_kitsu', 'kitsu'),
+        ('watchlist_mal', 'mal'),
+        ('watchlist_simkl', 'simkl'),
+    )
     items_by_id = {}
     if menu_items_key == 'main':
         items_by_id['watchlist'] = lambda: add_watchlist([])
+        for _wl_id, _wl_flavor in _watchlist_flavor_map:
+            items_by_id[_wl_id] = lambda fl=_wl_flavor: add_watchlist([], flavor_name=fl)
 
     items_by_id['last_watched%s' % extra_key_suffix] = lambda: _call_lazy_helper(
         'resources.lib.routes.history', 'add_last_watched'
@@ -922,8 +930,14 @@ def _collect_category_menu_items(menu_items_key, settings_key, extra_key_suffix)
                     _append_resolved(resolved)
             return enabled_items
         else:
-            # Legacy default mode: watchlist at top (if active), followed by default order
-            _append_resolved(items_by_id['watchlist']())
+            # Legacy default mode: watchlists at top (if active), followed by default order
+            _wl_ids = tuple(w[0] for w in _watchlist_flavor_map)
+            if any(w in enabled_ids for w in _wl_ids):
+                for _wl_id in _wl_ids:
+                    if _wl_id in enabled_ids:
+                        _append_resolved(items_by_id[_wl_id]())
+            else:
+                _append_resolved(items_by_id['watchlist']())
             for item_id in ('last_watched', 'watch_history', 'next_up', 'my_cloud'):
                 if item_id in enabled_ids and item_id in items_by_id:
                     _append_resolved(items_by_id[item_id]())

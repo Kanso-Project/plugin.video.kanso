@@ -222,10 +222,12 @@ def CONTEXT_MENU(payload, params):
     return control.exit_code()
 
 
-def add_watchlist(items):
+def add_watchlist(items, flavor_name=None):
     flavors = WatchlistFlavor.get_enabled_watchlists()
     if flavors:
         for flavor in flavors:
+            if flavor_name and flavor.flavor_name != flavor_name:
+                continue
             label = f"{flavor.username}'s {flavor.title}" if flavor.username else f"{flavor.title} Watchlist"
             items.append((label, f"watchlist/{flavor.flavor_name}", flavor.image, {}))
     return items

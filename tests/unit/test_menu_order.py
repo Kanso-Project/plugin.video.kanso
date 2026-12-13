@@ -31,10 +31,11 @@ class TestMenuOrder(unittest.TestCase):
         control.clearGlobalProp('kanso.menu.needs_refresh')
 
     def test_default_menu_items_structure(self):
-        """Verify DEFAULT_MENU_ITEMS contains 24 distinct items and valid metadata."""
-        self.assertEqual(len(menu_order.DEFAULT_MENU_ITEMS), 24)
-        self.assertEqual(len(menu_order.DEFAULT_ORDER), 24)
-        self.assertEqual(len(set(menu_order.DEFAULT_ORDER)), 24)
+        """Verify DEFAULT_MENU_ITEMS contains 27 distinct items (including 4 individual watchlists) and valid metadata."""
+        self.assertEqual(len(menu_order.DEFAULT_MENU_ITEMS), 27)
+        self.assertEqual(len(menu_order.DEFAULT_ORDER), 27)
+        self.assertEqual(len(set(menu_order.DEFAULT_ORDER)), 27)
+        self.assertEqual(menu_order.DEFAULT_ORDER[:4], list(menu_order.WATCHLIST_MENU_IDS))
 
         for item_id, string_id, default_en, icon in menu_order.DEFAULT_MENU_ITEMS:
             self.assertIn(item_id, menu_order.MENU_ITEM_METADATA)
@@ -65,14 +66,33 @@ class TestMenuOrder(unittest.TestCase):
             self.assertEqual(enabled_set, set(menu_order.DEFAULT_ENABLED))
 
     def test_load_menu_order_legacy_watchlist_inclusion(self):
-        """Test backward compatibility: watchlist auto-added if order unset and config lacks watchlist."""
+        """Test backward compatibility: individual watchlists auto-added if order unset and config lacks them."""
         with patch('resources.lib.ui.control.getSetting', return_value=''), \
              patch('resources.lib.ui.control.getStringList', return_value=['last_watched', 'trending']):
             ordered_ids, enabled_set = menu_order.load_menu_order()
             self.assertEqual(ordered_ids, menu_order.DEFAULT_ORDER)
-            self.assertIn('watchlist', enabled_set)
+            for wl_id in menu_order.WATCHLIST_MENU_IDS:
+                self.assertIn(wl_id, enabled_set)
             self.assertIn('last_watched', enabled_set)
             self.assertIn('trending', enabled_set)
+
+    def test_load_menu_order_migrates_legacy_watchlist_in_place(self):
+        """Legacy 'watchlist' in custom order/config expands in-place to the 4 individual watchlists."""
+        with patch('resources.lib.ui.control.getSetting', return_value='search,watchlist,tools'), \
+             patch('resources.lib.ui.control.getStringList', return_value=['search', 'watchlist', 'tools']):
+            ordered_ids, enabled_set = menu_order.load_menu_order()
+            self.assertEqual(ordered_ids[:6], ['search', *menu_order.WATCHLIST_MENU_IDS, 'tools'])
+            self.assertNotIn('watchlist', enabled_set)
+            for wl_id in menu_order.WATCHLIST_MENU_IDS:
+                self.assertIn(wl_id, enabled_set)
+
+        # If user previously customized order and explicitly hid legacy 'watchlist', keep all 4 hidden
+        with patch('resources.lib.ui.control.getSetting', return_value='search,watchlist,tools'), \
+             patch('resources.lib.ui.control.getStringList', return_value=['search', 'tools']):
+            ordered_ids, enabled_set = menu_order.load_menu_order()
+            self.assertEqual(ordered_ids[:6], ['search', *menu_order.WATCHLIST_MENU_IDS, 'tools'])
+            for wl_id in menu_order.WATCHLIST_MENU_IDS:
+                self.assertNotIn(wl_id, enabled_set)
 
     def test_load_menu_order_custom(self):
         """Test loading custom order with missing defaults appended."""
@@ -82,7 +102,7 @@ class TestMenuOrder(unittest.TestCase):
              patch('resources.lib.ui.control.getStringList', return_value=custom_config):
             ordered_ids, enabled_set = menu_order.load_menu_order()
             self.assertEqual(ordered_ids[:3], ['search', 'trending', 'tools'])
-            self.assertEqual(len(ordered_ids), 24)
+            self.assertEqual(len(ordered_ids), 27)
             self.assertEqual(enabled_set, {'search', 'tools'})
 
     def test_save_menu_order(self):
@@ -380,7 +400,7 @@ class TestMenuOrder(unittest.TestCase):
         """Verify get_menu_config returns valid metadata across all 24 menu configurations."""
         # 1. Main Menus
         cfg_main = menu_order.get_menu_config('menu.mainmenu')
-        self.assertEqual(len(cfg_main['items']), 24)
+        self.assertEqual(len(cfg_main['items']), 27)
         self.assertEqual(cfg_main['order_key'], 'menu.mainmenu.order')
         self.assertEqual(cfg_main['config_key'], 'menu.mainmenu.config')
 
@@ -567,6 +587,53 @@ class TestMenuOrder(unittest.TestCase):
                     len(clean_label), 26,
                     f"Button {btn.get('id')} label '{clean_label}' exceeds 26 chars and risks horizontal clipping",
                 )
+
+    def test_individual_watchlists_can_be_moved_and_hidden_independently(self):
+        """Individual watchlist entries respect custom Home order & visibility while filtering by flavor."""
+        from resources.lib import WatchlistIntegration
+
+        fake_al = MagicMock(flavor_name='anilist', username='Alice', title='AniList', image='anilist.png')
+        fake_mal = MagicMock(flavor_name='mal', username='Bob', title='MyAnimeList', image='myanimelist.png')
+
+        # Unauthenticated flavors (kitsu, simkl) produce no Home items even when enabled in menu config
+        custom_order = 'watchlist_mal,search,watchlist_simkl,tools,watchlist_anilist'
+        enabled_config = ['watchlist_mal', 'search', 'watchlist_simkl', 'tools']  # anilist hidden
+
+        mock_main_items = [
+            ('Search', 'search', 'search.png', {}),
+            ('Tools', 'tools', 'tools.png', {}),
+        ]
+
+        with patch('resources.lib.ui.control.getSetting', return_value=custom_order), \
+             patch('resources.lib.ui.control.getStringList', return_value=enabled_config), \
+             patch('resources.lib.Main.get_menu_items', return_value=mock_main_items), \
+             patch('resources.lib.WatchlistIntegration.WatchlistFlavor.get_enabled_watchlists', return_value=[fake_al, fake_mal]), \
+             patch('resources.lib.Main.add_watchlist', side_effect=WatchlistIntegration.add_watchlist):
+            result = Main._collect_category_menu_items('main', 'menu.mainmenu.config', '')
+
+        result_keys = [itm[1] for itm in result]
+        self.assertEqual(result_keys, ['watchlist/mal', 'search', 'tools'])
+
+    def test_database_sync_migrates_legacy_watchlist_menu_idempotently(self):
+        """SyncDatabase._migrate_legacy_watchlist_menu expands legacy 'watchlist' once in-place."""
+        from resources.lib.ui.database_sync import SyncDatabase
+
+        store = {
+            'menu.mainmenu.order': 'search,watchlist,tools',
+            'menu.mainmenu.config': 'search,watchlist,tools',
+        }
+        with patch('resources.lib.ui.control.getSetting', side_effect=lambda k, default='': store.get(k, default)), \
+             patch('resources.lib.ui.control.setSetting', side_effect=lambda k, v: store.__setitem__(k, v)), \
+             patch('resources.lib.ui.control.getStringList', side_effect=lambda k: [x for x in store.get(k, '').split(',') if x]), \
+             patch('resources.lib.ui.control.setStringList', side_effect=lambda k, lst: store.__setitem__(k, ','.join(lst))):
+            SyncDatabase._migrate_legacy_watchlist_menu()
+            expected = 'search,watchlist_anilist,watchlist_kitsu,watchlist_mal,watchlist_simkl,tools'
+            self.assertEqual(store['menu.mainmenu.order'], expected)
+            self.assertEqual(store['menu.mainmenu.config'], expected)
+            # Idempotent second run
+            SyncDatabase._migrate_legacy_watchlist_menu()
+            self.assertEqual(store['menu.mainmenu.order'], expected)
+            self.assertEqual(store['menu.mainmenu.config'], expected)
 
 
 if __name__ == '__main__':

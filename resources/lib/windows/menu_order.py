@@ -9,9 +9,19 @@ import xbmcgui
 from resources.lib.ui import control, utils
 from resources.lib.windows.base_window import BaseWindow, run_modal
 
-# All 24 Home screen items with default order, string label ID, default enabled state, and icon
+WATCHLIST_MENU_IDS = (
+    'watchlist_anilist',
+    'watchlist_kitsu',
+    'watchlist_mal',
+    'watchlist_simkl',
+)
+
+# All 27 Home screen items with default order, string label ID, default enabled state, and icon
 DEFAULT_MENU_ITEMS = [
-    ('watchlist', 30162, True, 'my_anime.png'),
+    ('watchlist_anilist', 30490, True, 'anilist.png'),
+    ('watchlist_kitsu', 30491, True, 'kitsu.png'),
+    ('watchlist_mal', 30492, True, 'myanimelist.png'),
+    ('watchlist_simkl', 30493, True, 'simkl.png'),
     ('last_watched', 30000, True, 'currently_watching.png'),
     ('watch_history', 30068, True, 'watch_history.png'),
     ('next_up', 30451, True, 'next_up.png'),
@@ -183,6 +193,10 @@ def get_item_label(item_id, metadata=None):
         lbl = control.lang(meta[0])
         if lbl:
             return lbl
+    if item_id == 'watchlist':
+        lbl = control.lang(30162)
+        if lbl:
+            return lbl
     # Handle genres// root label
     if item_id.startswith('genres') and '//' in item_id:
         return control.lang(30040)
@@ -205,6 +219,14 @@ def load_menu_order(menu_key='menu.mainmenu'):
     order_setting = control.getSetting(order_key)
     if order_setting:
         raw_order = [x.strip() for x in order_setting.split(',') if x.strip()]
+        if cfg['is_main_home'] and 'watchlist' in raw_order and not any(w in raw_order for w in WATCHLIST_MENU_IDS):
+            expanded = []
+            for x in raw_order:
+                if x == 'watchlist':
+                    expanded.extend(WATCHLIST_MENU_IDS)
+                else:
+                    expanded.append(x)
+            raw_order = expanded
         ordered_ids = [x for x in raw_order if x in valid_ids]
         for item in default_order:
             if item not in ordered_ids:
@@ -215,9 +237,16 @@ def load_menu_order(menu_key='menu.mainmenu'):
     config_list = control.getStringList(config_key)
     if config_list:
         enabled_set = set(config_list)
-        # Backward compatibility: Home screen watchlist auto-include when order never customized
-        if cfg['is_main_home'] and not order_setting and 'watchlist' not in enabled_set:
-            enabled_set.add('watchlist')
+        if cfg['is_main_home']:
+            has_individual = any(w in enabled_set for w in WATCHLIST_MENU_IDS)
+            if 'watchlist' in enabled_set:
+                enabled_set.discard('watchlist')
+                if not has_individual:
+                    enabled_set.update(WATCHLIST_MENU_IDS)
+            elif not order_setting and not has_individual:
+                # Backward compatibility: Home screen watchlists auto-include when order never customized
+                enabled_set.update(WATCHLIST_MENU_IDS)
+        enabled_set &= valid_ids
     else:
         enabled_set = set(default_enabled)
 

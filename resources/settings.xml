@@ -2366,6 +2366,63 @@
                         <heading>30489</heading>
                     </control>
                 </setting>
+            </group>
+            <group id="6" label="30612" help="">
+                <setting id="source_select.filters.enabled" type="boolean" label="30613" help="30614">
+                    <level>1</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="source_select.filter.both" type="boolean" label="30615" help="30616" parent="source_select.filters.enabled">
+                    <level>1</level>
+                    <default>true</default>
+                    <dependencies>
+                        <dependency type="visible" setting="source_select.filters.enabled">true</dependency>
+                    </dependencies>
+                    <control type="toggle" />
+                </setting>
+                <setting id="source_select.filter.both_uncached" type="boolean" label="30617" help="30618" parent="source_select.filters.enabled">
+                    <level>1</level>
+                    <default>true</default>
+                    <dependencies>
+                        <dependency type="visible">
+                            <and>
+                                <condition operator="is" setting="source_select.filters.enabled">true</condition>
+                                <condition operator="is" setting="show.uncached">true</condition>
+                            </and>
+                        </dependency>
+                    </dependencies>
+                    <control type="toggle" />
+                </setting>
+                <setting id="source_select.filter.cached" type="boolean" label="30619" help="30620" parent="source_select.filters.enabled">
+                    <level>1</level>
+                    <default>true</default>
+                    <dependencies>
+                        <dependency type="visible" setting="source_select.filters.enabled">true</dependency>
+                    </dependencies>
+                    <control type="toggle" />
+                </setting>
+                <setting id="source_select.filter.uncached" type="boolean" label="30621" help="30622" parent="source_select.filters.enabled">
+                    <level>1</level>
+                    <default>true</default>
+                    <dependencies>
+                        <dependency type="visible">
+                            <and>
+                                <condition operator="is" setting="source_select.filters.enabled">true</condition>
+                                <condition operator="is" setting="show.uncached">true</condition>
+                            </and>
+                        </dependency>
+                    </dependencies>
+                    <control type="toggle" />
+                </setting>
+                <setting id="source_select.filter.embeds" type="boolean" label="30623" help="30624" parent="source_select.filters.enabled">
+                    <level>1</level>
+                    <default>true</default>
+                    <dependencies>
+                        <dependency type="visible" setting="source_select.filters.enabled">true</dependency>
+                    </dependencies>
+                    <control type="toggle" />
+                </setting>
                 <setting id="sort_filter.reset_category" type="action" label="30985" help="30986">
                     <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/reset_category_settings?category=Sort%20and%20Filter&amp;setting=true)</data>
@@ -3237,7 +3294,7 @@
                 </setting>
                 <setting id="menu.mainmenu.order" type="string" label="30404" help="">
                     <level>4</level>
-                    <default>watchlist,last_watched,watch_history,next_up,my_cloud,airing_calendar,airing_last_season,airing_this_season,airing_next_season,movies,tv_shows,tv_shorts,specials,ovas,onas,music,trending,popular,voted,favourites,top_100,genres,search,tools</default>
+                    <default>watchlist_anilist,watchlist_kitsu,watchlist_mal,watchlist_simkl,last_watched,watch_history,next_up,my_cloud,airing_calendar,airing_last_season,airing_this_season,airing_next_season,movies,tv_shows,tv_shorts,specials,ovas,onas,music,trending,popular,voted,favourites,top_100,genres,search,tools</default>
                     <control type="edit" format="string">
                         <heading>30404</heading>
                     </control>
@@ -3258,9 +3315,13 @@
                 </setting>
                 <setting id="menu.mainmenu.config" type="list[string]" label="30404" help="">
                     <level>4</level>
-                    <default>watchlist,last_watched,watch_history,next_up,my_cloud,airing_calendar,airing_last_season,airing_this_season,airing_next_season,trending,popular,voted,favourites,top_100,genres,search,tools</default>
+                    <default>watchlist_anilist,watchlist_kitsu,watchlist_mal,watchlist_simkl,last_watched,watch_history,next_up,my_cloud,airing_calendar,airing_last_season,airing_this_season,airing_next_season,trending,popular,voted,favourites,top_100,genres,search,tools</default>
                     <constraints>
                         <options>
+                            <option label="30490">watchlist_anilist</option>
+                            <option label="30491">watchlist_kitsu</option>
+                            <option label="30492">watchlist_mal</option>
+                            <option label="30493">watchlist_simkl</option>
                             <option label="30162">watchlist</option>
                             <option label="30000">last_watched</option>
                             <option label="30068">watch_history</option>
