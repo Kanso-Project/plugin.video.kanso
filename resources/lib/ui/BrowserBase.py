@@ -83,6 +83,11 @@ class BrowserBase(object):
 
     @staticmethod
     def duration_to_seconds(duration_str):
+        if not duration_str:
+            return 0
+        if isinstance(duration_str, (int, float)):
+            return int(duration_str)
+        duration_str = str(duration_str)
         # Regular expressions to match hours, minutes, and seconds
         hours_pattern = re.compile(r'(\d+)\s*hr')
         minutes_pattern = re.compile(r'(\d+)\s*min')
@@ -300,6 +305,99 @@ class BrowserBase(object):
     @staticmethod
     def _plugin_page_url(prefix, route_slug):
         return f"{prefix}?page=%d" if prefix else f"{route_slug}?page=%d"
+
+    @staticmethod
+    def _fetch_tenrai_json(url, params=None):
+        resp = client.get(url, params=params, timeout=8.0)
+        if resp:
+            try:
+                return resp.json()
+            except Exception:
+                return None
+        return None
+
+    @staticmethod
+    def _fetch_anilist_recently_aired_res(page=1, perpage=25):
+        query = '''
+        query ($page: Int, $perpage: Int) {
+            Page(page: $page, perPage: $perpage) {
+                pageInfo {
+                    hasNextPage
+                }
+                airingSchedules(notYetAired: false, sort: TIME_DESC) {
+                    episode
+                    airingAt
+                    media {
+                        id
+                        idMal
+                        title {
+                            romaji
+                            english
+                        }
+                        coverImage {
+                            extraLarge
+                        }
+                        bannerImage
+                        format
+                        duration
+                        episodes
+                        averageScore
+                        isAdult
+                    }
+                }
+            }
+        }
+        '''
+        resp = client.post(
+            'https://graphql.anilist.co',
+            json_data={'query': query, 'variables': {'page': int(page), 'perpage': int(perpage)}},
+        )
+        if not resp or not getattr(resp, 'text', ''):
+            return None
+        try:
+            payload = resp.json()
+        except Exception:
+            return None
+        if not isinstance(payload, dict) or 'errors' in payload:
+            return None
+        return (payload.get('data') or {}).get('Page')
+
+    def get_top_episodes(self, page=1, prefix='discover_top_episodes'):
+        """Return globally highest-rated episodes via Tenrai /top/episodes."""
+        from resources.lib.ui import database, discover_catalog
+        url = f"{control.MAL_API_BASE_URL}/top/episodes"
+        params = {'page': int(page), 'limit': 25}
+        res = database.get(self._fetch_tenrai_json, 6, url, params)
+        items = discover_catalog.build_top_episode_items(res, page)
+        has_next = bool(isinstance(res, dict) and (res.get('pagination') or {}).get('has_next_page'))
+        return items + self.handle_paging(has_next, prefix or 'discover_top_episodes', int(page))
+
+    def get_recently_aired_episodes(self, page=1, prefix='discover_recent_episodes'):
+        """Return recently aired episodes via AniList airingSchedules."""
+        from resources.lib.ui import database, discover_catalog
+        res = database.get(self._fetch_anilist_recently_aired_res, 1, int(page), 25)
+        if not isinstance(res, dict):
+            return []
+        schedules = res.get('airingSchedules') or []
+        include_adult = control.getBool('search.adult')
+        items = discover_catalog.build_recently_aired_items(schedules, include_adult=include_adult)
+        has_next = bool((res.get('pageInfo') or {}).get('hasNextPage'))
+        return items + self.handle_paging(has_next, prefix or 'discover_recent_episodes', int(page))
+
+    def get_anime_themes(self, mal_id):
+        """Fetch Opening and Ending theme song lists from Tenrai /anime/{id}/themes."""
+        from resources.lib.ui import database
+        if not mal_id:
+            return {'openings': [], 'endings': []}
+        url = f"{control.MAL_API_BASE_URL}/anime/{mal_id}/themes"
+        res = database.get(self._fetch_tenrai_json, 168, url)
+        data = res.get('data') if isinstance(res, dict) else None
+        if not isinstance(data, dict):
+            return {'openings': [], 'endings': []}
+        return {
+            'openings': list(data.get('openings') or []),
+            'endings': list(data.get('endings') or []),
+        }
 
     @staticmethod
     def attach_genre_methods(cls, presets):

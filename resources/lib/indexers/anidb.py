@@ -106,6 +106,7 @@ class ANIDBAPI:
                 else:
                     rating_val = None
                     votes_val = None
+                length_elem = ep.find('length')
                 episodes.append({
                     'type': 'episode',
                     'episode': episode_num,
@@ -115,6 +116,7 @@ class ANIDBAPI:
                     'summary': ep.find('summary').text if ep.find('summary') is not None else '',
                     'rating': rating_val,
                     'votes': votes_val,
+                    'length': length_elem.text if length_elem is not None else None,
                 })
         return {'alt_titles': alt_titles, 'episodes': episodes}
 
@@ -158,6 +160,10 @@ class ANIDBAPI:
 
         if res.get('airdate'):
             info['aired'] = control.safe_call(lambda: res.get('airdate')[:10])
+
+        length_min = control.safe_call(lambda: int(res['length'])) if res.get('length') else None
+        if length_min and length_min > 0:
+            info['duration'] = length_min * 60
 
         filler = indexers.lookup_filler_tag(filler_data, episode)
 

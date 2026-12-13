@@ -493,6 +493,7 @@ class SyncDatabase:
             for key, lw, wh, nu in configs:
                 self._update_menu_config(key, lw, wh, nu)
             self._migrate_legacy_watchlist_menu()
+            self._migrate_discover_and_year_season_menu()
 
             from resources.lib.ui.BrowserBase import BrowserBase
             current_embeds = control.getStringList('embed.config')
@@ -574,6 +575,67 @@ class SyncDatabase:
                 else:
                     new_config.append(x)
             control.setStringList('menu.mainmenu.config', new_config)
+
+    @staticmethod
+    def _migrate_discover_and_year_season_menu():
+        """Idempotently insert newly promoted browse_year_season and discover items for upgrading users.
+
+        Only inserts an ID if it is completely absent from the saved *.order list (items explicitly
+        hidden by the user remain listed in *.order, so user hide preferences are preserved).
+        """
+        def _insert_after(lst, item, anchor):
+            if item in lst:
+                return False
+            if anchor and anchor in lst:
+                lst.insert(lst.index(anchor) + 1, item)
+            else:
+                lst.append(item)
+            return True
+
+        def _insert_before(lst, item, anchor):
+            if item in lst:
+                return False
+            if anchor and anchor in lst:
+                lst.insert(lst.index(anchor), item)
+            else:
+                lst.append(item)
+            return True
+
+        # 1. Main home menu: browse_year_season (after airing_next_season) & discover (before trending)
+        order_raw = control.getSetting('menu.mainmenu.order')
+        config_list = control.getStringList('menu.mainmenu.config')
+        if order_raw:
+            order_list = [x.strip() for x in order_raw.split(',') if x.strip()]
+            order_changed = False
+            config_changed = False
+            if _insert_after(order_list, 'browse_year_season', 'airing_next_season'):
+                order_changed = True
+                if config_list and _insert_after(config_list, 'browse_year_season', 'airing_next_season'):
+                    config_changed = True
+            if _insert_before(order_list, 'discover', 'trending'):
+                order_changed = True
+                if config_list and _insert_before(config_list, 'discover', 'trending'):
+                    config_changed = True
+            if order_changed:
+                control.setSetting('menu.mainmenu.order', ','.join(order_list))
+            if config_changed:
+                control.setStringList('menu.mainmenu.config', config_list)
+
+        # 2. Format category menus: browse_year_season_{cat} (after airing_next_season_{cat})
+        for cat in ('movie', 'tv_show', 'tv_short', 'special', 'ova', 'ona', 'music'):
+            o_key = f'{cat}.mainmenu.order'
+            c_key = f'{cat}.mainmenu.config'
+            item_id = f'browse_year_season_{cat}'
+            anchor_id = f'airing_next_season_{cat}'
+            c_order_raw = control.getSetting(o_key)
+            if not c_order_raw:
+                continue
+            c_order = [x.strip() for x in c_order_raw.split(',') if x.strip()]
+            if _insert_after(c_order, item_id, anchor_id):
+                control.setSetting(o_key, ','.join(c_order))
+                c_cfg = control.getStringList(c_key)
+                if c_cfg and _insert_after(c_cfg, item_id, anchor_id):
+                    control.setStringList(c_key, c_cfg)
 
     # ─── Database Rebuild ────────────────────────────────────────────
 

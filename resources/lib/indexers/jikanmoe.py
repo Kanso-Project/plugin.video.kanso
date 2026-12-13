@@ -105,6 +105,7 @@ class JikanAPI:
 
     @staticmethod
     def parse_episode_view(res, mal_id, season, poster, fanart, clearart, clearlogo, eps_watched, update_time, tvshowtitle, dub_data, filler_data, episodes=None):
+        from resources.lib.ui import discover_catalog
         if indexers.should_hide_unaired_episode(res.get('aired', '')):
             return None
         kodi_meta = database.loads(database.get_show(mal_id)['kodi_meta'])
@@ -113,7 +114,8 @@ class JikanAPI:
         title = res.get('title')
         if not title:
             title = res["episode"]
-        image = res['images']['jpg']['image_url'] if res.get('images') else poster
+        image = ((res.get('images') or {}).get('jpg') or {}).get('image_url') or poster
+        plot = res.get('synopsis') or 'No plot available'
         info = {
             'UniqueIDs': {
                 'mal_id': str(mal_id),
@@ -122,7 +124,7 @@ class JikanAPI:
             'title': title,
             'season': season,
             'episode': episode,
-            'plot': 'No plot available',
+            'plot': plot,
             'tvshowtitle': tvshowtitle,
             'mediatype': 'episode',
             'status': kodi_meta.get('status'),
@@ -136,11 +138,26 @@ class JikanAPI:
         if eps_watched and int(eps_watched) >= episode:
             info['playcount'] = 1
 
-        info['rating'] = control.safe_call(lambda: {'score': float(res['score'])})
+        score_10 = discover_catalog.scale_tenrai_episode_score(res.get('score'))
+        if score_10 is not None:
+            rating_dict = {'score': score_10}
+            votes = control.safe_call(lambda: int(res['votes'])) if res.get('votes') else None
+            if votes:
+                rating_dict['votes'] = votes
+            info['rating'] = rating_dict
+
+        dur_sec = control.safe_call(lambda: int(res['duration'])) if res.get('duration') else None
+        if dur_sec and dur_sec > 0:
+            info['duration'] = dur_sec
 
         info['aired'] = control.safe_call(lambda: res['aired'][:10])
 
         filler = indexers.lookup_filler_tag(filler_data, episode)
+        if not filler:
+            if res.get('recap'):
+                filler = 'Recap'
+            elif res.get('filler'):
+                filler = 'Filler'
 
         parsed = indexers.update_database(mal_id, update_time, res, url, image, info, season, episode, episodes, title, fanart, poster, clearart, clearlogo, dub_data, filler)
         return parsed

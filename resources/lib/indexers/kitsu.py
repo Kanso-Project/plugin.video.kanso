@@ -87,6 +87,10 @@ class KitsuAPI:
 
         info['aired'] = control.safe_call(lambda: res['attributes']['airdate'])
 
+        length_min = control.safe_call(lambda: int(res['attributes']['length'])) if res['attributes'].get('length') else None
+        if length_min and length_min > 0:
+            info['duration'] = length_min * 60
+
         filler = indexers.lookup_filler_tag(filler_data, episode)
 
         parsed = indexers.update_database(mal_id, update_time, res, url, image, info, season, episode, episodes, title, fanart, poster, clearart, clearlogo, dub_data, filler)

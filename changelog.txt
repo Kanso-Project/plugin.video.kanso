@@ -1,3 +1,19 @@
+Changelog v1.3.7 (2026-12-13):
+- Search Menu Repair:
+  - Fixed colliding dynamic string IDs (#30061-#30067) in Main.py that caused unrelated settings tooltips (e.g. Target RSS memory) to appear inside Main Menu -> Search.
+  - Cleaned Main Menu -> Search to strictly 3 options: Search Both, Search Movies, and Search TV while preserving category search routes and settings.xml string IDs.
+- Promoted & Upgraded By Year & Season:
+  - Promoted By Year & Season out of Search into the Main Menu, Settings -> Menu Customization, and all 7 format category menus (Movies, TV Shows, TV Shorts, Specials, OVAs, ONAs, Music) pre-filtered by format.
+  - Upgraded By Year & Season with recent years + decade grouping (2020s through Classic/Pre-1980), inline Sort & Format controls, and Live Meta API backing (Tenrai & AniList) with automatic offline mappings.db fallback.
+- New Discover Hub & Unified Meta API Discovery Views:
+  - Added top-level Discover hub (movable/hideable in Menu Customization) segmented into 3 clean sub-groups: Live Pulse & Airing (Top Currently Airing, Upcoming/Most Anticipated, Fastest Growing 7d, Rising Scores 30d, Recently Aired Episodes, Weekly Broadcast Schedule), Curated Collections (Completed Classics 8.0+, Hidden Gems, Short & Sweet 1-Cour, Award Winning, English Dubbed, Top Rated Episodes, Community Recommendations, Surprise Me Random Anime), and Browse By (Studio with 494 bundled HD logos + Studio Search, Demographic, Theme & Sub-Genre + Browse All Themes, Source Material, and Country/Origin JP/CN/KR).
+  - Added idempotent startup menu migration (_migrate_discover_and_year_season_menu) for upgrading users while preserving explicit hide choices.
+- Meta Episode API Metadata Upgrades & OP/ED Themes Viewer:
+  - Fixed Tenrai/Jikan 0-5 episode rating scale distortion by normalizing to Kodi's 0-10 scale with votes; unlocked Tenrai episode synopses, Crunchyroll HD thumbnails, and native filler/recap boolean fallbacks.
+  - Wired episode duration (seconds) across all Meta Episode API indexers (Jikan/Tenrai, AniZip, Kitsu, AniDB, and Kanso Hybrid).
+  - Hardened KansoAPI hybrid indexer to include AniZip and Kitsu in base episode fallback and delegate AniDB fetches to ANIDBAPI.get_anime() (inheriting 24h ban cooldown and atomic 4s slot claiming).
+  - Added Opening & Ending Themes (Tenrai /anime/{id}/themes) context menu action automatically to anime show items.
+
 Changelog v1.3.6 (2026-12-13):
 - Individual Watchlist Icons in Menu Customization:
   - Split the monolithic Home Screen Watchlist slot into 4 independent Menu Customization entries (AniList Watchlist, Kitsu Watchlist, MyAnimeList Watchlist, Simkl Watchlist) with native icons so each watchlist can be independently moved or hidden under Settings -> Menu Customization.

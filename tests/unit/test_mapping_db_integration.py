@@ -755,9 +755,11 @@ class TestMappingDbIntegration(unittest.TestCase):
             from resources.lib.ui import control, database, multipage, utils
             from resources.lib.routes import search
 
-            # 1. Search menu surfaces Browse by Year & Season (Offline) without touching 24-item Main menu_order
+            # 1. Search menu exposes strictly 3 clean search options; browse_year_season is promoted to Main Menu
             search_menu = Main.get_menu_items('search')
-            self.assertIn('browse_year_season', [row[1] for row in search_menu])
+            self.assertEqual([row[1] for row in search_menu], ['search_history_anime', 'search_history_movie', 'search_history_tv_show'])
+            main_menu = Main.get_menu_items('main')
+            self.assertIn('browse_year_season', [row[1] for row in main_menu])
 
             db_path = control.mappingDB
             database.close_all_connections(db_path)
