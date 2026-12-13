@@ -1,4 +1,16 @@
 ========================
+[B]KANSO v1.3.9[/B]
+Clean Anime-Only Listings for AutoWidget Groups
+========================
+
+v1.3.9 Highlights:
+  * Removed synthetic Sort & Filter control buttons inside By Year &
+    Season and Discover facet anime lists so AutoWidget groups and
+    widgets only receive pure anime items
+  * Preserved Sort & Format selectors cleanly on the Year Hub menu
+    prior to entering seasonal anime lists
+
+========================
 [B]KANSO v1.3.8[/B]
 Hot-Update Menu Migrations & Year/Season Caching
 ========================
