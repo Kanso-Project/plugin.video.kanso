@@ -107,6 +107,91 @@ def test_player_keepalive_playbackerror_clears_preresolved_and_attempts_failover
     assert control.playerWindow.getProperty('kanso.preResolved_url') == ''
 
 
+def test_player_keepalive_startup_timeout_triggers_failover_and_preserves_resume(monkeypatch):
+    """When a stall-reload fails to open before keepAlive's 30s startup budget, trigger startup_timeout failover at self.resume."""
+    p = player.WatchlistPlayer.__new__(player.WatchlistPlayer)
+    p.mal_id = 8917
+    p.episode = 9
+    p.media_type = 'episode'
+    p.resume = 890
+    p.current_time = 0
+    p.path = ''
+    p._failover_triggered = False
+    p._user_stopped_or_errored = False
+    p._playback_stopped = False
+
+    control.setBool('smartplay.stream_failover', True)
+    control.playerWindow.setProperty('kanso.preResolved_url', 'https://megacloud.animanga.fun/proxy?master.m3u8')
+    control.playerWindow.clearProperty('kanso.failover_attempts_8917_9')
+
+    fake_monitor = MagicMock()
+    fake_monitor.playbackerror = False
+    fake_monitor.abortRequested.return_value = False
+    fake_monitor.waitForAbort.return_value = False
+    monkeypatch.setattr(player, 'Monitor', lambda: fake_monitor)
+    monkeypatch.setattr(p, 'isPlayingVideo', lambda: False)
+
+    handoff_routes = []
+    finalize_calls = []
+    ctx = {
+        'sources': [
+            {'provider': 'hianime', 'type': 'direct', 'hash': 'https://megacloud.animanga.fun/proxy?master.m3u8'},
+            {'provider': 'Premiumize', 'type': 'torrent', 'hash': 'h_backup_pm'},
+        ],
+        'candidate_index': 0,
+        'tried_candidates': [],
+        'active_url': 'https://megacloud.animanga.fun/proxy?master.m3u8',
+        'active_host': 'megacloud.animanga.fun',
+        'media_type': 'episode',
+    }
+    backup = {
+        'source': ctx['sources'][1],
+        'url': 'https://pm.cdn/ep9.mkv',
+        'headers': {},
+        'sub': [],
+    }
+    monkeypatch.setattr(player.database, 'get_playback_failover_context', lambda m, e: ctx)
+    monkeypatch.setattr(player.database, 'save_playback_failover_context', lambda m, e, d: None)
+    monkeypatch.setattr('resources.lib.windows.resolver.resolve_failover_candidate', lambda *a, **kw: backup)
+    monkeypatch.setattr(p, '_trigger_stream_handoff', lambda route: (handoff_routes.append(route), True)[1])
+    monkeypatch.setattr(p, '_finalize_keepalive_cleanup', lambda: finalize_calls.append(1))
+    monkeypatch.setattr(p, '_cleanup_kodi_bookmarks', lambda: None)
+    monkeypatch.setattr(control, 'notify', lambda *a, **kw: None)
+
+    p.keepAlive()
+
+    assert fake_monitor.waitForAbort.call_count == 60
+    assert len(handoff_routes) == 1
+    assert 'play/8917/9?resume=890&auto_resume=1' in handoff_routes[0]
+    assert len(finalize_calls) == 1
+
+    # Negative control: when Kodi is aborting, keepAlive must NOT trigger startup_timeout failover
+    p2 = player.WatchlistPlayer.__new__(player.WatchlistPlayer)
+    p2.mal_id = 8917
+    p2.episode = 9
+    p2.media_type = 'episode'
+    p2.resume = 890
+    p2.current_time = 0
+    p2.path = ''
+    p2._failover_triggered = False
+    p2._user_stopped_or_errored = False
+    p2._playback_stopped = False
+
+    abort_monitor = MagicMock()
+    abort_monitor.playbackerror = False
+    abort_monitor.abortRequested.return_value = True
+    abort_monitor.waitForAbort.return_value = True
+    monkeypatch.setattr(player, 'Monitor', lambda: abort_monitor)
+    monkeypatch.setattr(p2, 'isPlayingVideo', lambda: False)
+    abort_failovers = []
+    monkeypatch.setattr(p2, '_attempt_midstream_failover', lambda reason: (abort_failovers.append(reason), True)[1])
+    monkeypatch.setattr(p2, '_finalize_keepalive_cleanup', lambda: None)
+    monkeypatch.setattr(p2, '_cleanup_kodi_bookmarks', lambda: None)
+
+    p2.keepAlive()
+    assert abort_failovers == []
+
+
 def test_hianime_scrape_mirror_aborts_immediately_after_search_when_canceled(monkeypatch):
     """If parent getSources() times out while _resolve_anime_id is in-flight, _scrape_mirror must skip episodes/servers/extraction."""
     monkeypatch.setattr(client, 'is_connectivity_gate_tripped', lambda: False)
