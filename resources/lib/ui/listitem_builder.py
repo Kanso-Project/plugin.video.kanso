@@ -552,6 +552,12 @@ def draw_items(video_data, content_type='', cacheToDisc=True):
     _xbmcgui = control.xbmcgui
     _xbmcplugin = control.xbmcplugin
     _t_draw_start = time.perf_counter()
+    if content_type in ('tvshows', 'movies', 'videos') and video_data:
+        try:
+            from resources.lib.ui import database as _db_mod
+            video_data = _db_mod.enrich_kodi_items_from_metadata_db(video_data)
+        except Exception:
+            pass
     try:
         _item_count = len(video_data) if video_data is not None else 0
     except TypeError:

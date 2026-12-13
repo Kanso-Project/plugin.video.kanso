@@ -439,7 +439,11 @@ def WATCH_ORDER(payload, params):
     mal_id = _extract_mal_id(payload)
     items = BROWSER.get_watch_order(mal_id)
     if not items:
-        items = utils.allocate_offline_mapping_items(database.get_franchise_entries(mal_id), show_relation=True)
+        chain = database.get_franchise_watch_order(mal_id)
+        if chain:
+            items = utils.allocate_offline_mapping_items(chain, show_relation=False)
+        else:
+            items = utils.allocate_offline_mapping_items(database.get_franchise_entries(mal_id), show_relation=True)
     control.draw_items(items, 'tvshows')
 
 

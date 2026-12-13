@@ -126,14 +126,17 @@ from resources.lib.ui.db.shows import (  # noqa: F401
 )
 
 from resources.lib.ui.db.mappings import (  # noqa: F401
+    normalize_mal_picture_url,
     get_mappings,
     get_unique_ids,
+    get_unique_ids_batch,
     get_mal_ids,
     get_tvdb_rules,
     get_mappings_metadata,
     get_metadata_db_info,
     get_offline_anime_metadata,
     enrich_rows_from_metadata_db,
+    enrich_kodi_items_from_metadata_db,
     _mapping_tables,
     _mapping_anime_columns,
     get_mapping_aliases,

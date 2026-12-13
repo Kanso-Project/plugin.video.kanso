@@ -196,7 +196,11 @@ class BrowserBase(object):
         out['start_date'] = out.get('start_date') or offline.get('start_date')
         if out.get('episodes') is None and offline.get('episodes') is not None:
             out['episodes'] = offline.get('episodes')
-        out['poster'] = out.get('poster') or offline.get('mal_picture')
+        if not out.get('poster') and offline.get('mal_picture'):
+            from resources.lib.ui import database as _db_b
+            norm_pic = _db_b.normalize_mal_picture_url(offline.get('mal_picture'))
+            if norm_pic:
+                out['poster'] = norm_pic
         out['status'] = out.get('status') or offline.get('status')
         out['format'] = out.get('format') or offline.get('anime_media_type') or ''
         out['plot'] = out.get('plot') or offline.get('synopsis')

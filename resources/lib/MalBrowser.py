@@ -421,6 +421,44 @@ class MalBrowser(BrowserBase):
         mapfunc = partial(self.base_mal_view, completed=self.open_completed())
         return list(map(mapfunc, relation_res))
 
+    @staticmethod
+    def _offline_meta_to_mal_item(offline):
+        """Convert an anime_metadata.db/mappings.db row into a Jikan-compatible dict for fast watch-order hydration."""
+        if not isinstance(offline, dict) or not offline.get('mal_id') or not offline.get('mal_title'):
+            return None
+        pic = database.normalize_mal_picture_url(offline.get('mal_picture'))
+        genres = [
+            {'name': g.strip()}
+            for g in str(offline.get('genres') or '').split(',')
+            if g.strip()
+        ]
+        studios = [
+            {'name': s.strip()}
+            for s in str(offline.get('studios') or '').split(',')
+            if s.strip()
+        ]
+        dur_s = offline.get('duration')
+        dur_str = f"{int(dur_s) // 60} min per ep" if isinstance(dur_s, (int, float)) and dur_s > 0 else '24 min per ep'
+        return {
+            'mal_id': int(offline['mal_id']),
+            'title': offline.get('mal_title') or '',
+            'title_english': offline.get('title_english') or None,
+            'type': offline.get('anime_media_type') or 'TV',
+            'status': offline.get('status') or 'Finished Airing',
+            'episodes': offline.get('episodes'),
+            'score': offline.get('score'),
+            'year': offline.get('year'),
+            'season': str(offline.get('anime_season') or '').lower() or None,
+            'synopsis': offline.get('synopsis') or '',
+            'rating': offline.get('age_rating') or '',
+            'duration': dur_str,
+            'aired': {'from': offline.get('start_date') or ''},
+            'images': {'jpg': {'large_image_url': pic, 'image_url': pic}, 'webp': {'large_image_url': pic, 'image_url': pic}},
+            'genres': genres,
+            'studios': studios,
+            'trailer': {'youtube_id': offline.get('trailer_yt_id') or ''},
+        }
+
     def get_watch_order(self, mal_id):
         url = 'https://chiaki.site/?/tools/watch_order/id/{}'.format(mal_id)
         response = client.get(url)
@@ -443,12 +481,19 @@ class MalBrowser(BrowserBase):
                         mal_ids.append(m.group())
             get_meta.collect_meta([{'mal_id': mid} for mid in mal_ids])
 
-            for idx, idmal in enumerate(mal_ids):
-                data = self._fetch_mal_anime_data(idmal)
+            api_fetches = 0
+            for idmal in mal_ids:
+                # Hydrate instantaneously from local anime_metadata.db/mappings.db first;
+                # fall back to live MAL/Tenrai API only for shows absent from local DB.
+                offline_row = database.get_offline_anime_metadata(idmal)
+                data = self._offline_meta_to_mal_item(offline_row)
+                if data is None:
+                    data = self._fetch_mal_anime_data(idmal)
+                    api_fetches += 1
+                    if api_fetches % 3 == 0:
+                        control.sleep(1000)
                 if data is not None:
                     watch_order_list.append(data)
-                if (idx + 1) % 3 == 0:
-                    control.sleep(1000)
 
         mapfunc = partial(self.base_mal_view, completed=self.open_completed())
         return list(map(mapfunc, watch_order_list))
