@@ -647,6 +647,43 @@ class TestMetaEpisodeApiUpgrades(unittest.TestCase):
         item = utils.parse_view(base, True, False, dub=False)
         self.assertTrue(any('anime_themes/52991' in cmd for _lbl, cmd in item['cm']))
 
+    def test_check_database_version_runs_menu_migrations_even_when_schema_unchanged(self):
+        """Hot-updates without a DB schema bump must still run idempotent menu migrations."""
+        sd = object.__new__(SyncDatabase)
+        sd.last_meta_update = '1.0.0'
+        sd.activites = {'kanso_version': '1.0.0'}
+        with patch.object(SyncDatabase, '_migrate_legacy_watchlist_menu') as mock_wl, \
+             patch.object(SyncDatabase, '_migrate_discover_and_year_season_menu') as mock_disc:
+            sd.check_database_version()
+        mock_wl.assert_called_once()
+        mock_disc.assert_called_once()
+
+    def test_yesno_dialog_coerces_none_labels_to_empty_strings(self):
+        """Kodi 22 Piers warns if None is passed to xbmcgui.Dialog().yesno()."""
+        from resources.lib.ui import kodi_dialogs
+        mock_dlg = MagicMock()
+        mock_dlg.yesno.return_value = True
+        with patch('resources.lib.ui.kodi_dialogs.xbmcgui.Dialog', return_value=mock_dlg):
+            res = kodi_dialogs.yesno_dialog('Heading', 'Message')
+            self.assertTrue(res)
+            mock_dlg.yesno.assert_called_with('Heading', 'Message', '', '')
+            kodi_dialogs.yesno_dialog('Heading', 'Message', None, None)
+            mock_dlg.yesno.assert_called_with('Heading', 'Message', '', '')
+
+    def test_resolve_years_catalog_caches_offline_counts_by_db_signature(self):
+        """Repeat browse_decade calls reuse mtime-keyed cache instead of re-scanning mappings.db."""
+        fake_browser = MagicMock()
+        fake_browser.get_seasons_catalog.return_value = [{'year': 2025, 'seasons': ['winter']}]
+        with patch('resources.lib.MetaBrowser._get_browser', return_value=fake_browser), \
+             patch('resources.lib.routes.discover.os.path.exists', return_value=True), \
+             patch('resources.lib.routes.discover.os.stat', return_value=MagicMock(st_mtime_ns=123456789, st_size=4096)), \
+             patch('resources.lib.ui.database.get', return_value={2025: 120, 1979: 15}) as mock_cache_get:
+            res = discover_routes._resolve_years_catalog()
+        mock_cache_get.assert_called_once()
+        by_yr = {r['year']: r['count'] for r in res}
+        self.assertEqual(by_yr[2025], 120)
+        self.assertEqual(by_yr[1979], 15)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -2021,18 +2021,10 @@ class AniListBrowser(BrowserBase):
         return self.process_anilist_view(data, base_url, int(page), peek_fn=peek_page, filter_text=filter_text)
 
     def get_seasons_catalog(self):
-        """Return descending year/season catalog (dynamic + offline mappings.db floor)."""
+        """Return descending year/season catalog (dynamic range; offline counts merged by discover routes)."""
         current_year = datetime.date.today().year
         all_seasons = ['winter', 'spring', 'summer', 'fall']
-        years = {yr: {'year': yr, 'seasons': list(all_seasons)} for yr in range(current_year + 1, 1959, -1)}
-        try:
-            for row in database.get_mapping_years(limit=120) or []:
-                yr = int(row['year'])
-                if yr not in years:
-                    years[yr] = {'year': yr, 'seasons': list(all_seasons)}
-        except Exception:
-            pass
-        return sorted(years.values(), key=lambda r: r['year'], reverse=True)
+        return [{'year': yr, 'seasons': list(all_seasons)} for yr in range(current_year + 1, 1959, -1)]
 
     def get_year_season_browse(self, year, season='ALL', page=1, format=None, sort='popular', prefix=None, filter_text=None):
         """Browse anime by release year and optional season via AniList GraphQL."""
