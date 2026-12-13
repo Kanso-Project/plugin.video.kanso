@@ -201,6 +201,10 @@ class TorrentScraperBase(BrowserBase):
         if extra_fields:
             source.update(extra_fields)
 
+        torrent_url = str(res.get('torrent_url') or res.get('torrent') or '').strip()
+        if torrent_url.startswith(('http://', 'https://')) and not source.get('torrent_url'):
+            source['torrent_url'] = torrent_url
+
         if parse_size_str and not source['byte_size']:
             match = re.match(r'([\d.]+)\s*(\w+)', str(res.get('size') or ''))
             if match:

@@ -12,7 +12,7 @@ from functools import partial
 from urllib.parse import quote
 
 from resources.lib.debrid import Debrid
-from resources.lib.ui import client, control, database, source_utils, utils
+from resources.lib.ui import client, control, database, source_utils, torrent_meta, utils
 from resources.lib.ui.BrowserBase import BrowserBase
 
 
@@ -153,7 +153,7 @@ class Sources(BrowserBase):
         return [(name, length) for name, length in (torrent.get('files') or []) if cls._VIDEO_FILE.search(name)]
 
     _EXTRA_VIDEO = re.compile(
-        r'(?:^|[/\\_\s\-\[(])(?:ncop|nced|creditless|pv|cm|menu|trailer|teaser|preview|extras?|specials?)(?:[/\\_\s\-\])0-9]|$)',
+        r'(?:^|[/\\_\s\-\[(])(?:ncop|nced|creditless|pv|cm|menu|trailer|teaser|preview|extras?|specials?)(?:[/\\_\s\-\]).0-9]|$)',
         re.IGNORECASE,
     )
 
@@ -190,13 +190,19 @@ class Sources(BrowserBase):
                 return True
         return False
 
-    def _to_list(self, torrents):
+    def _to_list(self, torrents, episodes=None):
         items = []
         for tr in torrents:
-            byte_size = sum(length for _, length in (tr.get('files') or []))
+            files = tr.get('files') or []
+            byte_size = sum(length for _, length in files)
             name = self._release_name(tr)
+            videos = self._video_files(tr)
+            ep_bytes, ep_count = torrent_meta.match_episode_file_size(files, episodes)
+            if ep_count <= 0:
+                main_videos = [v for v in videos if not self._EXTRA_VIDEO.search(v[0])]
+                ep_count = len(main_videos) or len(videos)
             trackers = ''.join(f'&tr={quote(t, safe="")}' for t in self._TRACKERS)
-            items.append({
+            entry = {
                 'name': name,
                 'magnet': f"magnet:?xt=urn:btih:{tr['hash']}&dn={quote(name)}{trackers}",
                 'hash': tr['hash'],
@@ -206,7 +212,15 @@ class Sources(BrowserBase):
                 'leechers': 0,
                 'downloads': 0,
                 'best': bool(tr.get('best')),
-            })
+            }
+            if ep_bytes > 0:
+                entry['episode_byte_size'] = ep_bytes
+            if len(videos) > 1:
+                entry['package'] = True
+                entry['is_pack'] = True
+                if ep_count > 1:
+                    entry['pack_episode_count'] = ep_count
+            items.append(entry)
         return items
 
     def get_sources(self, query, mal_id, episode, status, media_type, season=None, part=None, rescrape=False, hints=None):
@@ -235,8 +249,8 @@ class Sources(BrowserBase):
 
         is_movie = media_type == 'movie'
         episode_zfill = '1' if is_movie else str(episode).zfill(2)
+        episodes = set()
         if not is_movie:
-            episodes = set()
             for val in (episode, hints.get('season_episode'), hints.get('absolute_episode')):
                 if str(val or '').isdigit():
                     episodes.add(int(val))
@@ -244,7 +258,7 @@ class Sources(BrowserBase):
             if not torrents:
                 return empty
 
-        deduped = list({i['hash']: i for i in self._to_list(torrents)}.values())
+        deduped = list({i['hash']: i for i in self._to_list(torrents, episodes=None if is_movie else episodes)}.values())
         if not deduped or _should_abort_scrape():
             return empty
 
@@ -292,6 +306,13 @@ class Sources(BrowserBase):
             'cached': cached,
             'seeders': res.get('seeders', 0),
         }
+        if res.get('package') or res.get('is_pack'):
+            source['package'] = True
+            source['is_pack'] = True
+        if res.get('pack_episode_count'):
+            source['pack_episode_count'] = int(res['pack_episode_count'])
+        if res.get('episode_byte_size'):
+            source['episode_byte_size'] = int(res['episode_byte_size'])
         if not cached:
             source['magnet'] = res['magnet']
             source['type'] += ' (uncached)'

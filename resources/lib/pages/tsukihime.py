@@ -143,7 +143,7 @@ class Sources(BrowserBase):
             seen.add(info_hash)
             name = str(item.get('name') or '')
             size = int(item.get('totalsize') or 0)
-            items.append({
+            entry = {
                 'name': name,
                 'magnet': self._build_magnet(info_hash, name),
                 'hash': info_hash,
@@ -153,7 +153,11 @@ class Sources(BrowserBase):
                 'leechers': 0,
                 'downloads': 0,
                 'date': int(item.get('source_date') or 0),
-            })
+            }
+            if item.get('episode_no') is None and int(item.get('filecount') or 0) > 1:
+                entry['package'] = True
+                entry['is_pack'] = True
+            items.append(entry)
         return items
 
     def get_sources(self, query, mal_id, episode, status, media_type, season=None, part=None, rescrape=False, hints=None):
@@ -264,6 +268,9 @@ class Sources(BrowserBase):
             'cached': cached,
             'seeders': res.get('seeders', 0),
         }
+        if res.get('package') or res.get('is_pack'):
+            source['package'] = True
+            source['is_pack'] = True
         if not cached:
             source['magnet'] = res['magnet']
             source['type'] += ' (uncached)'
