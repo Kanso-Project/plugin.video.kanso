@@ -211,10 +211,12 @@ def build_top_episode_items(res, page):
     """Convert Tenrai /top/episodes payload into playable Kodi episode ListItem dicts."""
     if not isinstance(res, dict) or not res.get('data'):
         return []
+    raw_eps = [ep for ep in (res.get('data') or []) if isinstance(ep, dict)]
+    uid_batch = database.get_unique_ids_batch(
+        [(ep.get('entry') or {}).get('mal_id') for ep in raw_eps if (ep.get('entry') or {}).get('mal_id')]
+    )
     items = []
-    for ep in res.get('data') or []:
-        if not isinstance(ep, dict):
-            continue
+    for ep in raw_eps:
         entry = ep.get('entry') or {}
         show_mal_id = entry.get('mal_id')
         ep_num = ep.get('mal_id')
@@ -229,10 +231,14 @@ def build_top_episode_items(res, page):
         thumb = ep_imgs.get('image_url') or poster
         score_10 = scale_tenrai_episode_score(ep.get('score'))
         votes = int(ep.get('votes') or 0)
+        mid_int = int(show_mal_id) if str(show_mal_id).isdigit() else None
+        extra_uids = uid_batch.get(mid_int) if mid_int else None
+        if extra_uids is None:
+            extra_uids = database.get_unique_ids(show_mal_id, 'mal_id')
         info = {
             'UniqueIDs': {
                 'mal_id': str(show_mal_id),
-                **database.get_unique_ids(show_mal_id, 'mal_id'),
+                **(extra_uids or {}),
             },
             'title': label,
             'tvshowtitle': show_title,
@@ -273,6 +279,9 @@ def build_recently_aired_items(schedules, include_adult=False):
     if not isinstance(schedules, list):
         return []
     title_pref = control.getInt('titlelanguage')  # 0=romaji, 1=english
+    uid_batch = database.get_unique_ids_batch(
+        [((n.get('media') or {}).get('idMal')) for n in schedules if isinstance(n, dict) and (n.get('media') or {}).get('idMal')]
+    )
     items = []
     seen = set()
     for node in schedules:
@@ -317,11 +326,15 @@ def build_recently_aired_items(schedules, include_adult=False):
         label = f"{show_title} — Episode {ep_num}{suffix}"
         cover = (media.get('coverImage') or {}).get('extraLarge') or ''
         fanart = media.get('bannerImage') or cover
+        mid_int = int(mal_id) if str(mal_id).isdigit() else None
+        extra_uids = uid_batch.get(mid_int) if mid_int else None
+        if extra_uids is None:
+            extra_uids = database.get_unique_ids(mal_id, 'mal_id')
         info = {
             'UniqueIDs': {
                 'mal_id': str(mal_id),
                 'anilist_id': str(media.get('id') or ''),
-                **database.get_unique_ids(mal_id, 'mal_id'),
+                **(extra_uids or {}),
             },
             'title': label,
             'tvshowtitle': show_title,

@@ -116,6 +116,16 @@ def _resolve_years_catalog():
                 'seasons': ['winter', 'spring', 'summer', 'fall'],
                 'count': cnt,
             }
+    if not merged:
+        # Synthetic year range fallback so live Meta API browsing still works before initial DB sync
+        import datetime
+        max_yr = datetime.date.today().year + 1
+        for yr in range(max_yr, 1969, -1):
+            merged[yr] = {
+                'year': yr,
+                'seasons': ['winter', 'spring', 'summer', 'fall'],
+                'count': None,
+            }
     return sorted(merged.values(), key=lambda r: r['year'], reverse=True)
 
 
@@ -315,13 +325,14 @@ def BROWSE_YEAR_SEASON(payload, params):
         control.draw_items(live_items, 'tvshows')
         return
 
-    # Automatic Offline Fallback: mappings.db
+    # Automatic Offline Fallback: mappings.db (honoring sort_key)
     rows, has_next = database.browse_mappings_by_year_season(
         year_int,
         anime_season='' if season_tok == 'ALL' else season_tok,
         media_format=media_fmt,
         page=page,
         per_page=40,
+        sort_key=sort_key,
     )
     items = list(utils.allocate_offline_mapping_items(rows))
     items.extend(BrowserBase.handle_paging(has_next, base_url, page))

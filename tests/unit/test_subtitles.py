@@ -174,7 +174,7 @@ class TestWatchlistPlayerAudioSubtitles(unittest.TestCase):
         }
 
         # Settings
-        mock_getBool.side_effect = lambda setting: {
+        mock_getBool.side_effect = lambda setting, default=False: {
             "general.kodi_language": False,
             "general.subtitles.keyword": True,
             "general.subtitles.type": True,
@@ -218,7 +218,7 @@ class TestWatchlistPlayerAudioSubtitles(unittest.TestCase):
             }
         }
 
-        mock_getBool.side_effect = lambda setting: {
+        mock_getBool.side_effect = lambda setting, default=False: {
             "general.kodi_language": False,
             "general.subtitles.keyword": True,
             "general.subtitles.type": True,
@@ -257,7 +257,7 @@ class TestWatchlistPlayerAudioSubtitles(unittest.TestCase):
             }
         }
 
-        mock_getBool.side_effect = lambda setting: {
+        mock_getBool.side_effect = lambda setting, default=False: {
             "general.kodi_language": False,
             "general.subtitles.keyword": True,
             "general.subtitles.type": True,
@@ -290,7 +290,7 @@ class TestWatchlistPlayerAudioSubtitles(unittest.TestCase):
             }
         }
 
-        mock_getBool.side_effect = lambda setting: {
+        mock_getBool.side_effect = lambda setting, default=False: {
             "general.kodi_language": False,
             "general.subtitles.keyword": True,
             "general.subtitles.type": True,
@@ -326,7 +326,7 @@ class TestWatchlistPlayerAudioSubtitles(unittest.TestCase):
                 ],
             }
         }
-        mock_getBool.side_effect = lambda setting: {
+        mock_getBool.side_effect = lambda setting, default=False: {
             "general.kodi_language": False,
             "general.subtitles.keyword": True,
             "general.subtitles.type": True,
@@ -364,7 +364,7 @@ class TestWatchlistPlayerAudioSubtitles(unittest.TestCase):
                 }
             }
         ]
-        mock_getBool.side_effect = lambda setting: {
+        mock_getBool.side_effect = lambda setting, default=False: {
             "general.kodi_language": False,
             "general.subtitles.keyword": True,
             "general.subtitles.type": True,
@@ -389,7 +389,7 @@ class TestWatchlistPlayerAudioSubtitles(unittest.TestCase):
         Verify that WatchlistPlayer retrieves chapters via JSON-RPC Player.GetChapters
         when ffprobe binary and EBML headers are absent.
         """
-        mock_getBool.side_effect = lambda setting: {
+        mock_getBool.side_effect = lambda setting, default=False: {
             "ffprobe.chapters.enable": True,
             "general.aniskip": True,
         }.get(setting, True)

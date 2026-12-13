@@ -277,8 +277,9 @@ class SeriesProfileDialog(BaseWindow):
                             self.show_title = str(mp_title).strip()
                     if not self.poster_art and mp.get('mal_picture'):
                         pic = str(mp.get('mal_picture') or '').strip()
-                        if pic:
-                            self.poster_art = pic if pic.startswith(('http://', 'https://')) else f"https://cdn.myanimelist.net/images/anime/{pic}"
+                        norm_pic = database.normalize_mal_picture_url(pic)
+                        if norm_pic:
+                            self.poster_art = norm_pic
             existing = database.get_series_override(self.mal_id)
             if isinstance(existing, dict):
                 for spec in _FIELD_SPECS:

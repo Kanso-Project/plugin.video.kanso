@@ -186,8 +186,7 @@ class TestScraperAndCacheWiring(unittest.TestCase):
 
         # Passing 24 (metadata bucket) should dynamically resolve to 48, and 8 (scrapers bucket) to 12
         with patch.object(database, 'is_cache_valid', return_value=False) as mock_valid, \
-             patch.object(database, '_mem_get', return_value=None), \
-             patch.object(database, '_init_cache_table'):
+             patch.object(database, '_mem_get', return_value=None):
             res_meta = database.get(mock_meta_fetch, 24)
             self.assertEqual(res_meta, {'meta': 'ok'})
             res_scraper = database.get(mock_scraper_fetch, 8)

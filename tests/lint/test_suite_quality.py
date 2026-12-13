@@ -26,6 +26,7 @@ if _TESTS_DIR not in sys.path:
     sys.path.insert(0, _TESTS_DIR)
 
 import conftest  # noqa: F401
+from tests.lint._ast_cache import get_file_text, get_parsed_ast
 
 TESTS_ROOT = os.path.join(_REPO_ROOT, 'tests')
 ASSERT_CALL_NAMES = {
@@ -81,8 +82,7 @@ class TestSuiteQuality(unittest.TestCase):
         scanned = 0
         for rel, path in _iter_test_files():
             scanned += 1
-            with open(path, 'r', encoding='utf-8') as f:
-                tree = ast.parse(f.read(), filename=rel)
+            tree = get_parsed_ast(path, filename=rel)
             for fn in _iter_test_functions(tree):
                 # Allow explicit skipTest-only tests if decorated
                 is_skipped = any('skip' in ast.unparse(d).lower() for d in fn.decorator_list)
@@ -102,8 +102,7 @@ class TestSuiteQuality(unittest.TestCase):
         for rel, path in _iter_test_files():
             if rel.endswith('test_suite_quality.py'):
                 continue
-            with open(path, 'r', encoding='utf-8') as f:
-                tree = ast.parse(f.read(), filename=rel)
+            tree = get_parsed_ast(path, filename=rel)
             for fn in _iter_test_functions(tree):
                 for sub in ast.walk(fn):
                     if isinstance(sub, ast.Assert) and isinstance(sub.test, ast.Constant) and sub.test.value is True:
@@ -132,8 +131,7 @@ class TestSuiteQuality(unittest.TestCase):
         for rel, path in _iter_test_files():
             if rel.endswith('test_suite_quality.py'):
                 continue
-            with open(path, 'r', encoding='utf-8') as f:
-                tree = ast.parse(f.read(), filename=rel)
+            tree = get_parsed_ast(path, filename=rel)
             for fn in _iter_test_functions(tree):
                 for sub in ast.walk(fn):
                     if isinstance(sub, ast.ExceptHandler):
@@ -153,9 +151,8 @@ class TestSuiteQuality(unittest.TestCase):
         for rel, path in _iter_test_files():
             if rel.endswith('test_suite_quality.py'):
                 continue
-            with open(path, 'r', encoding='utf-8') as f:
-                src = f.read()
-                tree = ast.parse(src, filename=rel)
+            src = get_file_text(path)
+            tree = get_parsed_ast(path, filename=rel)
             for fn in _iter_test_functions(tree):
                 seg = ast.get_source_segment(src, fn) or ''
                 if 'module_from_spec' in seg and 'exec_module' not in seg:
@@ -171,8 +168,7 @@ class TestSuiteQuality(unittest.TestCase):
         for rel, path in _iter_test_files():
             if rel.endswith('test_suite_quality.py'):
                 continue
-            with open(path, 'r', encoding='utf-8') as f:
-                tree = ast.parse(f.read(), filename=rel)
+            tree = get_parsed_ast(path, filename=rel)
             for fn in _iter_test_functions(tree):
                 asserts = _collect_assertion_nodes(fn)
                 if not asserts:

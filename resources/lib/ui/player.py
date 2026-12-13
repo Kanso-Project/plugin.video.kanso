@@ -1169,13 +1169,11 @@ class WatchlistPlayer(player):
         # Tier-2 finale UX: when on the last episode of a finished season, queue Episode 1 of direct sequel
         if not upcoming_episodes and control.getBool('smartplay.continue_sequel', default=True):
             try:
-                seq = database.get_sequel_mal_id(self.mal_id)
+                seq = database.get_sequel_mal_id(self.mal_id, fetch_remote=True)
                 seq_mid = seq.get('mal_id') if isinstance(seq, dict) else None
                 if seq_mid and str(seq_mid) != str(self.mal_id):
                     seq_title = (seq.get('mal_title') or f"Anime {seq_mid}").strip()
-                    pic = str(seq.get('mal_picture') or '').strip()
-                    if pic and not pic.startswith(('http://', 'https://')):
-                        pic = f"https://cdn.myanimelist.net/images/anime/{pic}"
+                    pic = database.normalize_mal_picture_url(seq.get('mal_picture'))
                     is_movie = str(seq.get('anime_media_type') or '').upper() == 'MOVIE'
                     seq_url_path = f"play_movie/{seq_mid}/" if is_movie else f"play/{seq_mid}/1"
                     seq_uid_raw = database.get_unique_ids(seq_mid, 'mal_id') or {}

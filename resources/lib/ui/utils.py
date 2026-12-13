@@ -336,12 +336,15 @@ def get_source_context(mal_id, kodi_meta, stored_season, episode):
 
 def allocate_offline_mapping_items(rows, show_relation=False):
     """Build standard Kodi directory items from offline mappings.db anime/franchise rows."""
+    uid_batch = {}
     if rows:
         try:
             from resources.lib.ui import database
             rows = database.enrich_rows_from_metadata_db(list(rows))
+            uid_batch = database.get_unique_ids_batch([r.get('mal_id') for r in rows if r.get('mal_id')])
         except Exception:
             pass
+    from resources.lib.ui import database as _db_u
     prefer_en = control.getInt('titlelanguage') == 1
     out = []
     for row in rows or ():
@@ -352,9 +355,7 @@ def allocate_offline_mapping_items(rows, show_relation=False):
         title = (title_cand or f"Anime {mid}").strip()
         rel = str(row.get('relation_type') or '').replace('_', ' ').title()
         display_name = f"{title} [{rel}]" if (show_relation and rel) else title
-        pic = str(row.get('mal_picture') or '').strip()
-        if pic and not pic.startswith(('http://', 'https://')):
-            pic = f"https://cdn.myanimelist.net/images/anime/{pic}"
+        pic = _db_u.normalize_mal_picture_url(row.get('mal_picture'))
         mtype_raw = str(row.get('anime_media_type') or 'TV').upper()
         kodi_mtype = 'movie' if mtype_raw == 'MOVIE' else 'tvshow'
         url = f"animes/{mid}/" if mtype_raw != 'MOVIE' else f"play_movie/{mid}/"
@@ -365,6 +366,11 @@ def allocate_offline_mapping_items(rows, show_relation=False):
         year_part = f" • {seas_val.title()} {year_val}" if (year_val and seas_val) else (f" • {year_val}" if year_val else "")
         dub_tag = " • Dub" if (row.get('mal_dub_id') or row.get('dub_status')) else ""
         uids = {'mal_id': str(mid), 'mal': str(mid)}
+        mid_int = int(mid) if str(mid).isdigit() else None
+        if mid_int and mid_int in uid_batch:
+            for uk, uv in uid_batch[mid_int].items():
+                if uv is not None and str(uv).strip() not in ('', 'None', 'null', '0'):
+                    uids[uk] = str(uv)
         for col_k, uid_k in (
             ('anilist_id', 'anilist_id'),
             ('thetvdb_id', 'tvdb'),
@@ -372,7 +378,7 @@ def allocate_offline_mapping_items(rows, show_relation=False):
         ):
             v = row.get(col_k)
             if v is not None and str(v).strip() not in ('', 'None', 'null', '0'):
-                uids[uid_k] = str(v)
+                uids.setdefault(uid_k, str(v))
         summary_line = f"{mtype_raw}{year_part}{dub_tag} • Episodes: {row.get('anime_media_episodes') or row.get('episodes') or '?'} • Status: {row.get('status') or 'Unknown'}"
         synopsis = str(row.get('synopsis') or '').strip()
         plot_text = f"{summary_line}\n\n{synopsis}" if synopsis else summary_line

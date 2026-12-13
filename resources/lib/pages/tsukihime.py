@@ -84,6 +84,18 @@ class Sources(BrowserBase):
         mapping = database.get_mappings(mal_id, 'mal_id') or {}
         anilist_id = mapping.get('anilist_id')
         anidb_id = mapping.get('anidb_id')
+        if not anilist_id and not anidb_id:
+            try:
+                resolved = database.resolve_mappings_with_fallback(
+                    mal_id,
+                    required_keys=('anilist_id', 'anidb_id'),
+                    require_all=False,
+                    fetch_remote=True,
+                ) or {}
+                anilist_id = resolved.get('anilist_id')
+                anidb_id = resolved.get('anidb_id')
+            except Exception:
+                pass
         if rescrape:
             return _lookup_anime(mal_id, anilist_id, anidb_id)
         return database.get(_lookup_anime, 24, mal_id, anilist_id, anidb_id, key='tsukihime')
