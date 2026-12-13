@@ -473,7 +473,10 @@ mock_xbmc.executebuiltin = MagicMock()
 mock_xbmc.getCondVisibility.side_effect = lambda c: False
 mock_xbmc.getInfoLabel.side_effect = lambda lbl: ''
 mock_xbmc.getRegion.side_effect = lambda r: 'en'
-mock_xbmc.getSupportedMedia.side_effect = lambda m: 'video'
+mock_xbmc.getSupportedMedia.side_effect = lambda m: (
+    '.mkv|.mp4|.avi|.mov|.wmv|.m4v|.webm|.flv|.vob|.ogv|.ts|.m2ts|.mts'
+    if m == 'video' else ''
+)
 mock_xbmc.log = MagicMock()
 mock_xbmc.sleep = MagicMock()
 
@@ -1348,6 +1351,8 @@ if pytest is not None:
             _window_props.pop('kanso.dns_gate_until', None)
             _window_props.pop('kanso.memory_pressure', None)
             _window_props.pop('kanso.memory_concurrency_limit', None)
+            _window_props.pop('kanso.embed_sub_signs_only', None)
+            _window_props.pop('kanso.embed_sub_has_full_dialog', None)
             cmod = sys.modules.get('resources.lib.ui.client')
             if cmod is not None and hasattr(cmod, 'clear_connectivity_gate'):
                 cmod.clear_connectivity_gate()
