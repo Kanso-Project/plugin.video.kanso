@@ -1,4 +1,17 @@
 ========================
+[B]KANSO v1.3.4[/B]
+Startup-Timeout Failover Fix
+========================
+
+v1.3.4 Highlights:
+  * Extended player startup wait to 30s so CURL open timeouts are
+    caught cleanly during stall reloads
+  * Automatic failover now triggers on startup timeouts without
+    wiping next-episode Zero-Wait handoffs
+  * Failover after a failed stall reload now preserves the exact
+    resume timestamp instead of restarting at 0s
+
+========================
 [B]KANSO v1.3.3[/B]
 Verified Mirrors & MegaPlay Fix
 ========================

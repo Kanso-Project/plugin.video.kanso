@@ -1,3 +1,9 @@
+Changelog v1.3.4 (2026-12-12):
+- Startup-Timeout Failover & Resume Preservation on Reload Failures:
+  - Extended WatchlistPlayer.keepAlive() startup wait from 20s (40 x 0.5s) to 30s (60 x 0.5s) so it outlasts Kodi's playback dispatch delay + 20s CURL open timeout and catches onPlayBackError() cleanly.
+  - Added automatic _attempt_midstream_failover('startup_timeout') when keepAlive() exits without video playing (guarding against Kodi abort, natural EOF, user stop, and preserving next-episode Zero-Wait preResolved_* properties).
+  - Updated _attempt_midstream_failover() to preserve self.resume when self.current_time == 0 so backup failover after a failed stall-reload resumes at the active playback timestamp instead of resetting to 0s.
+
 Changelog v1.3.3 (2026-12-12):
 - Verified Scraper Mirrors, Animestream Parser & MegaPlay MP_CFG Support:
   - Replaced dead GogoAnime/Anitaku mirrors (gogoanime.me, anitaku.bz, anitaku.pe) with live-verified anitaku.com.ro and upgraded gogoanime.py to parse WordPress Animestream search (?s=, div.bsx), series episode lists (div.eplister), and base64 iframe mirror payloads (megaplays.se, megaup.live, megaplay.buzz) while retaining legacy GogoAnime fallback.
