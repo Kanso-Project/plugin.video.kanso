@@ -1,4 +1,13 @@
-Changelog v1.3.5.omega.1 (2026-12-13):
+Changelog v1.3.6.omega.1 (2026-12-13):
+- Individual Watchlist Icons in Menu Customization:
+  - Split the monolithic Home Screen Watchlist slot into 4 independent Menu Customization entries (AniList Watchlist, Kitsu Watchlist, MyAnimeList Watchlist, Simkl Watchlist) with native icons so each watchlist can be independently moved or hidden under Settings -> Menu Customization.
+  - Added seamless in-place legacy 'watchlist' migration in menu_order.py and database_sync.py while preserving existing order positions and hidden state.
+- Expanded Scraper Result View Filters & Sort & Filter Settings Subgroup:
+  - Upgraded Source Select with a horizontal auto-collapsing filter bar underneath the results list (with live item counts and active highlight) supporting 5 views: View Both (Cached & Embeds) [new default, excluding uncached torrents], View Both (Including Uncached), View Cached, View Uncached, and View Embeds.
+  - Added Settings -> Sort & Filter -> Scraper Results subgroup with master Enable Scraper Result Filters toggle and per-grouping visibility toggles to hide unwanted filter buttons.
+  - Enforced Settings -> Scraping -> Scrape Uncached Sources across cached scrape hits in _torrent_sources_worker() and defensively in SourceSelect, automatically hiding both uncached filter options when disabled.
+
+Changelog v1.3.5 (2026-12-13):
 - Exact Per-Episode Batch Pack Size Resolution (.torrent Metadata & Episode-Count Fallback):
   - Added pure-Python HTTPS .torrent bencode parser (resources/lib/ui/torrent_meta.py) to read info.files / info.length directly for cached batch packs missing exact per-episode sizes, cached by infohash in cache.db for 7 days (zero native binaries, zero P2P traffic, zero new domains).
   - Captured direct .torrent download URLs from Nyaa and AnimeTosho search rows, extracted exact episode_byte_size directly from SeaDex file lists, and preserved episode_byte_size / torrent_url / pack metadata across cross-provider deduplication.

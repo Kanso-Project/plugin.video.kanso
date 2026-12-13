@@ -8,6 +8,17 @@ from resources.lib import MetaBrowser
 
 
 class SourceSelect(BaseWindow):
+    # (mode_key, control_id, setting_id, short_label, full_label, requires_uncached)
+    _FILTER_MODES = (
+        ('both', 201, 'source_select.filter.both', 'Both', 'View Both (Cached & Embeds)', False),
+        ('both_uncached', 202, 'source_select.filter.both_uncached', 'Both + Uncached', 'View Both (Including Uncached)', True),
+        ('cached', 203, 'source_select.filter.cached', 'Cached', 'View Cached', False),
+        ('uncached', 204, 'source_select.filter.uncached', 'Uncached', 'View Uncached', True),
+        ('embeds', 205, 'source_select.filter.embeds', 'Embeds', 'View Embeds', False),
+    )
+    _BUTTON_TO_MODE = {row[1]: row[0] for row in _FILTER_MODES}
+    _MODE_INFO = {row[0]: row for row in _FILTER_MODES}
+
     def __init__(self, xml_file, location, actionArgs=None, sources=None, rescrape=None):
         super().__init__(xml_file, location, actionArgs=actionArgs)
         self.actionArgs = actionArgs
@@ -83,32 +94,79 @@ class SourceSelect(BaseWindow):
             if clearlogo:
                 self.setProperty('item.art.clearlogo', str(clearlogo))
 
-    def onInit(self):
-        self.display_list = self.getControl(1000)
-        # build all four lists
-        cached = [s for s in self.sources if s.get('cached') is True]
-        uncached = [s for s in self.sources if s.get('cached') is False]
-        embeds = [s for s in self.sources if s.get('type') in ('embed', 'direct')]
-        both = list(self.sources)
+    def _build_source_buckets(self):
+        allow_uncached = bool(control.getBool('show.uncached'))
+        raw_sources = [s for s in (self.sources or []) if isinstance(s, dict)]
+        effective = raw_sources if allow_uncached else [s for s in raw_sources if s.get('cached') is not False]
+        buckets = {
+            'both': [s for s in effective if s.get('cached') is not False],
+            'both_uncached': list(effective),
+            'cached': [
+                s for s in effective
+                if s.get('cached') is True or s.get('type') in ('cloud', 'local', 'hoster')
+            ],
+            'uncached': [s for s in effective if s.get('cached') is False],
+            'embeds': [s for s in effective if s.get('type') in ('embed', 'direct')],
+        }
+        return buckets, allow_uncached
 
-        # always start on “both”
-        self.view_mode = 'both'
-        self._show_current_sources(cached, both, uncached, embeds)
-        self.setFocusId(1000)
+    def _get_enabled_view_modes(self, allow_uncached):
+        if not control.getBool('source_select.filters.enabled', default=True):
+            return []
+        enabled = []
+        for mode_key, _cid, setting_id, _short, _full, requires_uncached in self._FILTER_MODES:
+            if requires_uncached and not allow_uncached:
+                continue
+            if control.getBool(setting_id, default=True):
+                enabled.append(mode_key)
+        return enabled
 
-    def _show_current_sources(self, cached, both, uncached, embeds):
-        if self.view_mode == 'both':
-            items, label = both, "View Cached"
-        elif self.view_mode == 'cached':
-            items, label = cached, "View Uncached"
-        elif self.view_mode == 'uncached':
-            items, label = uncached, "View Embeds"
-        else:  # 'embeds'
-            items, label = embeds, "View Both"
+    def _resolve_initial_view_mode(self, enabled_modes):
+        if not enabled_modes or 'both' in enabled_modes:
+            return 'both'
+        for preferred in ('both_uncached', 'cached', 'embeds', 'uncached'):
+            if preferred in enabled_modes:
+                return preferred
+        return 'both'
+
+    def _refresh_view(self):
+        buckets, allow_uncached = self._build_source_buckets()
+        enabled_modes = self._get_enabled_view_modes(allow_uncached)
+
+        if enabled_modes and self.view_mode not in enabled_modes:
+            self.view_mode = self._resolve_initial_view_mode(enabled_modes)
+        elif not enabled_modes:
+            self.view_mode = 'both'
+
+        items = buckets[self.view_mode] if self.view_mode in buckets else buckets['both']
+        self.showing_uncached = self.view_mode in ('both_uncached', 'uncached')
+
+        show_bar = bool(enabled_modes)
+        self.setProperty('filter.bar.visible', 'true' if show_bar else '')
+        self.setProperty('filter.active', self.view_mode)
+        mode_info = self._MODE_INFO.get(self.view_mode) or self._FILTER_MODES[0]
+        active_full = mode_info[4]
+        self.setProperty('filter.active_label', f"{active_full} ({len(items)})")
+
+        for mode_key, _cid, _sid, short_label, _full, _req in self._FILTER_MODES:
+            is_visible = mode_key in enabled_modes
+            self.setProperty(f'filter.show.{mode_key}', 'true' if is_visible else '')
+            count = len(buckets[mode_key])
+            if mode_key == self.view_mode:
+                btn_label = f"[COLOR deepskyblue][B]{short_label} ({count})[/B][/COLOR]"
+            else:
+                btn_label = f"{short_label} ({count})"
+            self.setProperty(f'filter.label.{mode_key}', btn_label)
 
         self.populate_sources(items)
-        # update the button label
-        self.getControl(15).setLabel(label)
+
+    def onInit(self):
+        self.display_list = self.getControl(1000)
+        _, allow_uncached = self._build_source_buckets()
+        enabled_modes = self._get_enabled_view_modes(allow_uncached)
+        self.view_mode = self._resolve_initial_view_mode(enabled_modes)
+        self._refresh_view()
+        self.setFocusId(1000)
 
     def populate_sources(self, sources):
         self.display_list.reset()
@@ -277,17 +335,21 @@ class SourceSelect(BaseWindow):
         control.log(f"Action handled: {action_id}")
 
     def onClick(self, controlId):
-        if controlId == 15:  # cycle views
-            sequence = ['both', 'cached', 'uncached', 'embeds']
-            idx = sequence.index(self.view_mode)
-            self.view_mode = sequence[(idx + 1) % len(sequence)]
+        if controlId in self._BUTTON_TO_MODE:
+            target_mode = self._BUTTON_TO_MODE[controlId]
+            _, allow_uncached = self._build_source_buckets()
+            enabled_modes = self._get_enabled_view_modes(allow_uncached)
+            if target_mode in enabled_modes:
+                self.view_mode = target_mode
+                self._refresh_view()
 
-            # rebuild the four lists and refresh
-            cached = [s for s in self.sources if s.get('cached') is True]
-            uncached = [s for s in self.sources if s.get('cached') is False]
-            embeds = [s for s in self.sources if s.get('type') in ('embed', 'direct')]
-            both = list(self.sources)
-            self._show_current_sources(cached, both, uncached, embeds)
+        elif controlId == 15:  # legacy cycle-view button compatibility
+            _, allow_uncached = self._build_source_buckets()
+            sequence = self._get_enabled_view_modes(allow_uncached)
+            if sequence:
+                idx = sequence.index(self.view_mode) if self.view_mode in sequence else -1
+                self.view_mode = sequence[(idx + 1) % len(sequence)]
+                self._refresh_view()
 
         elif controlId == 1000:
             self.position = self.display_list.getSelectedPosition()

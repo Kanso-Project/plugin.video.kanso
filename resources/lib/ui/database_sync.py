@@ -492,6 +492,7 @@ class SyncDatabase:
             ]
             for key, lw, wh, nu in configs:
                 self._update_menu_config(key, lw, wh, nu)
+            self._migrate_legacy_watchlist_menu()
 
             from resources.lib.ui.BrowserBase import BrowserBase
             current_embeds = control.getStringList('embed.config')
@@ -543,6 +544,36 @@ class SyncDatabase:
                     menu.insert(0, item)
 
         control.setStringList(config_key, menu)
+
+    @staticmethod
+    def _migrate_legacy_watchlist_menu():
+        """Expand legacy monolithic 'watchlist' entry into individual watchlist menu IDs in-place."""
+        wl_ids = ('watchlist_anilist', 'watchlist_kitsu', 'watchlist_mal', 'watchlist_simkl')
+        order_raw = control.getSetting('menu.mainmenu.order')
+        if order_raw:
+            order_list = [x.strip() for x in order_raw.split(',') if x.strip()]
+            if 'watchlist' in order_list:
+                has_indiv = any(w in order_list for w in wl_ids)
+                new_order = []
+                for x in order_list:
+                    if x == 'watchlist':
+                        if not has_indiv:
+                            new_order.extend(wl_ids)
+                    else:
+                        new_order.append(x)
+                control.setSetting('menu.mainmenu.order', ','.join(new_order))
+
+        config_list = control.getStringList('menu.mainmenu.config')
+        if config_list and 'watchlist' in config_list:
+            has_indiv = any(w in config_list for w in wl_ids)
+            new_config = []
+            for x in config_list:
+                if x == 'watchlist':
+                    if not has_indiv:
+                        new_config.extend(wl_ids)
+                else:
+                    new_config.append(x)
+            control.setStringList('menu.mainmenu.config', new_config)
 
     # ─── Database Rebuild ────────────────────────────────────────────
 
