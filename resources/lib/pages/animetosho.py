@@ -3,6 +3,7 @@ import base64
 import threading
 
 from functools import partial
+from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from resources.lib.pages.torrent_base import TorrentScraperBase
 from resources.lib.ui import database, source_utils, client, control, utils, domains
@@ -307,6 +308,8 @@ class Sources(TorrentScraperBase):
 
             dllink_tag = entry.find('a', class_='dllink')
             torrent = dllink_tag.get('href') if dllink_tag else ''
+            if torrent and not torrent.startswith(('http://', 'https://')):
+                torrent = urljoin(self._DIRECT_URL, torrent)
 
             if not magnet and not torrent:
                 continue

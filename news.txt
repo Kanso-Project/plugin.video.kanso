@@ -1,4 +1,17 @@
 ========================
+[B]KANSO v1.3.5[/B]
+Exact Batch Pack Episode Sizes
+========================
+
+v1.3.5 Highlights:
+  * Cached batch packs now parse exact per-episode file sizes from
+    HTTPS .torrent metadata (cached 7 days) & SeaDex file lists
+  * Preserves exact episode sizes & .torrent URLs across providers
+    during cross-provider infohash deduplication
+  * Magnet-only & unmarked BD/DVD packs now fall back to the real
+    show episode count instead of a fixed 12-episode estimate
+
+========================
 [B]KANSO v1.3.4[/B]
 Startup-Timeout Failover Fix
 ========================
