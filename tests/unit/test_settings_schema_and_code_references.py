@@ -362,11 +362,11 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
                     filepath = os.path.join(root_dir, filename)
                     relpath = os.path.relpath(filepath, self.repo_root)
 
-                    with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
-                        try:
-                            parsed_ast = ast.parse(f.read(), filename=filepath)
-                        except Exception as e:
-                            self.fail(f"AST parse failure on {relpath}: {e}")
+                    try:
+                        from tests.lint._ast_cache import get_parsed_ast
+                        parsed_ast = get_parsed_ast(filepath, filename=filepath, errors='ignore')
+                    except Exception as e:
+                        self.fail(f"AST parse failure on {relpath}: {e}")
 
                     for node in ast.walk(parsed_ast):
                         if not isinstance(node, ast.Call):
@@ -418,8 +418,8 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
                     continue
                 filepath = os.path.join(root_dir, filename)
                 relpath = os.path.relpath(filepath, self.addon_dir)
-                with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
-                    parsed_ast = ast.parse(f.read(), filename=filepath)
+                from tests.lint._ast_cache import get_parsed_ast
+                parsed_ast = get_parsed_ast(filepath, filename=filepath, errors='ignore')
                 for node in ast.walk(parsed_ast):
                     if isinstance(node, ast.Constant) and isinstance(node.value, str):
                         val = node.value

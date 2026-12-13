@@ -111,6 +111,7 @@ def main():
     parser.add_argument('--fail-below-branch', type=float, default=0.0, help='Minimum branch coverage percentage when --branch-cov is enabled')
     parser.add_argument('--no-strict-warnings', action='store_true', help='Use -W default instead of project warnings-as-errors')
     parser.add_argument('--runner', choices=['pytest', 'unittest'], default='pytest', help='Test runner engine (default: pytest with unittest fallback)')
+    parser.add_argument('--workers', default='auto', help='Parallel pytest-xdist workers (auto, N, or 1 for serial)')
     parser.add_argument('--json', dest='json_path', default=None, help='Write machine-readable JSON report to path')
     parser.add_argument('-v', '--verbose', action='store_true', help='Show verbose output for all silos')
     args = parser.parse_args()
@@ -167,6 +168,8 @@ def main():
             str(args.fail_below),
             '--runner',
             args.runner,
+            '--workers',
+            str(args.workers),
         ]
         if not args.no_strict_warnings:
             cov_cmd.append('--strict-warnings')
@@ -195,6 +198,14 @@ def main():
         ]
         if use_pytest:
             pt_base = [sys.executable, *warn_flags, '-m', 'pytest', '-q' if not args.verbose else '-v', '--tb=short', '-p', 'no:cov']
+            workers_str = str(args.workers or '1').strip().lower()
+            use_xdist = (
+                not args.tests
+                and workers_str not in ('0', '1', 'off', 'false', 'none')
+                and importlib.util.find_spec('xdist') is not None
+            )
+            if use_xdist:
+                pt_base.extend(['-n', workers_str, '--benchmark-disable'])
             if args.tests:
                 targets = [*lint_targets, *args.tests] if args.fast else list(args.tests)
                 dedup_targets = [t.replace('.', os.sep) + '.py' if (not os.path.exists(t) and not t.endswith('.py')) else t for t in dict.fromkeys(targets)]
