@@ -146,12 +146,19 @@ class Sources(BrowserBase):
     def _video_files(cls, torrent):
         return [(name, length) for name, length in (torrent.get('files') or []) if cls._VIDEO_FILE.search(name)]
 
+    _EXTRA_VIDEO = re.compile(
+        r'(?:^|[/\\_\s\-\[(])(?:ncop|nced|creditless|pv|cm|menu|trailer|teaser|preview|extras?|specials?)(?:[/\\_\s\-\])0-9]|$)',
+        re.IGNORECASE,
+    )
+
     @classmethod
     def _release_name(cls, torrent):
-        """Derive a clean release title from the first video file so quality/audio tags parse accurately."""
+        """Derive a clean release title from the first main episode video file so quality/audio tags parse accurately."""
         videos = cls._video_files(torrent)
         files = torrent.get('files') or []
-        first_name = videos[0][0] if videos else (files[0][0] if files else '')
+        main_videos = [v for v in videos if not cls._EXTRA_VIDEO.search(v[0])]
+        chosen = main_videos[0][0] if main_videos else (videos[0][0] if videos else (files[0][0] if files else ''))
+        first_name = chosen
         stem = cls._VIDEO_FILE.sub('', first_name)
         name = cls._EPISODE_TOKEN.sub('', stem.rsplit('/', 1)[-1]).strip()
         name = re.sub(r'\s{2,}', ' ', name)
