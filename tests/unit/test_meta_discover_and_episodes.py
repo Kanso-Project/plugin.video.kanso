@@ -401,10 +401,11 @@ class TestDiscoverRoutes(unittest.TestCase):
              patch('resources.lib.ui.control.draw_items', side_effect=lambda items, *_a, **_kw: drawn.append(items)):
             discover_routes.DISCOVER_STUDIOS('', {})
 
-        self.assertEqual(len(drawn[0]), 2)  # [Search Studio] + A-1 Pictures
-        self.assertEqual(drawn[0][0]['url'], 'discover_studio_search')
-        self.assertEqual(drawn[0][1]['url'], 'discover_studio/569')
-        img_field = drawn[0][1]['image']
+        self.assertEqual(len(drawn[0]), 3)  # [Sort: ...] + [Search Studio] + A-1 Pictures
+        self.assertEqual(drawn[0][0]['url'], 'discover_facet_sort/studios')
+        self.assertEqual(drawn[0][1]['url'], 'discover_studio_search')
+        self.assertEqual(drawn[0][2]['url'], 'discover_studio/569')
+        img_field = drawn[0][2]['image']
         thumb_path = img_field.get('thumb', '') if isinstance(img_field, dict) else str(img_field)
         self.assertTrue(thumb_path.endswith('A-1 Pictures.png'), f"Expected A-1 Pictures.png, got {thumb_path!r}")
 
@@ -494,6 +495,25 @@ class TestDiscoverRoutes(unittest.TestCase):
             self.assertEqual(len(drawn[idx]), 1)
             self.assertFalse(any('discover_facet_sort' in i['url'] for i in drawn[idx]))
 
+        # Parent facet menus expose [Sort: ...] at index 0 and propagate ?sort= into child folder URLs
+        self.assertEqual(drawn[7][0]['url'], 'discover_facet_sort/demographics')
+        self.assertEqual(drawn[9][0]['url'], 'discover_facet_sort/themes')
+        self.assertEqual(drawn[10][0]['url'], 'discover_facet_sort/themes_all')
+        self.assertEqual(drawn[12][0]['url'], 'discover_facet_sort/sources')
+        self.assertEqual(drawn[14][0]['url'], 'discover_facet_sort/origins')
+
+        # Verify non-default sort propagates from parent facet menu into child folder URLs
+        drawn_pop = []
+        with patch('resources.lib.MetaBrowser._get_browser', return_value=fake_browser), \
+             patch('resources.lib.ui.control.draw_items', side_effect=lambda items, *_a, **_kw: drawn_pop.append(items)):
+            discover_routes.DISCOVER_DEMOGRAPHICS('', {'sort': 'popular'})
+            discover_routes.DISCOVER_THEMES('', {'sort': 'trending'})
+        self.assertIn('[Sort: Most Popular]', drawn_pop[0][0]['name'])
+        self.assertTrue(drawn_pop[0][1]['url'].endswith('?sort=popular'))
+        self.assertIn('[Sort: Trending]', drawn_pop[1][0]['name'])
+        self.assertEqual(drawn_pop[1][1]['url'], 'discover_themes_all?sort=trending')
+        self.assertTrue(drawn_pop[1][2]['url'].endswith('?sort=trending'))
+
         exec_cmds = []
         with patch('resources.lib.MetaBrowser._get_browser', return_value=fake_browser), \
              patch('resources.lib.ui.control.notify'), \
@@ -502,15 +522,19 @@ class TestDiscoverRoutes(unittest.TestCase):
         self.assertTrue(any('animes/52991/' in c for c in exec_cmds))
 
         sort_cmds = []
-        with patch('resources.lib.ui.control.select_dialog', return_value=1), \
+        with patch('resources.lib.ui.control.select_dialog', return_value=0), \
              patch('resources.lib.ui.control.keyboard', return_value='MAPPA'), \
              patch('resources.lib.ui.control.execute', side_effect=lambda c: sort_cmds.append(c)):
+            discover_routes.DISCOVER_FACET_SORT('studios', {'q': 'MAPPA'})
+            discover_routes.DISCOVER_FACET_SORT('demographics', {})
             discover_routes.DISCOVER_FACET_SORT('studio/569', {})
-            discover_routes.DISCOVER_STUDIO_SEARCH('', {})
+            discover_routes.DISCOVER_STUDIO_SEARCH('', {'sort': 'popular'})
             discover_routes.BROWSE_YEAR_SORT('2024/FALL', {'format': 'tv'})
-        self.assertTrue(any('discover_studio/569?sort=score' in c for c in sort_cmds))
-        self.assertTrue(any('discover_studios?q=MAPPA' in c for c in sort_cmds))
-        self.assertTrue(any('browse_year/2024/FALL?format=tv&sort=score' in c for c in sort_cmds))
+        self.assertTrue(any('discover_studios?q=MAPPA&sort=popular' in c for c in sort_cmds))
+        self.assertTrue(any('discover_demographics?sort=popular' in c for c in sort_cmds))
+        self.assertTrue(any('discover_studio/569?sort=popular' in c for c in sort_cmds))
+        self.assertTrue(any('discover_studios?q=MAPPA&sort=popular' in c for c in sort_cmds))
+        self.assertTrue(any('browse_year/2024/FALL?format=tv' in c for c in sort_cmds))
 
 
 class TestMetaEpisodeApiUpgrades(unittest.TestCase):

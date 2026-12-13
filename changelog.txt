@@ -1,3 +1,8 @@
+Changelog v1.3.10 (2026-12-13):
+- Discover Facet Menu Sort Selectors:
+  - Added a [Sort: ...] selector (Top Rated, Most Popular, Trending, Most Favourited) to all 6 parent Discover facet menus (By Studio, By Demographic, By Theme, Browse All Themes, By Source Material, and By Country & Origin) so sort order can be chosen before entering an anime list.
+  - Propagated selected sort order (?sort=...) into child facet links, studio search results, and pagination while preserving strictly pure anime-only leaf listings for AutoWidget compatibility.
+
 Changelog v1.3.9 (2026-12-13):
 - Clean Anime-Only Listings for AutoWidget Compatibility:
   - Removed synthetic [Sort: ...] and [Filter/Clear Format] control items from inside By Year & Season anime listings (browse_year/<year>/<season>, both live Meta API and offline fallback) and from all 5 Discover facet anime listings (By Studio, By Demographic, By Theme, By Source Material, By Country/Origin) so entering an anime list or building AutoWidget groups from it pulls strictly anime items.

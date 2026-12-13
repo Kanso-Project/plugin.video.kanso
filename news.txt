@@ -1,4 +1,19 @@
 ========================
+[B]KANSO v1.3.10[/B]
+Sort Selector on Discover Facet Menus
+========================
+
+v1.3.10 Highlights:
+  * Added [Sort: ...] selector at the top of all 6 parent Discover
+    facet menus (By Studio, By Demographic, By Theme, Browse All
+    Themes, By Source Material, By Country & Origin) so you can pick
+    Top Rated, Most Popular, Trending, or Most Favourited before
+    entering an anime list
+  * Propagates the selected sort order across studio search, child
+    facet links, and pagination while keeping all anime listings
+    strictly pure anime for AutoWidget groups
+
+========================
 [B]KANSO v1.3.9[/B]
 Clean Anime-Only Listings for AutoWidget Groups
 ========================
