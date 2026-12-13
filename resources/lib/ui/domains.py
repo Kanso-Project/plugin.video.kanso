@@ -16,12 +16,13 @@ _DOMAINS_CACHE_TIME = 0
 _CACHE_TTL = 86400  # 24 hours
 
 DOMAIN_MIRRORS = [
-    "https://raw.githubusercontent.com/Kanso-Project/plugin.video.kanso/main/plugin.video.kanso/resources/data/domains.json",
+    "https://raw.githubusercontent.com/Kanso-Project/plugin.video.kanso/main/resources/data/domains.json",
 ]
 
 DEFAULT_DOMAINS = {
-    "hianime": "https://hianime.at/",
+    "hianime": "https://hianime.fm/",
     "hianime_mirrors": [
+        "https://hianime.fm/",
         "https://hianime.at/",
         "https://hianime.ba/",
         "https://hianime.gy/",
@@ -47,7 +48,7 @@ DEFAULT_DOMAINS = {
     "nekobt": "https://nekobt.to/api/v1",
     "tsukihime": "https://api.tsukihime.org",
     "torrentio": "https://torrentio.strem.fun",
-    "bitsearch": "https://bitsearch.to",
+    "bitsearch": "https://bitsearch.eu",
     "piratebay": "https://apibay.org",
     "watchnixtoons2": "https://www.wcostream.tv/",
 }
@@ -68,11 +69,22 @@ def _get_profile_domains_path():
 
 
 def _normalize_legacy_domains(data):
-    """Migrate retired provider domains in cached profile/remote dictionaries."""
+    """Migrate retired/redirected provider domains in cached profile/remote dictionaries."""
     if isinstance(data, dict):
         tosho = data.get('animetosho')
         if isinstance(tosho, str) and 'animetosho.org' in tosho:
             data['animetosho'] = tosho.replace('animetosho.org', 'animetosho.net')
+        bs = data.get('bitsearch')
+        if isinstance(bs, str) and 'bitsearch.to' in bs:
+            data['bitsearch'] = bs.replace('bitsearch.to', 'bitsearch.eu')
+        hi = data.get('hianime')
+        if isinstance(hi, str) and hi.rstrip('/').lower() == 'https://hianime.at':
+            data['hianime'] = 'https://hianime.fm/'
+            mirrors = data.get('hianime_mirrors')
+            if isinstance(mirrors, list):
+                norm = [m.strip() for m in mirrors if isinstance(m, str) and m.strip()]
+                if not any(m.rstrip('/').lower() == 'https://hianime.fm' for m in norm):
+                    data['hianime_mirrors'] = ['https://hianime.fm/'] + norm
     return data
 
 
@@ -128,7 +140,7 @@ def get_domain(provider_key, default=None):
         return 'https://animepahe-pw.translate.goog/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp'
 
     domains = _load_domains()
-    domain = domains.get(provider_key)
+    domain = domains.get(provider_key) or DEFAULT_DOMAINS.get(provider_key)
     if domain:
         return domain
     return default or ''

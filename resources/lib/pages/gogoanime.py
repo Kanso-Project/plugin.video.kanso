@@ -9,6 +9,19 @@ from resources.lib.ui import control, client, database, source_utils, utils, dom
 from resources.lib.ui.BrowserBase import BrowserBase
 
 
+_GOGO_FAILURE_COOLDOWN = 900
+
+
+def _should_abort_scrape():
+    if control.abort_requested() or client.is_connectivity_gate_tripped():
+        return True
+    try:
+        from resources.lib import pages as _pages
+        return _pages.is_scrape_canceled()
+    except Exception:
+        return False
+
+
 def get_backup(mal_id, source):
     try:
         slugs = malsync.get_slugs(mal_id, site='Gogoanime')
@@ -87,7 +100,34 @@ class Sources(BrowserBase):
 
         return source_utils.score_title_candidate(title, candidate_name, aliases=aliases or None, year=current_year)
 
+    def _candidate_mirrors(self):
+        """Return healthy GogoAnime mirrors in priority order, excluding mirrors in cooldown."""
+        raw = []
+        if control.getBool('provider.gogoalt'):
+            raw.append('https://anitaku.bz/')
+        else:
+            primary = domains.get_domain('gogoanime', 'https://gogoanime.me/')
+            if primary:
+                raw.append(primary)
+        for m in domains.get_healthy_mirrors('gogoanime'):
+            raw.append(m)
+
+        ordered = []
+        seen = set()
+        for url in raw:
+            u = str(url or '').strip()
+            if not u:
+                continue
+            if not u.endswith('/'):
+                u += '/'
+            if u not in seen and domains.is_mirror_healthy(u):
+                seen.add(u)
+                ordered.append(u)
+        return ordered
+
     def get_sources(self, mal_id, episode):
+        if _should_abort_scrape():
+            return []
         show = database.get_show(mal_id)
         if not show:
             control.log(f"Gogoanime: Show not found in local DB for MAL ID {mal_id}", 'warning')
@@ -98,59 +138,85 @@ class Sources(BrowserBase):
         if not title:
             return []
 
-        base_url = 'https://anitaku.bz/' if control.getBool('provider.gogoalt') else domains.get_domain('gogoanime', 'https://gogoanime.me/')
-        if not base_url.endswith('/'):
-            base_url += '/'
-        self._BASE_URL = base_url
+        mirrors = self._candidate_mirrors()
+        if not mirrors:
+            control.log("GogoAnime: cooling down after recent failure; skipping scrape", 'info')
+            return []
 
         keywords = self._search_keywords(title, kodi_meta, mal_id=mal_id)
         candidates = {}
-        headers = {'Referer': self._BASE_URL, 'User-Agent': client.randomagent()}
+        mirror_loaded = False
 
-        for keyword in keywords:
-            search_url = f"{self._BASE_URL}search.html?keyword={urllib.parse.quote_plus(keyword)}"
-            r = database.get(
-                self._send_request,
-                8,
-                search_url,
-                headers=headers
-            )
-            if not r:
-                continue
+        for mirror in mirrors:
+            if _should_abort_scrape():
+                control.log("GogoAnime: Aborting mirror scan (scrape canceled or connectivity gate active)", 'info')
+                return []
+            self._BASE_URL = mirror
+            headers = {'Referer': mirror, 'User-Agent': client.randomagent()}
+            had_response = False
 
-            soup = BeautifulSoup(r, 'html.parser')
-            # 1. Native search results: <p class="name"><a href="/category/...">
-            for p_tag in soup.find_all('p', class_='name'):
-                a_tag = p_tag.find('a')
-                if a_tag and a_tag.get('href'):
-                    href = a_tag.get('href').strip()
-                    slug = href.split('/')[-1].strip()
-                    cand_name = a_tag.get('title') or a_tag.text.strip()
-                    if slug and slug not in candidates:
-                        candidates[slug] = cand_name
+            for keyword in keywords:
+                if _should_abort_scrape():
+                    return []
+                search_url = f"{mirror}search.html?keyword={urllib.parse.quote_plus(keyword)}"
+                r = database.get(
+                    self._send_request,
+                    8,
+                    search_url,
+                    headers=headers
+                )
+                if not r:
+                    if not had_response:
+                        # Mirror failed to load on first request — fail fast to next fallback mirror
+                        break
+                    continue
 
-            # 2. Image-based links in .items: <div class="img"><a href="/category/...">
-            for img_div in soup.find_all('div', class_='img'):
-                a_tag = img_div.find('a')
-                if a_tag and a_tag.get('href'):
-                    href = a_tag.get('href').strip()
-                    slug = href.split('/')[-1].strip()
-                    cand_name = a_tag.get('title') or a_tag.text.strip()
-                    if slug and slug not in candidates:
-                        candidates[slug] = cand_name
+                had_response = True
+                soup = BeautifulSoup(r, 'html.parser')
+                # 1. Native search results: <p class="name"><a href="/category/...">
+                for p_tag in soup.find_all('p', class_='name'):
+                    a_tag = p_tag.find('a')
+                    if a_tag and a_tag.get('href'):
+                        href = a_tag.get('href').strip()
+                        slug = href.split('/')[-1].strip()
+                        cand_name = a_tag.get('title') or a_tag.text.strip()
+                        if slug and slug not in candidates:
+                            candidates[slug] = cand_name
 
-            # 3. Legacy ajax format fallback: <div class="list_search_ajax">
-            for item in soup.find_all('div', class_='list_search_ajax'):
-                a_tag = item.find('a')
-                if a_tag and a_tag.get('href'):
-                    href = a_tag.get('href').strip()
-                    slug = href.split('/')[-1].strip()
-                    cand_name = a_tag.text.strip()
-                    if slug and slug not in candidates:
-                        candidates[slug] = cand_name
+                # 2. Image-based links in .items: <div class="img"><a href="/category/...">
+                for img_div in soup.find_all('div', class_='img'):
+                    a_tag = img_div.find('a')
+                    if a_tag and a_tag.get('href'):
+                        href = a_tag.get('href').strip()
+                        slug = href.split('/')[-1].strip()
+                        cand_name = a_tag.get('title') or a_tag.text.strip()
+                        if slug and slug not in candidates:
+                            candidates[slug] = cand_name
 
-            if candidates:
+                # 3. Legacy ajax format fallback: <div class="list_search_ajax">
+                for item in soup.find_all('div', class_='list_search_ajax'):
+                    a_tag = item.find('a')
+                    if a_tag and a_tag.get('href'):
+                        href = a_tag.get('href').strip()
+                        slug = href.split('/')[-1].strip()
+                        cand_name = a_tag.text.strip()
+                        if slug and slug not in candidates:
+                            candidates[slug] = cand_name
+
+                if candidates:
+                    break
+
+            if had_response:
+                # Primary/active mirror loaded cleanly — do not probe fallback mirrors even if 0 results
+                mirror_loaded = True
                 break
+
+            domains.mark_mirror_failure(mirror, cooldown=_GOGO_FAILURE_COOLDOWN)
+            control.log(f"GogoAnime: Mirror {mirror} failed to load; marking {_GOGO_FAILURE_COOLDOWN}s cooldown", 'warning')
+
+        if not mirror_loaded:
+            control.log("GogoAnime: All mirrors failed to load; returning 0 source(s)", 'warning')
+            return []
 
         # Filter candidates based on user sub/dub preferences
         # 0 = All (default), 1 = Sub only, 2 = Dub only
@@ -175,6 +241,7 @@ class Sources(BrowserBase):
         else:
             slugs = database.get(get_backup, 168, mal_id, 'Gogoanime')
             if not slugs:
+                control.log(f"GogoAnime: Mirror {self._BASE_URL} responded cleanly with 0 matching slugs", 'info')
                 return []
             slugs = list(slugs.keys()) if isinstance(slugs, dict) else slugs
 

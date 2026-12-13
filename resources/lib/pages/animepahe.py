@@ -41,6 +41,8 @@ class Sources(BrowserBase):
 
     def _get_base_url(self):
         """Resolve active AnimePahe base URL dynamically (respects live provider.animepahealt toggles)."""
+        if not control.getBool('provider.animepahealt') and self.__dict__.get('_BASE_URL'):
+            return self.__dict__['_BASE_URL']
         return domains.get_domain('animepahe', self._BASE_URL) or self._BASE_URL
 
     def _candidate_base_urls(self):

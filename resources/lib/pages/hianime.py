@@ -156,12 +156,24 @@ class Sources(BrowserBase):
         if _should_abort_scrape():
             return []
 
+        self._last_ep_loaded = True
         ep_id = self._resolve_episode_id(mirror, anime_id, ep_num, headers)
-        if not ep_id or _should_abort_scrape():
+        if _should_abort_scrape():
+            return []
+        if not ep_id:
+            if not getattr(self, '_last_ep_loaded', True):
+                raise ConnectionError(f"Mirror {mirror} failed to load episode list for anime {anime_id}")
+            self._last_mirror_resolved = True
             return []
 
+        self._last_servers_loaded = True
         servers = self._resolve_servers(mirror, ep_id, langs, headers)
-        if not servers or _should_abort_scrape():
+        if _should_abort_scrape():
+            return []
+        if not servers:
+            if not getattr(self, '_last_servers_loaded', True):
+                raise ConnectionError(f"Mirror {mirror} failed to load server list for episode {ep_id}")
+            self._last_mirror_resolved = True
             return []
 
         self._last_mirror_resolved = True
@@ -412,7 +424,11 @@ class Sources(BrowserBase):
     def _resolve_episode_id(self, mirror, anime_id, ep_num, headers):
         ep_url = f"{mirror}api/theme/episode/list/{anime_id}"
         resp_json = database.get(self._get_json_request, 8, ep_url, headers=headers)
-        if not resp_json or not isinstance(resp_json, dict) or not resp_json.get('html'):
+        if not resp_json or not isinstance(resp_json, dict) or 'html' not in resp_json:
+            self._last_ep_loaded = False
+            return None
+        self._last_ep_loaded = True
+        if not resp_json.get('html'):
             return None
 
         soup = BeautifulSoup(resp_json['html'], 'html.parser')
@@ -432,7 +448,11 @@ class Sources(BrowserBase):
     def _resolve_servers(self, mirror, ep_id, langs, headers):
         servers_url = f"{mirror}api/theme/episode/servers?episodeId={ep_id}"
         resp_json = database.get(self._get_json_request, 8, servers_url, headers=headers)
-        if not resp_json or not isinstance(resp_json, dict) or not resp_json.get('html'):
+        if not resp_json or not isinstance(resp_json, dict) or 'html' not in resp_json:
+            self._last_servers_loaded = False
+            return {}
+        self._last_servers_loaded = True
+        if not resp_json.get('html'):
             return {}
 
         soup = BeautifulSoup(resp_json['html'], 'html.parser')

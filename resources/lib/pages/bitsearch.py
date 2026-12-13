@@ -10,7 +10,7 @@ from resources.lib.ui import database, source_utils, control, client, utils, dom
 
 
 class Sources(TorrentScraperBase):
-    _BASE_URL = domains.get_domain('bitsearch', 'https://bitsearch.to')
+    _BASE_URL = domains.get_domain('bitsearch', 'https://bitsearch.eu')
     _MAX_EPISODE_QUERIES = 4
     _FAIL_FAST_THRESHOLD = 2
 
@@ -45,7 +45,7 @@ class Sources(TorrentScraperBase):
                     self._aborted_scrape = True
 
     def get_sources(self, query, mal_id, episode, status, media_type, season=None, part=None, rescrape=False, hints=None):
-        self._BASE_URL = domains.get_domain('bitsearch', 'https://bitsearch.to')
+        self._BASE_URL = domains.get_domain('bitsearch', 'https://bitsearch.eu')
         self._reset_scrape_circuit()
         query = self._clean_title(query).replace('-', ' ')
         self.media_type = media_type

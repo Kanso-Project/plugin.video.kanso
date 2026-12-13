@@ -567,9 +567,9 @@ def isolate_show_title(raw_title):
     # 2. Strip leading bracketed/parenthesized release group tags and leading dot separator
     text = re.sub(r'^(?:\s*\[[^\]]*\]|\s*\([^\)]*\))+', '', text).lstrip('. ').strip()
 
-    # 3. Handle dot-separated/scene format: e.g. "Monster.S01E01.1080p" or "Show - S01E02v2"
+    # 3. Handle dot-separated/scene format: e.g. "Monster.S01E01.1080p", "Show - S01E02v2", "Show S1+S2"
     scene_match = re.search(
-        r'^(.*?)[._ -]+(?:s\d{1,2}(?:[._ -]?e\d{1,4}(?:v\d+)?)?|e\d{1,4}(?:v\d+)?|season[._ -]?\d{1,2})(?:[._ -]|$)',
+        r'^(.*?)[._ -]+(?:s\d{1,2}(?:[._ -]?e\d{1,4}(?:v\d+)?)?|e\d{1,4}(?:v\d+)?|season[._ -]?\d{1,2})(?:[._ +,/-]|$)',
         text,
         flags=re.IGNORECASE
     )
@@ -608,9 +608,9 @@ def isolate_show_title(raw_title):
                     cand = cand.replace('.', ' ')
                 text = cand
 
-    # 4b. Strip batch episode ranges (e.g. "Show 1-10+OVA Complete", "Show 01-12 [1080p]")
+    # 4b. Strip batch episode ranges (e.g. "Show 1-10+OVA Complete", "Show 01-12 [1080p]", "Show 01-25v2 (720p)")
     batch_range_match = re.match(
-        r'^(.*?)(?:\s+-\s+|\s+)(?:ep(?:isodes?)?\s*)?\d{1,3}\s*[-~]\s*\d{1,4}'
+        r'^(.*?)(?:\s+-\s+|\s+)(?:ep(?:isodes?)?\s*)?\d{1,3}\s*[-~]\s*\d{1,4}(?:v\d+)?'
         r'(?:\s*\+\s*.*|\s+(?:complete|batch|bd|bdrip|bluray|dvd|dual|sub|dub|eng|multi|raw|uncensored|remastered|v\d+|360p|480p|720p|1080p|2160p|4k|x264|x265|hevc|av1|hi10|10bit|8bit|flac|aac)\b.*|\s*[\[\(].*|$)',
         text,
         flags=re.IGNORECASE,
@@ -618,8 +618,9 @@ def isolate_show_title(raw_title):
     if batch_range_match and batch_range_match.group(1).strip():
         text = batch_range_match.group(1).strip()
 
-    # 5. Strip release-version suffix adjacent to bracketed tags (e.g. "(Season 1) V2 [1080p]")
+    # 5. Strip release-version suffix adjacent to bracketed tags (e.g. "(Season 1) V2 [1080p]", "Show v2 [Dual Audio]")
     text = re.sub(r'(?<=[\)\]])\s+v[2-9]\b(?=\s*(?:\[|\(|$))', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'\s+v[2-9]\b(?=\s*(?:\[|\())', '', text, flags=re.IGNORECASE)
 
     # 6. Remove media patterns (resolution, codecs, etc.) and bracketed/curly-braced text
     text = remove_patterns(text)
@@ -638,10 +639,10 @@ def isolate_show_title(raw_title):
     if plus_extra_match and plus_extra_match.group(1).strip():
         text = plus_extra_match.group(1).strip()
 
-    # 7. Strip trailing standalone batch/media markers (e.g. ": Complete", "Complete", "Batch", "BD")
+    # 7. Strip trailing standalone batch/media markers (e.g. ": Complete", "Complete", "Batch", "BD", "Blu-Ray Rip")
     while True:
         stripped = re.sub(
-            r'(?::\s*|\s+)(?:complete(?:\s+series)?|batch|bd|bdrip|bdremux|bluray|blu-ray|dvdrip|web-dl|webrip|hdtv)\s*$',
+            r'(?::\s*|\s+)(?:complete(?:\s+series)?|batch|bd|bdrip|bdremux|blu-?ray(?:\s+rip)?|dvdrip|web-dl|webrip|hdtv)\s*$',
             '',
             text,
             flags=re.IGNORECASE,
@@ -736,7 +737,12 @@ def _score_single_candidate(target_list, candidate_title, passed_year=None, rele
             and bool(cand_no_season_clean)
             and cand_no_season_clean == target_no_season_clean
         )
-        if cand_sequel_seasons and not target_sequel_seasons and not has_exact_arc_subtitle:
+        is_s1_multi_season_pack = bool(
+            not target_sequel_seasons
+            and 1 in cand_seasons
+            and cand_sequel_seasons
+        )
+        if cand_sequel_seasons and not target_sequel_seasons and not has_exact_arc_subtitle and not is_s1_multi_season_pack:
             continue
         if target_sequel_seasons and cand_seasons and not (cand_seasons & target_sequel_seasons):
             continue
@@ -786,7 +792,7 @@ def _score_single_candidate(target_list, candidate_title, passed_year=None, rele
                 is_exact = True
 
         if is_exact:
-            if (cand_has_desc and not target_has_desc) or (target_has_desc and not cand_has_desc):
+            if is_s1_multi_season_pack or (cand_has_desc and not target_has_desc) or (target_has_desc and not cand_has_desc):
                 score = 125 if is_canonical else 115
             else:
                 score = 150 if is_canonical else 140
@@ -1571,7 +1577,7 @@ _RE_COMBINED_PATTERNS = re.compile(
     r"\b(?:aac|mp3|opus|ddp|dd(?:\s?(?:2|5|7))|ac3|dts(?:-hdma|-hdhr|-x)?|atmos|truehd)(?:\d+(?:\.\d+)?)?\b|"
     r"\b(?:1\.0|2\.0|5\.1|7\.1|2ch|5ch|7ch|8ch)\b|"
     r"\b(?:3d|60[-\s]?fps)\b|"
-    r"\b(?:multi audio|dual audio|dub(?:bed)?|multi sub|batch|complete series)\b",
+    r"\b(?:multi audio|dual audio|(?:eng(?:lish)?\s+)?dub(?:bed)?|multi sub|batch|complete series)\b",
     re.IGNORECASE
 )
 
