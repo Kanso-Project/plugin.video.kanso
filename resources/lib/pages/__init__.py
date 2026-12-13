@@ -975,10 +975,46 @@ class Sources(GetSources):
 
         # Gate out derivative/unrelated text-search sources (relevance <= 40) when high-confidence
         # sources exist, while preserving ID-verified providers (SeaDex, TsukiHime, Torrentio)
-        # which remain ordered below Tier 0/1 exact matches by _get_relevance_tier().
+        # UNLESS they carry an explicit year mismatch (e.g. a 2014 movie mis-indexed under a 2012 TV ID)
+        # or explicit derivative/movie mismatch.
         def _is_id_based_source(item):
             prov = str(item.get('provider') or '').strip().lower()
             return prov in ('seadex', 'tsukihime', 'torrentio') or prov.startswith('tio (')
+
+        def _id_source_has_explicit_mismatch(item):
+            raw_t = str(item.get('release_title') or item.get('name') or '')
+            if not raw_t:
+                return False
+            low = raw_t.lower()
+            # 1. Explicit year mismatch (e.g. "(2014)" movie when TV target_year is "2012")
+            if target_year and str(target_year).isdigit():
+                t_yr = int(target_year)
+                years = [int(y) for y in re.findall(r'\b(19\d{2}|20\d{2})\b', raw_t)]
+                if years and t_yr not in years:
+                    # Allow multi-year range packs like "2012-2014" that span target_year
+                    in_range = any(
+                        int(a) <= t_yr <= int(b)
+                        for a, b in re.findall(r'\b(19\d{2}|20\d{2})\s*[-~]\s*(19\d{2}|20\d{2})\b', raw_t)
+                    )
+                    if not in_range:
+                        return True
+            # 2. Explicit standalone movie/live-action/gekijouban tag on non-movie queries
+            if media_type != 'movie':
+                if 'live action' in low or 'live-action' in low or 'gekijouban' in low:
+                    return True
+                # Reject standalone movie subtitles ("Show - Movie Title (2014)") when isolated title
+                # introduces an unmatched subtitle segment after " - "
+                iso = source_utils.isolate_show_title(raw_t)
+                if ' - ' in iso and target_title:
+                    t_clean = source_utils.cleanTitle(target_title)
+                    a_cleans = [source_utils.cleanTitle(a) for a in (target_aliases or []) if a]
+                    iso_clean = source_utils.cleanTitle(iso)
+                    if iso_clean != t_clean and iso_clean not in a_cleans:
+                        # Only reject if it's clearly a distinct subtitle (not just trailing "-" or numeric ep)
+                        rhs = iso.split(' - ', 1)[1].strip()
+                        if rhs and not re.fullmatch(r'[\d\W]+', rhs):
+                            return True
+            return False
 
         has_high_relevance = any(x.get('relevance') is not None and x.get('relevance') >= 100 for x in sortedList)
         if has_high_relevance:
@@ -986,7 +1022,7 @@ class Sources(GetSources):
                 x for x in sortedList
                 if x.get('relevance') is None
                 or x.get('relevance') > 40
-                or _is_id_based_source(x)
+                or (_is_id_based_source(x) and not _id_source_has_explicit_mismatch(x))
             ]
         after_rel_torrents = sum(1 for x in sortedList if 'torrent' in str(x.get('type', '')))
         top_torrent_titles = [

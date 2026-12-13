@@ -264,6 +264,8 @@ def _try_preresolved_handoff(mal_id, episode, params, resume, media_type='episod
             'tried_candidates': fc_tried,
             'active_url': str(preresolved_url),
             'active_host': pr_parsed.netloc.lower() if pr_parsed and pr_parsed.netloc else '',
+            'active_headers': headers if isinstance(headers, dict) else {},
+            'active_sub': preresolved_data.get('sub') or [],
             'debrid_provider': source_dict.get('debrid_provider', ''),
             'media_type': media_type,
         },

@@ -639,10 +639,10 @@ def isolate_show_title(raw_title):
     if plus_extra_match and plus_extra_match.group(1).strip():
         text = plus_extra_match.group(1).strip()
 
-    # 7. Strip trailing standalone batch/media markers (e.g. ": Complete", "Complete", "Batch", "BD", "Blu-Ray Rip")
+    # 7. Strip trailing standalone batch/media/collection markers (e.g. ": Complete", "- Collection 1", "Batch", "BD", "Blu-Ray Rip")
     while True:
         stripped = re.sub(
-            r'(?::\s*|\s+)(?:complete(?:\s+series)?|batch|bd|bdrip|bdremux|blu-?ray(?:\s+rip)?|dvdrip|web-dl|webrip|hdtv)\s*$',
+            r'(?::\s*|\s+-\s+|\s+)(?:complete(?:\s+series)?|collection\s*\d+|batch|bd|bdrip|bdremux|blu-?ray(?:\s+rip)?|dvdrip|web-dl|webrip|hdtv)\s*$',
             '',
             text,
             flags=re.IGNORECASE,

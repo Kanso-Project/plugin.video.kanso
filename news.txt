@@ -1,5 +1,20 @@
 ========================
-[B]KANSO v1.3.1.omega.1[/B]
+[B]KANSO v1.3.2.omega.1[/B]
+Stall Reload & Failover Hardening
+========================
+
+v1.3.2 Highlights:
+  * Mid-stream buffer stalls now reload the current stream once at
+    the current timestamp before failing over to backup sources
+  * Cleanly stops wedged VideoPlayer / inputstream.adaptive sessions
+    before launching reload or failover replacement playback
+  * Filtered out mis-indexed wrong-year / movie releases from
+    ID-based torrent providers in TV episode results
+  * SeaDex now prefers episode files over NCED/NCOP extras for
+    cleaner titles and better relevance scoring
+
+========================
+[B]KANSO v1.3.1[/B]
 Source Recovery & Domain Fixes
 ========================
 

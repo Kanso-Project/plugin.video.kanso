@@ -4,8 +4,8 @@
 import unittest
 from unittest.mock import patch
 
-from resources.lib.pages import Sources, gogoanime, hianime
-from resources.lib.ui import control, domains, source_utils
+from resources.lib.pages import Sources, gogoanime, hianime, seadex
+from resources.lib.ui import control, database, domains, player, source_utils
 
 
 class TestScraperSourceRecovery(unittest.TestCase):
@@ -25,7 +25,7 @@ class TestScraperSourceRecovery(unittest.TestCase):
         """ID-based providers (seadex, tsukihime, Tio) survive relevance<=40 while text derivatives drop."""
         torrents = [
             {
-                'release_title': '[Salieri] Sword Art Online S1 BD (1080p) [Dual Audio]',
+                'release_title': '[Salieri] Sword Art Online - 01',
                 'hash': 'h_exact',
                 'quality': 3,
                 'type': 'torrent',
@@ -61,7 +61,7 @@ class TestScraperSourceRecovery(unittest.TestCase):
                 'info': ['DUAL-AUDIO'],
             },
             {
-                'release_title': '[sam] Sword Art Online - NCED 1 [BD 1080p FLAC] [Dual Audio]',
+                'release_title': '[sam] Sword Art Online Plus Extras [BD 1080p FLAC] [Dual Audio]',
                 'hash': 'h_seadex',
                 'quality': 3,
                 'type': 'torrent',
@@ -289,6 +289,186 @@ class TestScraperSourceRecovery(unittest.TestCase):
         self.assertTrue(any('anitaku.bz' in u for u in called))
         self.assertFalse(domains.is_mirror_healthy('https://gogoanime.me/'))
         self.assertFalse(domains.is_mirror_healthy('https://anitaku.bz/'))
+
+    def test_sort_sources_drops_misindexed_movie_year_mismatch_from_id_provider(self):
+        """ID-based providers must NOT bypass relevance_gate when year or movie subtitle mismatches."""
+        torrents = [
+            {
+                'release_title': '[GetItTwisted] Bodacious Space Pirates S01 [BD 1080p AVC Opus Dual-Audio] | Mouretsu Pirates',
+                'hash': 'h_tv_s01',
+                'quality': 3,
+                'type': 'torrent',
+                'provider': 'seadex',
+                'size': '1.0 GB',
+                'byte_size': 1_000_000_000,
+                'seeders': 10,
+                'lang': 1,
+                'info': ['DUAL-AUDIO'],
+            },
+            {
+                'release_title': '[AnimeRG] Bodacious Space Pirates - Abyss of Hyperspace (2014) Mouretsu Pirates [DUAL AUDIO]',
+                'hash': 'h_movie_2014',
+                'quality': 3,
+                'type': 'torrent',
+                'provider': 'tsukihime',
+                'size': '1.5 GB',
+                'byte_size': 1_500_000_000,
+                'seeders': 25,
+                'lang': 1,
+                'info': ['DUAL-AUDIO'],
+            },
+            {
+                'release_title': '[ShaqSalazar] Bodacious Space Pirates - Collection 1 + BD-Extras [Blu-ray][1080p][Dual Audio]',
+                'hash': 'h_collection',
+                'quality': 3,
+                'type': 'torrent',
+                'provider': 'tsukihime',
+                'size': '1.2 GB',
+                'byte_size': 1_200_000_000,
+                'seeders': 12,
+                'lang': 1,
+                'info': ['DUAL-AUDIO'],
+            },
+            {
+                'release_title': '[Raizel] Bodacious Space Pirate [BD, 1080p, Dual Audio, FLAC]',
+                'hash': 'h_typo_valid',
+                'quality': 3,
+                'type': 'torrent',
+                'provider': 'tsukihime',
+                'size': '1.1 GB',
+                'byte_size': 1_100_000_000,
+                'seeders': 8,
+                'lang': 1,
+                'info': ['DUAL-AUDIO'],
+            },
+        ]
+        with patch('resources.lib.pages.database.get_mappings', return_value={'year': 2012}), \
+             patch('resources.lib.pages.database.get_show', return_value=None), \
+             patch('resources.lib.pages.database.get_show_meta', return_value=None), \
+             patch('resources.lib.pages.database.get_mapping_aliases', return_value=['Mouretsu Pirates']), \
+             patch('resources.lib.pages.database.get_anilist_enrichment_batch', return_value={}), \
+             patch('resources.lib.pages.database.get_series_override', return_value=None):
+            result = Sources.sortSources(
+                torrent_list=torrents,
+                hoster_list=[],
+                embed_list=[],
+                cloud_files=[],
+                local_files=[],
+                media_type='episode',
+                duration=24,
+                mal_id=8917,
+                show_title='Bodacious Space Pirates',
+            )
+        kept = [s['hash'] for s in result]
+        self.assertIn('h_tv_s01', kept)
+        self.assertIn('h_collection', kept)
+        self.assertIn('h_typo_valid', kept)
+        self.assertNotIn('h_movie_2014', kept)
+
+    def test_seadex_release_name_prefers_episode_file_over_nced_extra(self):
+        """SeaDex _release_name skips NCED/NCOP/Menu extras when main episode video files exist."""
+        tr = {
+            'group': 'sam',
+            'dual': True,
+            'files': [
+                ('[sam] Sword Art Online - NCED 1 [BD 1080p FLAC] [0F3069FD].mkv', 120_000_000),
+                ('[sam] Sword Art Online - 01 [BD 1080p FLAC] [11223344].mkv', 950_000_000),
+            ],
+        }
+        name = seadex.Sources._release_name(tr)
+        self.assertNotIn('NCED', name)
+        self.assertIn('Sword Art Online', name)
+        self.assertGreaterEqual(source_utils.score_title_candidate('Sword Art Online', name), 125)
+
+    def test_buffer_stall_reloads_current_stream_once_then_fails_over(self):
+        """1st stall reloads active stream once (stopping stuck player first); 2nd stall proceeds to failover."""
+        control.setBool('smartplay.stream_failover', True)
+        control.playerWindow.clearProperty('kanso.failover_attempts_8917_7')
+        control.playerWindow.clearProperty('kanso.stall_reload_8917_7')
+        domains.adaptive_circuit_breaker.reset()
+
+        active_url = 'https://megacloud.animanga.fun/proxy?url=stream7'
+        backup_url = 'https://pm-cdn.example.com/bodacious_ep7.mkv'
+        ctx = {
+            'sources': [
+                {'provider': 'hianime', 'type': 'direct', 'hash': active_url, 'info': ['VOLT DUB']},
+                {'provider': 'seadex', 'type': 'torrent', 'debrid_provider': 'Premiumize', 'hash': 'h_pm_1'},
+            ],
+            'candidate_index': 0,
+            'active_url': active_url,
+            'active_host': 'megacloud.animanga.fun',
+            'active_headers': {'Content-Type': 'application/vnd.apple.mpegurl'},
+            'active_sub': [{'url': 'https://megacloud.animanga.fun/sub.vtt', 'lang': 'en'}],
+            'debrid_provider': '',
+            'media_type': 'episode',
+        }
+
+        # ── Stall #1: reload current stream once ──
+        events = []
+        wp1 = player.WatchlistPlayer()
+        wp1.mal_id = 8917
+        wp1.episode = 7
+        wp1.media_type = 'episode'
+        wp1.current_time = 226
+        playing_state = [True]
+
+        def fake_stop_1():
+            events.append('stop_1')
+            playing_state[0] = False
+
+        with patch.object(database, 'get_playback_failover_context', return_value=ctx), \
+             patch('resources.lib.windows.resolver.resolve_failover_candidate') as mock_resolve, \
+             patch.object(wp1, 'isPlaying', side_effect=lambda: playing_state[0]), \
+             patch.object(wp1, 'stop', side_effect=fake_stop_1), \
+             patch('resources.lib.ui.control.execute', side_effect=lambda cmd: events.append(cmd)), \
+             patch('resources.lib.ui.control.notify'):
+            ok1 = wp1._handle_buffer_stall()
+
+        self.assertTrue(ok1)
+        mock_resolve.assert_not_called()
+        self.assertEqual(control.playerWindow.getProperty('kanso.preResolved_url'), active_url)
+        self.assertEqual(control.playerWindow.getProperty('kanso.stall_reload_8917_7'), active_url)
+        self.assertEqual(control.playerWindow.getProperty('kanso.failover_attempts_8917_7'), '')
+        self.assertEqual(events[0], 'stop_1')
+        self.assertIn('play/8917/7?resume=223&auto_resume=1', events[1])
+        self.assertFalse(domains.adaptive_circuit_breaker.is_tripped('megacloud.animanga.fun', category='debrid'))
+
+        # ── Stall #2 on same reloaded stream: proceed with backup failover ──
+        events2 = []
+        wp2 = player.WatchlistPlayer()
+        wp2.mal_id = 8917
+        wp2.episode = 7
+        wp2.media_type = 'episode'
+        wp2.current_time = 228
+        playing_state2 = [True]
+
+        def fake_stop_2():
+            events2.append('stop_2')
+            playing_state2[0] = False
+
+        backup_res = {
+            'source': ctx['sources'][1],
+            'url': backup_url,
+            'headers': {'Content-Type': 'video/x-matroska'},
+            'sub': [],
+        }
+        with patch.object(database, 'get_playback_failover_context', return_value=ctx), \
+             patch.object(database, 'save_playback_failover_context'), \
+             patch('resources.lib.windows.resolver.resolve_failover_candidate', return_value=backup_res) as mock_resolve2, \
+             patch.object(wp2, 'isPlaying', side_effect=lambda: playing_state2[0]), \
+             patch.object(wp2, 'stop', side_effect=fake_stop_2), \
+             patch('resources.lib.ui.control.execute', side_effect=lambda cmd: events2.append(cmd)), \
+             patch('resources.lib.ui.control.notify'):
+            ok2 = wp2._handle_buffer_stall()
+
+        self.assertTrue(ok2)
+        mock_resolve2.assert_called_once()
+        self.assertEqual(control.playerWindow.getProperty('kanso.preResolved_url'), backup_url)
+        # Reload flag cleared for the newly promoted backup candidate
+        self.assertEqual(control.playerWindow.getProperty('kanso.stall_reload_8917_7'), '')
+        self.assertEqual(control.playerWindow.getProperty('kanso.failover_attempts_8917_7'), '1')
+        self.assertEqual(events2[0], 'stop_2')
+        self.assertIn('play/8917/7?resume=225&auto_resume=1', events2[1])
 
 
 if __name__ == '__main__':
