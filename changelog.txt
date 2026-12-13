@@ -1,4 +1,4 @@
-Changelog v1.3.3.piers.1 (2026-12-12):
+Changelog v1.3.3.piers.2 (2026-12-12):
 - Verified Scraper Mirrors, Animestream Parser & MegaPlay MP_CFG Support:
   - Replaced dead GogoAnime/Anitaku mirrors (gogoanime.me, anitaku.bz, anitaku.pe) with live-verified anitaku.com.ro and upgraded gogoanime.py to parse WordPress Animestream search (?s=, div.bsx), series episode lists (div.eplister), and base64 iframe mirror payloads (megaplays.se, megaup.live, megaplay.buzz) while retaining legacy GogoAnime fallback.
   - Added window.MP_CFG HLS playlist & subtitle extraction for megaplays.se in megaplay_extractor.py, registered https://megaplays.se/ in embed_extractor.py, and added megaplays.se fallback (with anitaku.com.ro Referer) in anikoto.py.
