@@ -151,6 +151,19 @@ def resolve_trakt_season_episode(mal_id, episode=1, is_movie=False):
             return s_val, ep_num
 
     tvdb_s = mp.get('thetvdb_season')
+    if tvdb_s is None and not rules:
+        try:
+            remote_mp = database.resolve_mappings_with_fallback(
+                mal_id,
+                required_keys=('thetvdb_season',),
+                require_all=False,
+                fetch_remote=True,
+            ) or {}
+            tvdb_s = remote_mp.get('thetvdb_season')
+            if not mp:
+                mp = remote_mp
+        except Exception:
+            pass
     if tvdb_s is not None and str(tvdb_s).isdigit():
         s_val = int(tvdb_s)
         g_rng = str(mp.get('global_media_episodes') or '')

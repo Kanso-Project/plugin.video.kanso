@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  verify:
+    name: Verify & Coverage (Py ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -39,18 +40,57 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+          cache-dependency-path: plugin.video.kanso/requirements-dev.txt
 
       - name: Install Test Dependencies & Lint Tools
         run: |
           pip install --disable-pip-version-check -r plugin.video.kanso/requirements-dev.txt
 
-      - name: Run Unified Multi-Silo Verification Gate & E2E Suite
+      - name: Run Unified Multi-Silo Verification Gate
         working-directory: plugin.video.kanso
         run: |
           if [ "${{ matrix.python-version }}" = "3.11" ]; then
-            V_ARGS="--skip-coverage --verbose"
+            V_ARGS="--skip-coverage --workers auto --verbose"
           else
-            V_ARGS="--fail-below 95 --verbose"
+            V_ARGS="--fail-below 95 --workers auto --verbose"
           fi
           python3 scripts/verify_all.py $V_ARGS
-          python3 scripts/e2e_v630_suite.py
+
+  e2e:
+    name: E2E Suite (Py 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout plugin.video.kanso
+        uses: actions/checkout@v6
+        with:
+          path: plugin.video.kanso
+
+      - name: Checkout companion repositories
+        run: |
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          if [ "$BRANCH" != "omega" ] && [ "$BRANCH" != "piers" ]; then
+            BRANCH="main"
+          fi
+          gh repo clone Kanso-Project/service.kanso service.kanso -- --depth=1 --branch "$BRANCH"
+          gh repo clone Kanso-Project/context.kanso context.kanso -- --depth=1 --branch "$BRANCH"
+          gh repo clone Kanso-Project/service.subtitles.kanso service.subtitles.kanso -- --depth=1 --branch "$BRANCH"
+          gh repo clone Kanso-Project/service.kanso.megacloud service.kanso.megacloud -- --depth=1 --branch "$BRANCH"
+          gh repo clone Kanso-Project/service.scraper.kanso service.scraper.kanso -- --depth=1 --branch "$BRANCH"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: plugin.video.kanso/requirements-dev.txt
+
+      - name: Install Test Dependencies
+        run: |
+          pip install --disable-pip-version-check -r plugin.video.kanso/requirements-dev.txt
+
+      - name: Run Opaque-Box E2E Suite
+        working-directory: plugin.video.kanso
+        run: python3 scripts/e2e_v630_suite.py

@@ -473,7 +473,10 @@ mock_xbmc.executebuiltin = MagicMock()
 mock_xbmc.getCondVisibility.side_effect = lambda c: False
 mock_xbmc.getInfoLabel.side_effect = lambda lbl: ''
 mock_xbmc.getRegion.side_effect = lambda r: 'en'
-mock_xbmc.getSupportedMedia.side_effect = lambda m: 'video'
+mock_xbmc.getSupportedMedia.side_effect = lambda m: (
+    '.mkv|.mp4|.avi|.mov|.wmv|.m4v|.webm|.flv|.vob|.ogv|.ts|.m2ts|.mts'
+    if m == 'video' else ''
+)
 mock_xbmc.log = MagicMock()
 mock_xbmc.sleep = MagicMock()
 
@@ -1348,6 +1351,8 @@ if pytest is not None:
             _window_props.pop('kanso.dns_gate_until', None)
             _window_props.pop('kanso.memory_pressure', None)
             _window_props.pop('kanso.memory_concurrency_limit', None)
+            _window_props.pop('kanso.embed_sub_signs_only', None)
+            _window_props.pop('kanso.embed_sub_has_full_dialog', None)
             cmod = sys.modules.get('resources.lib.ui.client')
             if cmod is not None and hasattr(cmod, 'clear_connectivity_gate'):
                 cmod.clear_connectivity_gate()
@@ -1357,4 +1362,57 @@ if pytest is not None:
             yield
         finally:
             _clear()
+
+    _kanso_cov_worker_tracer = None
+
+    def pytest_configure(config):
+        """Start PEP 669 ExecutionTracer inside pytest-xdist workers when shard auditing is active."""
+        global _kanso_cov_worker_tracer
+        shard_dir = os.environ.get('KANSO_COV_SHARD_DIR')
+        worker_id = os.environ.get('PYTEST_XDIST_WORKER')
+        if shard_dir and worker_id and _kanso_cov_worker_tracer is None:
+            try:
+                from scripts.audit_function_coverage import ExecutionTracer
+                _kanso_cov_worker_tracer = ExecutionTracer()
+                _kanso_cov_worker_tracer.start()
+            except Exception:
+                _kanso_cov_worker_tracer = None
+
+    def pytest_sessionfinish(session, exitstatus):
+        """Write worker function/module coverage shard JSON for controller merge."""
+        global _kanso_cov_worker_tracer
+        shard_dir = os.environ.get('KANSO_COV_SHARD_DIR')
+        worker_id = os.environ.get('PYTEST_XDIST_WORKER')
+        if not (shard_dir and worker_id and _kanso_cov_worker_tracer is not None):
+            return
+        import json as _json
+        try:
+            _kanso_cov_worker_tracer.stop()
+            module_files = []
+            for mod in list(sys.modules.values()):
+                mf = getattr(mod, '__file__', None)
+                if mf and not str(mf).startswith('<'):
+                    try:
+                        module_files.append(os.path.normpath(os.path.abspath(mf)))
+                    except Exception:
+                        pass
+            payload = {
+                'executed_files': sorted(_kanso_cov_worker_tracer.executed_files),
+                'executed_qualnames': {
+                    k: sorted(v) for k, v in _kanso_cov_worker_tracer.executed_qualnames.items()
+                },
+                'executed_lines': {
+                    k: sorted(v) for k, v in _kanso_cov_worker_tracer.executed_lines.items()
+                },
+                'active_modules': sorted(sys.modules.keys()),
+                'module_files': sorted(set(module_files)),
+            }
+            out_path = os.path.join(shard_dir, f'{worker_id}.json')
+            tmp_path = out_path + '.tmp'
+            with open(tmp_path, 'w', encoding='utf-8') as fh:
+                _json.dump(payload, fh)
+            os.replace(tmp_path, out_path)
+        finally:
+            _kanso_cov_worker_tracer = None
+
 

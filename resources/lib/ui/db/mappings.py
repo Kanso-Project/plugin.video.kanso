@@ -10,6 +10,65 @@ from sqlite3 import dbapi2
 from resources.lib.ui import control, source_utils
 from resources.lib.ui.db import db as _db
 
+_SCHEMA_CACHE = {}
+_MAL_PIC_REL_RE = re.compile(r'^\d+/\d+\.(?:jpg|jpeg|png|webp)$', re.IGNORECASE)
+
+
+def normalize_mal_picture_url(pic):
+    """Normalize a raw mappings.db/anime_metadata.db picture field to a valid HTTP(S) URL or ''."""
+    s = str(pic or '').strip()
+    if not s:
+        return ''
+    low = s.lower()
+    if 'no_pic' in low or low.startswith(('pics/', 'primary/')):
+        return ''
+    if low.startswith(('http://', 'https://')):
+        return s
+    if _MAL_PIC_REL_RE.match(s):
+        return f'https://cdn.myanimelist.net/images/anime/{s}'
+    return ''
+
+
+def _schema_cache_key(db_path, kind):
+    try:
+        st = os.stat(db_path)
+        return (os.path.abspath(db_path), kind, int(st.st_mtime_ns), int(st.st_size))
+    except OSError:
+        return None
+
+
+def _get_cached_tables(cur, db_path=None):
+    ck = _schema_cache_key(db_path, 'tables') if db_path else None
+    if ck is not None and ck in _SCHEMA_CACHE:
+        return _SCHEMA_CACHE[ck]
+    tables = {
+        r.get('name')
+        for r in (cur.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall() or [])
+        if r.get('name')
+    }
+    if ck is not None:
+        if len(_SCHEMA_CACHE) > 64:
+            _SCHEMA_CACHE.clear()
+        _SCHEMA_CACHE[ck] = tables
+    return tables
+
+
+def _get_cached_columns(cur, table_name, db_path=None):
+    ck = _schema_cache_key(db_path, f'cols:{table_name}') if db_path else None
+    if ck is not None and ck in _SCHEMA_CACHE:
+        return _SCHEMA_CACHE[ck]
+    cols = {
+        r.get('name')
+        for r in (cur.execute(f"PRAGMA table_info({table_name})").fetchall() or [])
+        if r.get('name')
+    }
+    if ck is not None:
+        if len(_SCHEMA_CACHE) > 64:
+            _SCHEMA_CACHE.clear()
+        _SCHEMA_CACHE[ck] = cols
+    return cols
+
+
 def get_mappings(anime_id, send_id):
     if not anime_id or not send_id:
         return {}
@@ -21,7 +80,7 @@ def get_mappings(anime_id, send_id):
         for attempt in range(2):
             try:
                 with _db().SQL(control.mappingDB, is_readonly=True) as cur:
-                    cur.execute(f'SELECT * FROM anime WHERE {send_id}=?', (anime_id,))
+                    cur.execute(f'SELECT * FROM anime WHERE {send_id}=? ORDER BY mal_id ASC LIMIT 1', (anime_id,))
                     rows = cur.fetchall()
                     if rows:
                         return rows[0]
@@ -37,15 +96,14 @@ def get_mappings(anime_id, send_id):
     if meta_path and os.path.exists(meta_path):
         try:
             with _db().SQL(meta_path, is_readonly=True) as mcur:
-                tables = _mapping_tables(mcur)
+                tables = _get_cached_tables(mcur, meta_path)
                 if 'external_ids' in tables:
-                    ecols = {
-                        r.get('name')
-                        for r in (mcur.execute("PRAGMA table_info(external_ids)").fetchall() or [])
-                        if r.get('name')
-                    }
+                    ecols = _get_cached_columns(mcur, 'external_ids', meta_path)
                     if send_id in ecols:
-                        erow = mcur.execute(f'SELECT * FROM external_ids WHERE {send_id}=?', (anime_id,)).fetchone()
+                        erow = mcur.execute(
+                            f'SELECT * FROM external_ids WHERE {send_id}=? ORDER BY mal_id ASC LIMIT 1',
+                            (anime_id,),
+                        ).fetchone()
                         if erow:
                             out = dict(erow)
                             if 'anime_metadata' in tables and out.get('mal_id'):
@@ -62,55 +120,127 @@ def get_mappings(anime_id, send_id):
             pass
     return {}
 
+
+def _format_unique_ids_row(row, srow=None):
+    raw_uids = {
+        'mal_id':     row.get('mal_id'),
+        'mal':        row.get('mal_id'),
+        'mal_dub_id': row.get('mal_dub_id'),
+        'anilist_id': row.get('anilist_id'),
+        'kitsu_id':   row.get('kitsu_id'),
+        'anidb':      row.get('anidb_id'),
+        'simkl':      row.get('simkl_id'),
+        'tvdb':       row.get('thetvdb_id'),
+        'tmdb':       row.get('themoviedb_id'),
+        'imdb':       row.get('imdb_id'),
+        'trakt':      row.get('trakt_id'),
+        'trakt_slug': row.get('trakt_slug'),
+    }
+    if srow:
+        for sk, uk in (
+            ('livechart_id', 'livechart'),
+            ('anisearch_id', 'anisearch'),
+            ('anime_planet_id', 'anime_planet'),
+            ('animenewsnetwork_id', 'ann'),
+        ):
+            if srow.get(sk) is not None:
+                raw_uids[uk] = srow[sk]
+    return {
+        k: v for k, v in raw_uids.items()
+        if v is not None and str(v).strip() not in ('', 'None', 'null')
+    }
+
+
 def get_unique_ids(anime_id, send_id):
     if not anime_id or not send_id:
         return {}
-    if not getattr(control, 'mappingDB', None) or not os.path.exists(control.mappingDB):
+    map_path = getattr(control, 'mappingDB', None)
+    if not map_path or not os.path.exists(map_path):
         return {}
     try:
         _db()._validate_identifier(send_id)
-        with _db().SQL(control.mappingDB, is_readonly=True) as cur:
-            acols = _mapping_anime_columns(cur)
+        with _db().SQL(map_path, is_readonly=True) as cur:
+            acols = _get_cached_columns(cur, 'anime', map_path)
             slug_col = ', trakt_slug' if 'trakt_slug' in acols else ''
             cur.execute(
                 f'SELECT mal_id, mal_dub_id, anilist_id, kitsu_id, anidb_id, '
                 f'simkl_id, thetvdb_id, themoviedb_id, imdb_id, trakt_id{slug_col} '
-                f'FROM anime WHERE {send_id}=?', (anime_id,))
+                f'FROM anime WHERE {send_id}=? ORDER BY mal_id ASC LIMIT 1',
+                (anime_id,),
+            )
             row = cur.fetchone()
             if not row:
                 return {}
-            raw_uids = {
-                'mal_id':     row.get('mal_id'),
-                'mal':        row.get('mal_id'),
-                'mal_dub_id': row.get('mal_dub_id'),
-                'anilist_id': row.get('anilist_id'),
-                'kitsu_id':   row.get('kitsu_id'),
-                'anidb':      row.get('anidb_id'),
-                'simkl':      row.get('simkl_id'),
-                'tvdb':       row.get('thetvdb_id'),
-                'tmdb':       row.get('themoviedb_id'),
-                'imdb':       row.get('imdb_id'),
-                'trakt':      row.get('trakt_id'),
-                'trakt_slug': row.get('trakt_slug'),
-            }
-            if 'schedule_ids' in _mapping_tables(cur) and row.get('mal_id'):
+            srow = None
+            if 'schedule_ids' in _get_cached_tables(cur, map_path) and row.get('mal_id'):
                 srow = cur.execute('SELECT * FROM schedule_ids WHERE mal_id=?', (row['mal_id'],)).fetchone()
-                if srow:
-                    for sk, uk in (
-                        ('livechart_id', 'livechart'),
-                        ('anisearch_id', 'anisearch'),
-                        ('anime_planet_id', 'anime_planet'),
-                        ('animenewsnetwork_id', 'ann'),
-                    ):
-                        if srow.get(sk) is not None:
-                            raw_uids[uk] = srow[sk]
-            return {
-                k: v for k, v in raw_uids.items()
-                if v is not None and str(v).strip() not in ('', 'None', 'null')
-            }
+            return _format_unique_ids_row(row, srow)
     except Exception:
         pass
     return {}
+
+
+def get_unique_ids_batch(mal_ids):
+    """Batch-fetch UniqueID dicts for a collection of MAL IDs in 2 indexed SQLite queries."""
+    mids = sorted({_coerce_pos_int(m) for m in (mal_ids or ()) if _coerce_pos_int(m)})
+    if not mids:
+        return {}
+    out = {}
+    map_path = getattr(control, 'mappingDB', None)
+    if map_path and os.path.exists(map_path):
+        try:
+            with _db().SQL(map_path, is_readonly=True) as cur:
+                tables = _get_cached_tables(cur, map_path)
+                if 'anime' in tables:
+                    acols = _get_cached_columns(cur, 'anime', map_path)
+                    slug_col = ', trakt_slug' if 'trakt_slug' in acols else ''
+                    has_sched = 'schedule_ids' in tables
+                    for i in range(0, len(mids), 200):
+                        chunk = mids[i:i + 200]
+                        ph = ','.join('?' for _ in chunk)
+                        rows = cur.execute(
+                            f'SELECT mal_id, mal_dub_id, anilist_id, kitsu_id, anidb_id, '
+                            f'simkl_id, thetvdb_id, themoviedb_id, imdb_id, trakt_id{slug_col} '
+                            f'FROM anime WHERE mal_id IN ({ph})',
+                            tuple(chunk),
+                        ).fetchall() or []
+                        sched_by_mid = {}
+                        if has_sched and rows:
+                            for sr in cur.execute(
+                                f'SELECT * FROM schedule_ids WHERE mal_id IN ({ph})',
+                                tuple(chunk),
+                            ).fetchall() or []:
+                                smid = _coerce_pos_int(sr.get('mal_id'))
+                                if smid:
+                                    sched_by_mid[smid] = sr
+                        for r in rows:
+                            rmid = _coerce_pos_int(r.get('mal_id'))
+                            if rmid:
+                                out[rmid] = _format_unique_ids_row(r, sched_by_mid.get(rmid))
+        except Exception:
+            pass
+
+    missing = [m for m in mids if m not in out]
+    meta_path = getattr(control, 'metadataDB', None)
+    if missing and meta_path and os.path.exists(meta_path):
+        try:
+            with _db().SQL(meta_path, is_readonly=True) as mcur:
+                mtables = _get_cached_tables(mcur, meta_path)
+                if 'external_ids' in mtables:
+                    for i in range(0, len(missing), 200):
+                        chunk = missing[i:i + 200]
+                        ph = ','.join('?' for _ in chunk)
+                        for er in mcur.execute(
+                            f'SELECT * FROM external_ids WHERE mal_id IN ({ph})',
+                            tuple(chunk),
+                        ).fetchall() or []:
+                            emid = _coerce_pos_int(er.get('mal_id'))
+                            if emid:
+                                out[emid] = _format_unique_ids_row(er, er)
+        except Exception:
+            pass
+    return out
+
 
 def get_mal_ids(anime_id, send_id):
     if not anime_id or not send_id:
@@ -121,7 +251,7 @@ def get_mal_ids(anime_id, send_id):
         _db()._validate_identifier(send_id)
         with _db().SQL(control.mappingDB, is_readonly=True) as cur:
             cur.execute(
-                f'SELECT * FROM anime WHERE {send_id}=?', (anime_id,))
+                f'SELECT * FROM anime WHERE {send_id}=? ORDER BY mal_id ASC', (anime_id,))
             return cur.fetchall() or []
     except Exception:
         pass
@@ -212,7 +342,7 @@ def get_metadata_db_info():
         return info
     try:
         with _db().SQL(meta_path, is_readonly=True) as cur:
-            tables = _mapping_tables(cur)
+            tables = _get_cached_tables(cur, meta_path)
             for tbl, out_key in (
                 ('anime_metadata', 'row_count'),
                 ('anime_aliases', 'alias_count'),
@@ -242,7 +372,7 @@ def get_offline_anime_metadata(mal_id):
     if meta_path and os.path.exists(meta_path):
         try:
             with _db().SQL(meta_path, is_readonly=True) as cur:
-                tables = _mapping_tables(cur)
+                tables = _get_cached_tables(cur, meta_path)
                 if 'anime_metadata' in tables:
                     row = cur.execute('SELECT * FROM anime_metadata WHERE mal_id=?', (mid,)).fetchone()
                     if row:
@@ -270,14 +400,10 @@ def enrich_rows_from_metadata_db(rows):
         return rows
     try:
         with _db().SQL(meta_path, is_readonly=True) as cur:
-            tables = _mapping_tables(cur)
+            tables = _get_cached_tables(cur, meta_path)
             if 'anime_metadata' not in tables:
                 return rows
-            acols = {
-                r.get('name')
-                for r in (cur.execute("PRAGMA table_info(anime_metadata)").fetchall() or [])
-                if r.get('name')
-            }
+            acols = _get_cached_columns(cur, 'anime_metadata', meta_path)
             want_cols = [
                 c for c in (
                     'title_native', 'end_date', 'synopsis', 'age_rating',
@@ -308,19 +434,102 @@ def enrich_rows_from_metadata_db(rows):
         pass
     return rows
 
+def enrich_kodi_items_from_metadata_db(items):
+    """Batch-enrich live Kodi directory items with missing trailer, MPAA, banner, country, and plot from anime_metadata.db."""
+    if not items:
+        return items
+    meta_path = getattr(control, 'metadataDB', None)
+    if not meta_path or not os.path.exists(meta_path):
+        return items
+    item_list = list(items)
+    if not item_list:
+        return item_list
+
+    def _item_mal_id(it):
+        if not isinstance(it, dict):
+            return None
+        info = it.get('info')
+        if isinstance(info, dict):
+            uids = info.get('UniqueIDs')
+            if isinstance(uids, dict):
+                mid = _coerce_pos_int(uids.get('mal_id') or uids.get('mal'))
+                if mid:
+                    return mid
+        url = str(it.get('url') or '').strip('/')
+        parts = url.split('/')
+        if len(parts) >= 2 and parts[0] in ('animes', 'play_movie', 'play') and parts[1].isdigit():
+            return _coerce_pos_int(parts[1])
+        return None
+
+    mid_pairs = []
+    mids_set = set()
+    for it in item_list:
+        mid = _item_mal_id(it)
+        if mid:
+            mid_pairs.append((it, mid))
+            mids_set.add(mid)
+    if not mids_set:
+        return item_list
+
+    try:
+        with _db().SQL(meta_path, is_readonly=True) as cur:
+            tables = _get_cached_tables(cur, meta_path)
+            if 'anime_metadata' not in tables:
+                return item_list
+            acols = _get_cached_columns(cur, 'anime_metadata', meta_path)
+            want_cols = [
+                c for c in (
+                    'title_native', 'synopsis', 'age_rating', 'banner_image',
+                    'trailer_yt_id', 'country_of_origin', 'dub_status',
+                )
+                if c in acols
+            ]
+            if not want_cols:
+                return item_list
+            sel_sql = ', '.join(want_cols)
+            by_mid = {}
+            mids_sorted = sorted(mids_set)
+            for i in range(0, len(mids_sorted), 200):
+                chunk = mids_sorted[i:i + 200]
+                ph = ','.join('?' for _ in chunk)
+                for mrow in cur.execute(
+                    f'SELECT mal_id, {sel_sql} FROM anime_metadata WHERE mal_id IN ({ph})',
+                    tuple(chunk),
+                ).fetchall() or []:
+                    by_mid[int(mrow['mal_id'])] = mrow
+
+            for it, mid in mid_pairs:
+                extra = by_mid.get(mid)
+                if not extra:
+                    continue
+                info = it.get('info')
+                if isinstance(info, dict):
+                    if not info.get('trailer') and extra.get('trailer_yt_id'):
+                        info['trailer'] = f"plugin://plugin.video.youtube/play/?video_id={extra['trailer_yt_id']}"
+                    if not info.get('mpaa') and extra.get('age_rating'):
+                        info['mpaa'] = str(extra['age_rating']).strip()
+                    if not info.get('country') and extra.get('country_of_origin'):
+                        info['country'] = [str(extra['country_of_origin']).strip()]
+                    cur_plot = str(info.get('plot') or '').strip()
+                    if (not cur_plot or cur_plot.lower() in ('none', 'no plot available')) and extra.get('synopsis'):
+                        info['plot'] = str(extra['synopsis']).strip()
+                img = it.get('image')
+                if isinstance(img, dict) and extra.get('banner_image'):
+                    if not img.get('banner'):
+                        img['banner'] = extra['banner_image']
+                    if not img.get('fanart'):
+                        img['fanart'] = extra['banner_image']
+    except Exception:
+        pass
+    return item_list
+
+
 def _mapping_tables(cur):
-    return {
-        r.get('name')
-        for r in (cur.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall() or [])
-        if r.get('name')
-    }
+    return _get_cached_tables(cur, getattr(control, 'mappingDB', None))
+
 
 def _mapping_anime_columns(cur):
-    return {
-        r.get('name')
-        for r in (cur.execute("PRAGMA table_info(anime)").fetchall() or [])
-        if r.get('name')
-    }
+    return _get_cached_columns(cur, 'anime', getattr(control, 'mappingDB', None))
 
 def get_mapping_aliases(mal_id, limit=12):
     """Return deduplicated alternate titles for *mal_id* from metadataDB / mappings.db."""
@@ -391,7 +600,7 @@ _MAPPING_FMT_MAP = {
     'ova': 'OVA', 'OVA': 'OVA',
     'ona': 'ONA', 'ONA': 'ONA',
     'special': 'SPECIAL', 'SPECIAL': 'SPECIAL', 'tv_special': 'SPECIAL', 'TV_SHORT': 'TV',
-    'music': 'SPECIAL', 'MUSIC': 'SPECIAL',
+    'music': 'MUSIC', 'MUSIC': 'MUSIC',
 }
 
 _MAPPING_SEASON_ORDER = ('WINTER', 'SPRING', 'SUMMER', 'FALL')
@@ -442,6 +651,7 @@ _MAPPING_FMT_LABELS = (
     ('ova', 'OVAs', ('OVA',)),
     ('ona', 'ONAs', ('ONA',)),
     ('special', 'Specials', ('SPECIAL',)),
+    ('music', 'Music', ('MUSIC',)),
 )
 
 def get_mapping_season_counts(year, media_format=''):
@@ -502,8 +712,18 @@ def get_mapping_season_counts(year, media_format=''):
     except Exception:
         return empty
 
-def browse_mappings_by_year_season(year, anime_season='', media_format='', page=1, per_page=40):
-    """Return (rows, has_next) for *year* + optional *anime_season* / *media_format* from mappings.db."""
+def browse_mappings_by_year_season(
+    year,
+    anime_season='',
+    media_format='',
+    page=1,
+    per_page=40,
+    sort_key='score',
+    dub_only=False,
+    genre='',
+    studio='',
+):
+    """Return (rows, has_next) for *year* + optional *anime_season* / *media_format* / *sort_key* from mappings.db."""
     yr = _coerce_pos_int(year)
     if not yr or not getattr(control, 'mappingDB', None) or not os.path.exists(control.mappingDB):
         return [], False
@@ -514,6 +734,7 @@ def browse_mappings_by_year_season(year, anime_season='', media_format='', page=
     page_num = max(1, int(page or 1))
     limit_n = max(1, int(per_page or 40))
     offset_n = (page_num - 1) * limit_n
+    sort_norm = str(sort_key or 'score').strip().lower()
 
     try:
         with _db().SQL(control.mappingDB, is_readonly=True) as cur:
@@ -530,11 +751,26 @@ def browse_mappings_by_year_season(year, anime_season='', media_format='', page=
             if target_fmt:
                 clauses.append('a.anime_media_type = ?')
                 params.append(target_fmt)
+            if dub_only and 'mal_dub_id' in acols:
+                clauses.append('a.mal_dub_id IS NOT NULL')
+            if genre and 'genres' in acols:
+                clauses.append('LOWER(COALESCE(a.genres, "")) LIKE ?')
+                params.append(f'%{str(genre).strip().lower()}%')
+            if studio and 'studios' in acols:
+                clauses.append('LOWER(COALESCE(a.studios, "")) LIKE ?')
+                params.append(f'%{str(studio).strip().lower()}%')
             where_sql = ' AND '.join(clauses)
+            if sort_norm == 'newest' and 'start_date' in acols:
+                order_sql = 'COALESCE(a.start_date, "") DESC, a.mal_id DESC'
+            elif sort_norm == 'title':
+                title_expr = 'COALESCE(a.title_english, a.mal_title)' if 'title_english' in acols else 'a.mal_title'
+                order_sql = f'LOWER({title_expr}) ASC, a.mal_id ASC'
+            else:
+                order_sql = 'COALESCE(a.score, 0) DESC, a.mal_id DESC'
             params.extend([limit_n + 1, offset_n])
             rows = cur.execute(
                 f'SELECT {cols} FROM anime a WHERE {where_sql} '
-                f'ORDER BY COALESCE(a.score, 0) DESC, a.mal_id DESC LIMIT ? OFFSET ?',
+                f'ORDER BY {order_sql} LIMIT ? OFFSET ?',
                 tuple(params),
             ).fetchall() or []
             out = [dict(r) for r in rows]
@@ -579,7 +815,7 @@ def search_mappings_by_title(query, limit=25, media_format=''):
                     try:
                         _run_fetch(
                             f"SELECT {cols} FROM anime_fts "
-                            f"JOIN anime a ON a.mal_id = anime_fts.mal_id "
+                            f"JOIN anime a ON a.mal_id = anime_fts.rowid "
                             f"WHERE anime_fts MATCH ?{fmt_sql} "
                             f"ORDER BY COALESCE(a.score, 0) DESC LIMIT ?",
                             p_fts,
@@ -638,7 +874,7 @@ def search_mappings_by_title(query, limit=25, media_format=''):
                 if fts_tokens:
                     fts_expr = ' '.join(f'"{tok}"*' for tok in fts_tokens[:8])
                     with _db().SQL(meta_path, is_readonly=True) as mcur:
-                        mtables = _mapping_tables(mcur)
+                        mtables = _get_cached_tables(mcur, meta_path)
                         if 'metadata_fts' in mtables and 'anime_metadata' in mtables:
                             m_fmt_sql = " AND a.anime_media_type = ?" if target_fmt else ""
                             m_params = (fts_expr, target_fmt, int(limit)) if target_fmt else (fts_expr, int(limit))
@@ -777,52 +1013,121 @@ def get_franchise_watch_order(mal_id, max_hops=12):
     except Exception:
         return []
 
-def get_sequel_mal_id(mal_id):
-    """Return direct released sequel entry dict for *mal_id* if known in mappings.db, else {}."""
+def _fetch_sequel_via_anilist_api(mal_id):
+    """Live AniList GraphQL fallback to resolve a released SEQUEL when mappings.db lacks one."""
     mid = _coerce_pos_int(mal_id)
-    if not mid or not getattr(control, 'mappingDB', None) or not os.path.exists(control.mappingDB):
+    if not mid:
         return {}
+    cache_key = f"runtime_sequel:{mid}"
     try:
-        entries = get_franchise_entries(mid)
-        tv_pref = {'TV': 0, 'ONA': 1, 'MOVIE': 2, 'OVA': 3, 'SPECIAL': 4}
-        sequels = [
-            e for e in entries
-            if str(e.get('relation_type') or '').upper() == 'SEQUEL'
-            and str(e.get('status') or '').upper() != 'UPCOMING'
-            and _coerce_pos_int(e.get('mal_id')) not in (None, mid)
-        ]
-        if sequels:
-            sequels.sort(
-                key=lambda e: (
-                    tv_pref.get(str(e.get('anime_media_type') or '').upper(), 5),
-                    int(e.get('mal_id') or 0),
-                )
-            )
-            return sequels[0]
-
-        # Sibling fallback: next cour/season sharing thetvdb_id
-        cur_row = _db().get_mappings(mid, 'mal_id')
-        tvdb_id = cur_row.get('thetvdb_id') if cur_row else None
-        if tvdb_id and entries:
-            c_season = cur_row.get('thetvdb_season')
-            c_part = cur_row.get('thetvdb_part') or 1
-            if isinstance(c_season, int) and c_season >= 1:
-                next_cour = [
-                    e for e in entries
-                    if e.get('thetvdb_season') == c_season and (e.get('thetvdb_part') or 1) == c_part + 1
-                    and str(e.get('status') or '').upper() != 'UPCOMING'
-                ]
-                if next_cour:
-                    return next_cour[0]
-                next_season = [
-                    e for e in entries
-                    if e.get('thetvdb_season') == c_season + 1
-                    and str(e.get('status') or '').upper() != 'UPCOMING'
-                ]
-                if next_season:
-                    return next_season[0]
+        cached = _db().cache_get(cache_key)
+        if cached and _db().is_cache_valid(cached['date'], 24):
+            val = control.loads_json(cached['value'], {})
+            return val if isinstance(val, dict) else {}
     except Exception:
         pass
+
+    result = {}
+    try:
+        from resources.lib.ui import client
+        query = (
+            'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { '
+            'relations { edges { relationType node { id idMal format status episodes '
+            'title { romaji english } coverImage { large } } } } } }'
+        )
+        resp = client.post(
+            'https://graphql.anilist.co',
+            json_data={'query': query, 'variables': {'idMal': mid}},
+            timeout=5,
+        )
+        if resp and (getattr(resp, 'status_code', None) == 200 or getattr(resp, 'ok', False) is True):
+            payload = control.safe_json(resp, default={})
+            edges = ((((payload.get('data') or {}).get('Media') or {}).get('relations') or {}).get('edges') or [])
+            tv_pref = {'TV': 0, 'ONA': 1, 'MOVIE': 2, 'OVA': 3, 'SPECIAL': 4}
+            cands = []
+            for edge in edges:
+                if str((edge or {}).get('relationType') or '').upper() != 'SEQUEL':
+                    continue
+                node = (edge or {}).get('node') or {}
+                seq_mid = _coerce_pos_int(node.get('idMal'))
+                status_u = str(node.get('status') or '').upper()
+                if not seq_mid or seq_mid == mid or status_u == 'NOT_YET_RELEASED':
+                    continue
+                titles = node.get('title') or {}
+                cands.append({
+                    'mal_id': seq_mid,
+                    'anilist_id': _coerce_pos_int(node.get('id')),
+                    'mal_title': titles.get('romaji') or titles.get('english') or f'Anime {seq_mid}',
+                    'title_english': titles.get('english'),
+                    'mal_picture': (node.get('coverImage') or {}).get('large') or '',
+                    'anime_media_type': str(node.get('format') or 'TV').upper(),
+                    'status': 'FINISHED' if status_u == 'FINISHED' else 'ONGOING',
+                    'episodes': node.get('episodes'),
+                    'relation_type': 'SEQUEL',
+                    'source': 'anilist_api',
+                })
+            if cands:
+                cands.sort(key=lambda e: (tv_pref.get(e['anime_media_type'], 5), int(e['mal_id'])))
+                result = cands[0]
+    except Exception:
+        result = {}
+
+    try:
+        _db()._cache_write(cache_key, json.dumps(result))
+    except Exception:
+        pass
+    return result
+
+
+def get_sequel_mal_id(mal_id, fetch_remote=False):
+    """Return direct released sequel entry dict for *mal_id* from mappings.db, with optional live AniList API fallback."""
+    mid = _coerce_pos_int(mal_id)
+    if not mid:
+        return {}
+    if getattr(control, 'mappingDB', None) and os.path.exists(control.mappingDB):
+        try:
+            entries = get_franchise_entries(mid)
+            tv_pref = {'TV': 0, 'ONA': 1, 'MOVIE': 2, 'OVA': 3, 'SPECIAL': 4}
+            sequels = [
+                e for e in entries
+                if str(e.get('relation_type') or '').upper() == 'SEQUEL'
+                and str(e.get('status') or '').upper() != 'UPCOMING'
+                and _coerce_pos_int(e.get('mal_id')) not in (None, mid)
+            ]
+            if sequels:
+                sequels.sort(
+                    key=lambda e: (
+                        tv_pref.get(str(e.get('anime_media_type') or '').upper(), 5),
+                        int(e.get('mal_id') or 0),
+                    )
+                )
+                return sequels[0]
+
+            # Sibling fallback: next cour/season sharing thetvdb_id
+            cur_row = _db().get_mappings(mid, 'mal_id')
+            tvdb_id = cur_row.get('thetvdb_id') if cur_row else None
+            if tvdb_id and entries:
+                c_season = cur_row.get('thetvdb_season')
+                c_part = cur_row.get('thetvdb_part') or 1
+                if isinstance(c_season, int) and c_season >= 1:
+                    next_cour = [
+                        e for e in entries
+                        if e.get('thetvdb_season') == c_season and (e.get('thetvdb_part') or 1) == c_part + 1
+                        and str(e.get('status') or '').upper() != 'UPCOMING'
+                    ]
+                    if next_cour:
+                        return next_cour[0]
+                    next_season = [
+                        e for e in entries
+                        if e.get('thetvdb_season') == c_season + 1
+                        and str(e.get('status') or '').upper() != 'UPCOMING'
+                    ]
+                    if next_season:
+                        return next_season[0]
+        except Exception:
+            pass
+    if fetch_remote:
+        return _fetch_sequel_via_anilist_api(mid)
     return {}
 
 def get_schedule_ids(mal_id):
@@ -843,7 +1148,7 @@ def get_schedule_ids(mal_id):
     if meta_path and os.path.exists(meta_path):
         try:
             with _db().SQL(meta_path, is_readonly=True) as mcur:
-                if 'external_ids' in _mapping_tables(mcur):
+                if 'external_ids' in _get_cached_tables(mcur, meta_path):
                     erow = mcur.execute('SELECT * FROM external_ids WHERE mal_id=?', (mid,)).fetchone()
                     if erow:
                         keys = (
@@ -866,7 +1171,7 @@ def get_mapping_filler_map(mal_id):
             continue
         try:
             with _db().SQL(db_path, is_readonly=True) as cur:
-                if 'filler_ranges' in _mapping_tables(cur):
+                if 'filler_ranges' in _get_cached_tables(cur, db_path):
                     rows = cur.execute(
                         'SELECT ep_start, ep_end, filler_type FROM filler_ranges WHERE mal_id=?',
                         (mid,),
@@ -998,6 +1303,8 @@ def resolve_mappings_with_fallback(
                     ('anidb_id', 'anidb_id'),
                     ('thetvdb_id', 'thetvdb_id'),
                     ('themoviedb_id', 'themoviedb_id'),
+                    ('simkl_id', 'simkl_id'),
+                    ('trakt_id', 'trakt_id'),
                 ):
                     v = _coerce_pos_int(m.get(src_k))
                     if v:
@@ -1032,6 +1339,25 @@ def resolve_mappings_with_fallback(
                 ):
                     if sids.get(src_k) and not overlay.get(dest_k):
                         overlay[dest_k] = _coerce_pos_int(sids[src_k]) if dest_k != 'imdb_id' else sids[src_k]
+            except Exception:
+                pass
+
+        if not overlay.get('anilist_id') and ('anilist_id' in (required_keys or ()) or not required_keys):
+            try:
+                from resources.lib.ui import client
+                resp = client.post(
+                    'https://graphql.anilist.co',
+                    json_data={
+                        'query': 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id } }',
+                        'variables': {'idMal': mid},
+                    },
+                    timeout=5,
+                )
+                if resp and (getattr(resp, 'status_code', None) == 200 or getattr(resp, 'ok', False) is True):
+                    al_data = control.safe_json(resp, default={})
+                    al_v = _coerce_pos_int(((al_data.get('data') or {}).get('Media') or {}).get('id'))
+                    if al_v:
+                        overlay['anilist_id'] = al_v
             except Exception:
                 pass
 

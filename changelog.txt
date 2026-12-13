@@ -1,3 +1,11 @@
+Changelog v1.3.12.omega.1 (2026-12-13):
+- Database Audit Fixes & UX Wins:
+  - Fix FTS5 search, Music format browse, and MAL placeholder posters
+  - Add batched unique ID lookups and automatic offline metadata enrichment for Kodi lists
+  - Speed up Watch Order via offline DB hydration with chronological franchise fallback
+  - Add live AniZip/AniList API fallbacks across scraper ID bridge, scrobbler, and sequel lookups
+  - Streamline service.kanso and metadata.anime.kanso xz database sync with SHA-256 verification
+
 Changelog v1.3.11.omega.1 (2026-12-13):
 - Hot-Update Resilience & SWIG Lookup Caching:
   - Routed control.language() and control.addonInfo() through the session-cached ADDON proxy with per-session _lang_cache (cleared in release_kodi_proxies()) and _addon_info_cache fallbacks so transient Kodi AddonManager unregistration during live ZIP extraction no longer crashes mid-route widget refreshes or leaks SWIG wrappers.

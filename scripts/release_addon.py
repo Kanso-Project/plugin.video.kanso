@@ -391,15 +391,23 @@ def head_url_status(url, timeout=10):
         return resp.status, int(resp.headers.get("Content-Length", "0") or 0)
 
 
-def verify_live_cdn(version, context_version=None, subtitle_version=None, service_version=None, timeout_sec=180):
-    """Poll https://kanso-project.github.io until addons.xml, addons.xml.md5, and release zips are live."""
-    print(f"\n🌐 Step 6: Verifying Live CDN Propagation ({CDN_BASE_URL})...")
-    addons_xml_url = f"{CDN_BASE_URL}/addons.xml"
-    addons_md5_url = f"{CDN_BASE_URL}/addons.xml.md5"
-    zip_url = f"{CDN_BASE_URL}/{ADDON_ID}/{ADDON_ID}-{version}.zip"
-    ctx_zip_url = f"{CDN_BASE_URL}/{CONTEXT_ADDON_ID}/{CONTEXT_ADDON_ID}-{context_version}.zip" if context_version else None
-    sub_zip_url = f"{CDN_BASE_URL}/{SUBTITLE_ADDON_ID}/{SUBTITLE_ADDON_ID}-{subtitle_version}.zip" if subtitle_version else None
-    svc_zip_url = f"{CDN_BASE_URL}/{SERVICE_ADDON_ID}/{SERVICE_ADDON_ID}-{service_version}.zip" if service_version else None
+def verify_live_cdn(version, context_version=None, subtitle_version=None, service_version=None, timeout_sec=180, channel=None):
+    """Poll https://kanso-project.github.io/<channel>/zips until addons.xml, .md5, and release zips are live."""
+    if not channel:
+        if ".omega." in version or "-omega" in version or "+omega" in version:
+            channel = "omega"
+        elif ".piers." in version or "-piers" in version or "+piers" in version:
+            channel = "piers"
+        else:
+            channel = "piers"
+    chan_base = f"{CDN_BASE_URL}/{channel}/zips"
+    print(f"\n🌐 Step 6: Verifying Live CDN Propagation ({chan_base})...")
+    addons_xml_url = f"{chan_base}/addons.xml"
+    addons_md5_url = f"{chan_base}/addons.xml.md5"
+    zip_url = f"{chan_base}/{ADDON_ID}/{ADDON_ID}-{version}.zip"
+    ctx_zip_url = f"{chan_base}/{CONTEXT_ADDON_ID}/{CONTEXT_ADDON_ID}-{context_version}.zip" if context_version else None
+    sub_zip_url = f"{chan_base}/{SUBTITLE_ADDON_ID}/{SUBTITLE_ADDON_ID}-{subtitle_version}.zip" if subtitle_version else None
+    svc_zip_url = f"{chan_base}/{SERVICE_ADDON_ID}/{SERVICE_ADDON_ID}-{service_version}.zip" if service_version else None
 
     deadline = time.time() + timeout_sec
     last_seen_ver = None

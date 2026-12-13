@@ -15,6 +15,7 @@ if _TESTS_DIR not in sys.path:
     sys.path.insert(0, _TESTS_DIR)
 
 import conftest  # Centralized Kodi mock harness  # noqa: F401
+from tests.lint._ast_cache import get_parsed_ast
 
 import ast
 import glob
@@ -210,11 +211,10 @@ class TestASTIntegrity(unittest.TestCase):
         cls._syntax_errors = []
         cls._parsed_files = []
         for f in _iter_addon_py_files(include_context=True):
-            with open(f, 'rb') as fp:
-                try:
-                    tree = ast.parse(fp.read(), filename=f)
-                    cls._parsed_files.append((f, tree))
-                except SyntaxError as e:
+            try:
+                tree = get_parsed_ast(f, filename=f)
+                cls._parsed_files.append((f, tree))
+            except SyntaxError as e:
                     cls._syntax_errors.append((f, str(e)))
 
     def test_all_python_files_pass_ast_parse(self):
@@ -398,8 +398,7 @@ class TestASTIntegrity(unittest.TestCase):
         for fn in leaf_names:
             path = os.path.normpath(os.path.join(leaf_dir, fn))
             self.assertTrue(os.path.isfile(path), f"Missing leaf module: {path}")
-            with open(path, 'r', encoding='utf-8') as fp:
-                tree = ast.parse(fp.read(), filename=path)
+            tree = get_parsed_ast(path, filename=path)
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
@@ -430,8 +429,7 @@ class TestASTIntegrity(unittest.TestCase):
         third_party = []
         for fn in py_files:
             path = os.path.normpath(os.path.join(leaf_dir, fn))
-            with open(path, 'r', encoding='utf-8') as fp:
-                tree = ast.parse(fp.read(), filename=path)
+            tree = get_parsed_ast(path, filename=path)
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
@@ -465,8 +463,7 @@ class TestASTIntegrity(unittest.TestCase):
         bs4_css = []
         for path in py_files:
             rel = os.path.relpath(path, SCRAPER_ADDON_DIR)
-            with open(path, 'r', encoding='utf-8') as fp:
-                tree = ast.parse(fp.read(), filename=path)
+            tree = get_parsed_ast(path, filename=path)
             bs4_css.extend(_find_bs4_css_selectors(tree, rel))
             for node in ast.walk(tree):
                 if isinstance(node, ast.ExceptHandler) and node.type is None:
@@ -494,8 +491,7 @@ class TestASTIntegrity(unittest.TestCase):
         torrents_dir = os.path.join(pkg_dir, 'sources_kanso', 'torrents')
         for path in sorted(glob.glob(os.path.join(torrents_dir, '*.py'))):
             rel = os.path.relpath(path, SCRAPER_ADDON_DIR)
-            with open(path, 'r', encoding='utf-8') as fp:
-                tree = ast.parse(fp.read(), filename=path)
+            tree = get_parsed_ast(path, filename=path)
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
@@ -560,8 +556,7 @@ class TestASTIntegrity(unittest.TestCase):
         audit_path = os.path.join(os.path.dirname(REPO_ROOT), 'development.kanso', 'scripts', 'audit_onn_logs.py')
         if not os.path.isfile(audit_path):
             return
-        with open(audit_path, 'r', encoding='utf-8') as f:
-            tree = ast.parse(f.read(), filename=audit_path)
+        tree = get_parsed_ast(audit_path, filename=audit_path)
 
         violations = _find_mutating_audit_calls(tree, filename='development.kanso/scripts/audit_onn_logs.py')
         self.assertEqual(violations, [], f"Mutating/subprocess calls forbidden in audit_onn_logs.py: {violations}")
@@ -695,8 +690,7 @@ class TestASTIntegrity(unittest.TestCase):
         deprecated = {'PROTOCOL_TLS', 'PROTOCOL_TLSv1', 'PROTOCOL_TLSv1_1', 'PROTOCOL_TLSv1_2', 'PROTOCOL_SSLv23'}
         violations = []
         for path in _iter_addon_py_files():
-            with open(path, 'r', encoding='utf-8') as f:
-                tree = ast.parse(f.read(), filename=path)
+            tree = get_parsed_ast(path, filename=path)
             for node in ast.walk(tree):
                 if isinstance(node, ast.Attribute) and node.attr in deprecated:
                     violations.append((os.path.relpath(path, REPO_ROOT), node.lineno, node.attr))
@@ -706,8 +700,7 @@ class TestASTIntegrity(unittest.TestCase):
         """AGENTS.md §4: Deprecated ListItem.setInfo() calls are forbidden; use getVideoInfoTag()."""
         violations = []
         for path in _iter_addon_py_files():
-            with open(path, 'r', encoding='utf-8') as f:
-                tree = ast.parse(f.read(), filename=path)
+            tree = get_parsed_ast(path, filename=path)
             for node in ast.walk(tree):
                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'setInfo':
                     violations.append((os.path.relpath(path, REPO_ROOT), node.lineno))
@@ -722,8 +715,7 @@ class TestASTIntegrity(unittest.TestCase):
         violations = []
         for target_path in targets:
             self.assertTrue(os.path.isfile(target_path), f"Missing HTTP client target: {target_path}")
-            with open(target_path, 'r', encoding='utf-8') as f:
-                tree = ast.parse(f.read(), filename=target_path)
+            tree = get_parsed_ast(target_path, filename=target_path)
             for node in ast.walk(tree):
                 if (
                     isinstance(node, ast.Call)
@@ -880,8 +872,7 @@ class TestASTIntegrity(unittest.TestCase):
         missing = []
         templates_checked = 0
         for path in _iter_addon_py_files(include_context=False):
-            with open(path, 'r', encoding='utf-8') as f:
-                tree = ast.parse(f.read(), filename=path)
+            tree = get_parsed_ast(path, filename=path)
             for node in ast.walk(tree):
                 if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in setting_funcs and node.args):
                     continue
@@ -913,8 +904,7 @@ class TestASTIntegrity(unittest.TestCase):
         scanned = 0
         for path in _iter_addon_py_files(include_context=True):
             scanned += 1
-            with open(path, 'r', encoding='utf-8') as f:
-                tree = ast.parse(f.read(), filename=path)
+            tree = get_parsed_ast(path, filename=path)
             for node in ast.walk(tree):
                 if not (
                     isinstance(node, ast.Call)

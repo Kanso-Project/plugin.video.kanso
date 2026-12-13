@@ -318,13 +318,21 @@ class ExecutionTracer:
 # ---------------------------------------------------------------------------
 # Coverage Computation & Audit Logic
 # ---------------------------------------------------------------------------
-def compute_coverage(catalog, tracer, active_modules=None):
+def compute_coverage(catalog, tracer, active_modules=None, module_files=None):
     """
     Compare discovered AST symbols with traced runtime execution.
     Returns dict containing comprehensive breakdown.
     """
     if active_modules is None:
         active_modules = set(sys.modules.keys())
+    known_module_files = set(module_files or ())
+    for m in list(sys.modules.values()):
+        f = getattr(m, '__file__', None)
+        if f and not str(f).startswith('<'):
+            try:
+                known_module_files.add(os.path.normpath(os.path.abspath(f)))
+            except Exception:
+                pass
 
     total_files = len(catalog)
     covered_files = []
@@ -345,11 +353,8 @@ def compute_coverage(catalog, tracer, active_modules=None):
         is_imported = any(mod in active_modules for mod in possible_mods)
         if not is_imported:
             norm_abs = os.path.normpath(abs_p)
-            for m in list(sys.modules.values()):
-                f = getattr(m, '__file__', None)
-                if f and os.path.normpath(os.path.abspath(f)) == norm_abs:
-                    is_imported = True
-                    break
+            if norm_abs in known_module_files:
+                is_imported = True
 
         is_traced = (abs_p in tracer.executed_files) or (rel_path in tracer.executed_files)
         file_covered = is_imported or is_traced
@@ -550,11 +555,14 @@ class _PytestResultTracker:
 # ---------------------------------------------------------------------------
 # Runner Execution
 # ---------------------------------------------------------------------------
-def run_audit(tests_dir=TESTS_DIR, test_target=None, fail_below=None, output_json=None, output_md=None, verbose=False, strict_warnings=False, runner='pytest'):
+def run_audit(tests_dir=TESTS_DIR, test_target=None, fail_below=None, output_json=None, output_md=None, verbose=False, strict_warnings=False, runner='pytest', workers='auto'):
     """
     Run test discovery under tracer, compute coverage metrics, and enforce invariants.
     Returns (success_boolean, report_dict).
     """
+    import importlib.util
+    import tempfile
+
     if strict_warnings:
         warnings.simplefilter('default')
         warnings.filterwarnings('error', category=DeprecationWarning, module=r'resources(\.|$)')
@@ -565,21 +573,32 @@ def run_audit(tests_dir=TESTS_DIR, test_target=None, fail_below=None, output_jso
 
     # 2. Setup hermetic execution tracer
     tracer = ExecutionTracer(REPO_ROOT)
-    tracer.start()
 
-    # 3. Ensure conftest is imported so Kodi mocks and network guards are active
-    try:
-        import conftest  # noqa: F401
-    except Exception as e:
-        sys.stderr.write(f"Warning importing conftest: {e}\n")
-
-    # 4. Discover and execute test suite via pytest (default) or unittest (fallback)
+    # 3. Discover runner & optional xdist parallel shard mode
     use_pytest = (runner == 'pytest')
     if use_pytest:
         try:
             import pytest
         except ImportError:
             use_pytest = False
+
+    workers_str = str(workers or '1').strip().lower()
+    use_xdist = (
+        use_pytest
+        and not test_target
+        and workers_str not in ('0', '1', 'off', 'false', 'none')
+        and importlib.util.find_spec('xdist') is not None
+    )
+
+    if not use_xdist:
+        tracer.start()
+        try:
+            import conftest  # noqa: F401
+        except Exception as e:
+            sys.stderr.write(f"Warning importing conftest: {e}\n")
+
+    active_modules = set(sys.modules.keys())
+    merged_module_files = set()
 
     t_suite_start = time.perf_counter()
     if use_pytest:
@@ -591,6 +610,8 @@ def run_audit(tests_dir=TESTS_DIR, test_target=None, fail_below=None, output_jso
                 '-W', 'error::DeprecationWarning:resources.*',
                 '-W', 'error::ResourceWarning:resources.*',
             ])
+        if use_xdist:
+            pytest_args.extend(['-n', workers_str, '--benchmark-disable'])
         if test_target:
             if os.path.exists(test_target):
                 pytest_args.append(test_target)
@@ -598,7 +619,33 @@ def run_audit(tests_dir=TESTS_DIR, test_target=None, fail_below=None, output_jso
                 pytest_args.append(test_target.replace('.', os.sep) + '.py')
         else:
             pytest_args.extend(['-o', 'python_files=test_*.py', tests_dir])
-        pytest.main(pytest_args, plugins=[tracker])
+
+        if use_xdist:
+            prev_shard_env = os.environ.get('KANSO_COV_SHARD_DIR')
+            with tempfile.TemporaryDirectory(prefix='kanso_cov_shards_') as shard_dir:
+                os.environ['KANSO_COV_SHARD_DIR'] = shard_dir
+                try:
+                    pytest.main(pytest_args, plugins=[tracker])
+                finally:
+                    if prev_shard_env is None:
+                        os.environ.pop('KANSO_COV_SHARD_DIR', None)
+                    else:
+                        os.environ['KANSO_COV_SHARD_DIR'] = prev_shard_env
+                for fn in sorted(os.listdir(shard_dir)):
+                    if not fn.endswith('.json'):
+                        continue
+                    with open(os.path.join(shard_dir, fn), 'r', encoding='utf-8') as sf:
+                        shard = json.load(sf)
+                    tracer.executed_files.update(shard.get('executed_files') or ())
+                    for k, vals in (shard.get('executed_qualnames') or {}).items():
+                        tracer.executed_qualnames[k].update(vals)
+                    for k, vals in (shard.get('executed_lines') or {}).items():
+                        tracer.executed_lines[k].update(vals)
+                    active_modules.update(shard.get('active_modules') or ())
+                    merged_module_files.update(shard.get('module_files') or ())
+        else:
+            pytest.main(pytest_args, plugins=[tracker])
+
         suite_elapsed = time.perf_counter() - t_suite_start
         sys.stderr.write(f"\nRan {tracker.tests_run} tests in {suite_elapsed:.3f}s\n")
         for nodeid, _ in tracker.failures:
@@ -623,8 +670,9 @@ def run_audit(tests_dir=TESTS_DIR, test_target=None, fail_below=None, output_jso
     # 5. Stop tracer
     tracer.stop()
 
-    # 6. Compute coverage against active sys.modules
-    report = compute_coverage(catalog, tracer, set(sys.modules.keys()))
+    # 6. Compute coverage against active sys.modules (+ merged worker shards)
+    active_modules.update(sys.modules.keys())
+    report = compute_coverage(catalog, tracer, active_modules, module_files=merged_module_files)
 
     # 7. Print summary and output files
     summary_text = generate_text_summary(report, verbose=verbose)
@@ -670,6 +718,7 @@ def main():
     parser.add_argument('--tests-dir', default=TESTS_DIR, help="Tests directory to discover from.")
     parser.add_argument('--strict-warnings', action='store_true', help="Treat DeprecationWarning/ResourceWarning from resources.* as errors.")
     parser.add_argument('--runner', choices=['pytest', 'unittest'], default='pytest', help="Test runner engine (default: pytest with unittest fallback).")
+    parser.add_argument('--workers', default='auto', help="Parallel pytest-xdist worker count ('auto', integer, or '1' for single-process).")
     parser.add_argument('-v', '--verbose', action='store_true', help="Verbose per-file breakdown.")
 
     args = parser.parse_args()
@@ -682,6 +731,7 @@ def main():
         verbose=args.verbose,
         strict_warnings=args.strict_warnings,
         runner=args.runner,
+        workers=args.workers,
     )
     sys.exit(0 if success else 1)
 
