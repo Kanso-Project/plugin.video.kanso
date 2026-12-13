@@ -818,9 +818,8 @@ class TestMappingDbIntegration(unittest.TestCase):
             self.assertTrue(any('browse_year/2024?format=movie' in u for u in urls))
 
             f_res = invoke_plugin_route('browse_year/2024/FALL')
-            self.assertEqual(len(f_res['directory_items']), 42)  # [Filter Format] + 40 shows + Next Page (2)
-            self.assertIn('browse_year_filter/2024/FALL', f_res['directory_items'][0][1])
-            self.assertEqual(f_res['directory_items'][0][2].getProperty('SpecialSort'), 'top')
+            self.assertEqual(len(f_res['directory_items']), 41)  # 40 shows + Next Page (2), no synthetic Sort/Filter controls
+            self.assertFalse(any('browse_year_filter' in it[1] or 'browse_year_sort' in it[1] for it in f_res['directory_items']))
             self.assertTrue(any('Next Page (2)' in it[2].getLabel() for it in f_res['directory_items']))
 
             mv_res = invoke_plugin_route('browse_year/2024/ALL', params={'format': 'movie'})

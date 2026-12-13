@@ -1,3 +1,8 @@
+Changelog v1.3.9.piers.1 (2026-12-13):
+- Clean Anime-Only Listings for AutoWidget Compatibility:
+  - Removed synthetic [Sort: ...] and [Filter/Clear Format] control items from inside By Year & Season anime listings (browse_year/<year>/<season>, both live Meta API and offline fallback) and from all 5 Discover facet anime listings (By Studio, By Demographic, By Theme, By Source Material, By Country/Origin) so entering an anime list or building AutoWidget groups from it pulls strictly anime items.
+  - Preserved [Sort: ...] and [Format: ...] / [Show All Formats] selectors on the intermediate Year Hub menu (browse_year/<year>) before entering seasonal anime listings.
+
 Changelog v1.3.8.piers.1 (2026-12-13):
 - Automatic Hot-Update Menu Migrations:
   - Updated SyncDatabase.check_database_version() to run _migrate_legacy_watchlist_menu() and _migrate_discover_and_year_season_menu() unconditionally (independent of DB SCHEMA_VERSION) and added a once-per-version pre-dispatch migration hook in default.py so hot-updated menus appear immediately on the first Home draw without re-enabling explicitly hidden items.

@@ -226,16 +226,22 @@ class TestV642Hardening(unittest.TestCase):
         from resources.lib.routes import discover as discover_routes
         from resources.lib.routes import tools as tools_routes
         from resources.lib import Main
-        drawn = []
+        drawn_hub = []
+        drawn_list = []
         fake_browser = MagicMock()
         fake_browser.get_year_season_browse.return_value = []
         with patch('resources.lib.MetaBrowser._get_browser', return_value=fake_browser), \
+             patch.object(discover_routes.database, 'get_mapping_season_counts', return_value={'total': 1, 'all_total': 1, 'seasons': [('WINTER', 1)], 'formats': []}), \
              patch.object(discover_routes.database, 'browse_mappings_by_year_season', return_value=([{'mal_id': 1, 'mal_title': 'Test'}], False)), \
-             patch.object(discover_routes.utils, 'allocate_offline_mapping_items', return_value=[]), \
-             patch.object(discover_routes.control, 'draw_items', side_effect=lambda items, *a: drawn.extend(items)):
+             patch.object(discover_routes.utils, 'allocate_offline_mapping_items', return_value=[{'name': 'Test', 'url': 'animes/1/', 'isfolder': True}]), \
+             patch.object(discover_routes.control, 'draw_items', side_effect=lambda items, *a: (drawn_hub if not drawn_hub else drawn_list).extend(items)):
+            discover_routes.BROWSE_YEAR_SEASON('2025', {})
             discover_routes.BROWSE_YEAR_SEASON('2025/WINTER', {})
-        self.assertTrue(drawn)
-        self.assertFalse(drawn[0]['isfolder'])
+        # Year Hub menu keeps non-folder [Sort: ...] action control, while the anime list itself has ONLY anime items
+        self.assertTrue(drawn_hub)
+        self.assertFalse(drawn_hub[0]['isfolder'])
+        self.assertEqual(len(drawn_list), 1)
+        self.assertEqual(drawn_list[0]['url'], 'animes/1/')
 
         tool_urls = [u for _, u, _, _ in Main.get_menu_items('tools')]
         self.assertEqual(

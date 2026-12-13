@@ -430,10 +430,9 @@ class TestDiscoverRoutes(unittest.TestCase):
         self.assertTrue(any('browse_decade/2010s?format=movie' in i['url'] for i in drawn[0]))
         self.assertTrue(any('browse_year/2015?format=movie' in i['url'] for i in drawn[1]))
         fake_browser.get_year_season_browse.assert_called_once()
-        # Sort pill + Clear Format pill + live result
-        self.assertEqual(len(drawn[2]), 3)
-        self.assertIn('browse_year_sort/2024/FALL', drawn[2][0]['url'])
-        self.assertIn('Clear Format: Movies', drawn[2][1]['name'])
+        # Anime list displays ONLY anime items (no synthetic Sort/Filter controls polluting AutoWidget groups)
+        self.assertEqual(len(drawn[2]), 1)
+        self.assertEqual(drawn[2][0]['url'], 'animes/57334/')
 
     def test_anime_themes_route_displays_op_and_ed_dialog(self):
         fake_browser = MagicMock()
@@ -490,6 +489,10 @@ class TestDiscoverRoutes(unittest.TestCase):
         self.assertEqual(len(drawn[0]), 7)
         self.assertIn('(Today)', drawn[0][0]['name'])
         self.assertEqual(len(drawn), 16)
+        # All 5 facet anime lists (Studio, Demographic, Theme, Source, Origin) must emit ONLY anime (no synthetic Sort pills)
+        for idx in (6, 8, 11, 13, 15):
+            self.assertEqual(len(drawn[idx]), 1)
+            self.assertFalse(any('discover_facet_sort' in i['url'] for i in drawn[idx]))
 
         exec_cmds = []
         with patch('resources.lib.MetaBrowser._get_browser', return_value=fake_browser), \
