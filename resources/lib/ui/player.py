@@ -821,7 +821,14 @@ class WatchlistPlayer(player):
 
         self._failover_triggered = True
         control.playerWindow.setProperty(fail_key, str(attempts + 1))
-        resume_pos = max(0, int(self.current_time or 0) - 3)
+        cur_pos = int(self.current_time or 0)
+        if cur_pos > 0:
+            resume_pos = max(0, cur_pos - 3)
+        else:
+            try:
+                resume_pos = max(0, int(float(getattr(self, 'resume', 0) or 0)))
+            except (TypeError, ValueError):
+                resume_pos = 0
         b_src = backup.get('source') or {}
         b_key = resolver_mod.failover_candidate_key(b_src)
         if b_key and b_key not in tried:
@@ -1262,9 +1269,9 @@ class WatchlistPlayer(player):
             pass
 
     def keepAlive(self):
-        # Monitor the Playback with optimized wait
+        # Monitor the Playback with optimized wait (30s outlasts Kodi dispatch + 20s CURL open timeout)
         self._monitor = Monitor()
-        for i in range(40):  # Increased attempts but shorter waits
+        for i in range(60):  # 60 * 0.5s = 30s startup budget
             if self._monitor.playbackerror:
                 self._clear_preresolved_properties()
                 if self._attempt_midstream_failover('playback_error'):
@@ -1281,6 +1288,19 @@ class WatchlistPlayer(player):
 
         # Check if the player is playing a video
         if not self.isPlayingVideo():
+            if (
+                not self._monitor.abortRequested()
+                and not getattr(self, '_playback_ended', False)
+                and not getattr(self, '_user_stopped_or_errored', False)
+                and not getattr(self, '_failover_triggered', False)
+            ):
+                pr_mal = control.playerWindow.getProperty('kanso.preResolved_malId')
+                pr_ep = control.playerWindow.getProperty('kanso.preResolved_episode')
+                if pr_mal == str(getattr(self, 'mal_id', '') or '') and pr_ep == str(getattr(self, 'episode', '') or ''):
+                    self._clear_preresolved_properties()
+                if self._attempt_midstream_failover('startup_timeout'):
+                    self._finalize_keepalive_cleanup()
+                    return
             self._cleanup_kodi_bookmarks()
             self._finalize_keepalive_cleanup()
             control.log('Failed to start video playback', 'warning')

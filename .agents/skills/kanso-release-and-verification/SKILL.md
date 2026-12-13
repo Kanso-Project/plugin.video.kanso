@@ -45,6 +45,7 @@ Before tagging a release:
    (Run `python3 scripts/optimize_addon_assets.py` without `--apply` locally for read-only PNG byte/theme auditing without mutating tracked git assets.)
 3. Confirm dry-run release ZIPs for all **4 add-ons** exclude `tests/`, `docs/`, `teamwork/`, `__pycache__/`, and `scratch/` (plus `scripts/` in `context.kanso`), and have `0` case-insensitive filename collisions across studio logos and assets (`CR-01` / `CR-04`).
 4. Ensure `news.txt` horizontal `=`/`-` dividers stay `<= 32` characters (multi-line release banners in `update_news_txt()` demote cleanly to 32-char `---` dividers).
+5. **Preserve Channel-Pinned `<import>` Versions on Merge:** After merging `main` into `omega` / `piers` (especially with `-X theirs`), restore/verify every companion `<import>` `.{omega,piers}.N` suffix in `addon.xml` and run `python3 -m pytest -q tests/e2e_v630/suite_cr.py -k "news_txt or test_abi_t2_tri_addon_version_lockstep or test_cr04_t1_release_addon_dry_run"` on each channel branch before tagging.
 
 ## 3. Automated Tag-Based Release (`scripts/release_addon.py`)
 Never push files directly to live Kodi hardware (`10.13.0.16`). Publish strictly via GitHub Actions tag releases (`v*`):
