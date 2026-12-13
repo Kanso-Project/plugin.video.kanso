@@ -31,11 +31,13 @@ class TestMenuOrder(unittest.TestCase):
         control.clearGlobalProp('kanso.menu.needs_refresh')
 
     def test_default_menu_items_structure(self):
-        """Verify DEFAULT_MENU_ITEMS contains 27 distinct items (including 4 individual watchlists) and valid metadata."""
-        self.assertEqual(len(menu_order.DEFAULT_MENU_ITEMS), 27)
-        self.assertEqual(len(menu_order.DEFAULT_ORDER), 27)
-        self.assertEqual(len(set(menu_order.DEFAULT_ORDER)), 27)
+        """Verify DEFAULT_MENU_ITEMS contains 29 distinct items (including 4 watchlists, browse_year_season, discover) and valid metadata."""
+        self.assertEqual(len(menu_order.DEFAULT_MENU_ITEMS), 29)
+        self.assertEqual(len(menu_order.DEFAULT_ORDER), 29)
+        self.assertEqual(len(set(menu_order.DEFAULT_ORDER)), 29)
         self.assertEqual(menu_order.DEFAULT_ORDER[:4], list(menu_order.WATCHLIST_MENU_IDS))
+        self.assertIn('browse_year_season', menu_order.DEFAULT_ORDER)
+        self.assertIn('discover', menu_order.DEFAULT_ORDER)
 
         for item_id, string_id, default_en, icon in menu_order.DEFAULT_MENU_ITEMS:
             self.assertIn(item_id, menu_order.MENU_ITEM_METADATA)
@@ -102,7 +104,7 @@ class TestMenuOrder(unittest.TestCase):
              patch('resources.lib.ui.control.getStringList', return_value=custom_config):
             ordered_ids, enabled_set = menu_order.load_menu_order()
             self.assertEqual(ordered_ids[:3], ['search', 'trending', 'tools'])
-            self.assertEqual(len(ordered_ids), 27)
+            self.assertEqual(len(ordered_ids), 29)
             self.assertEqual(enabled_set, {'search', 'tools'})
 
     def test_save_menu_order(self):
@@ -400,7 +402,7 @@ class TestMenuOrder(unittest.TestCase):
         """Verify get_menu_config returns valid metadata across all 24 menu configurations."""
         # 1. Main Menus
         cfg_main = menu_order.get_menu_config('menu.mainmenu')
-        self.assertEqual(len(cfg_main['items']), 27)
+        self.assertEqual(len(cfg_main['items']), 29)
         self.assertEqual(cfg_main['order_key'], 'menu.mainmenu.order')
         self.assertEqual(cfg_main['config_key'], 'menu.mainmenu.config')
 
@@ -417,7 +419,8 @@ class TestMenuOrder(unittest.TestCase):
 
         # 2. Movie Category
         cfg_movie_main = menu_order.get_menu_config('movie.mainmenu')
-        self.assertEqual(len(cfg_movie_main['items']), 13)
+        self.assertEqual(len(cfg_movie_main['items']), 14)
+        self.assertIn('browse_year_season_movie', cfg_movie_main['valid_ids'])
         self.assertEqual(cfg_movie_main['order_key'], 'movie.mainmenu.order')
         self.assertEqual(cfg_movie_main['config_key'], 'movie.mainmenu.config')
 
@@ -435,7 +438,8 @@ class TestMenuOrder(unittest.TestCase):
         self.assertIn('genres_special//', cfg_spec_genres['valid_ids'])
 
         cfg_music_main = menu_order.get_menu_config('music.mainmenu')
-        self.assertEqual(len(cfg_music_main['items']), 13)
+        self.assertEqual(len(cfg_music_main['items']), 14)
+        self.assertIn('browse_year_season_music', cfg_music_main['valid_ids'])
         self.assertTrue(all(x.endswith('_music') for x in cfg_music_main['valid_ids']))
 
     def test_load_and_save_menu_order_multicategory(self):
@@ -460,7 +464,7 @@ class TestMenuOrder(unittest.TestCase):
              patch('resources.lib.ui.control.getStringList', return_value=['trending_movie', 'popular_movie']):
             ordered_ids, enabled_set = menu_order.load_menu_order('movie.mainmenu')
             self.assertEqual(ordered_ids[:3], ['trending_movie', 'popular_movie', 'last_watched_movie'])
-            self.assertEqual(len(ordered_ids), 13)
+            self.assertEqual(len(ordered_ids), 14)
             self.assertEqual(enabled_set, {'trending_movie', 'popular_movie'})
 
     def test_collect_category_menu_items_respects_custom_order_movie(self):

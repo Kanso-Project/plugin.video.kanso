@@ -51,9 +51,14 @@ _EXACT_ROUTE_MODULE_MAP = {
     'search': 'resources.lib.routes.search',
     'remove_search_item': 'resources.lib.routes.search',
     'edit_search_item': 'resources.lib.routes.search',
-    'browse_year_season': 'resources.lib.routes.search',
-    'browse_year': 'resources.lib.routes.search',
-    'browse_year_filter': 'resources.lib.routes.search',
+    # routes.discover
+    'browse_year_season': 'resources.lib.routes.discover',
+    'browse_decade': 'resources.lib.routes.discover',
+    'browse_year': 'resources.lib.routes.discover',
+    'browse_year_filter': 'resources.lib.routes.discover',
+    'browse_year_sort': 'resources.lib.routes.discover',
+    'discover': 'resources.lib.routes.discover',
+    'anime_themes': 'resources.lib.routes.discover',
     # routes.subtitles
     'search_subtitles': 'resources.lib.routes.subtitles',
     'subtitles': 'resources.lib.routes.subtitles',
@@ -128,6 +133,8 @@ _PREFIX_ROUTE_MODULE_RULES = (
     ('mark_previous_watched', 'resources.lib.routes.playback'),
     ('search_', 'resources.lib.routes.search'),
     ('clear_search_history', 'resources.lib.routes.search'),
+    ('browse_year_season_', 'resources.lib.routes.discover'),
+    ('discover_', 'resources.lib.routes.discover'),
 )
 
 

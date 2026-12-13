@@ -223,14 +223,17 @@ class TestV642Hardening(unittest.TestCase):
         self.assertEqual(executed, ['RunPlugin(plugin://plugin.video.kanso/watchlist_logout/anilist)'])
 
     def test_c42_search_filter_non_folder_and_scene_jump_guide(self):
-        from resources.lib.routes import search as search_routes
+        from resources.lib.routes import discover as discover_routes
         from resources.lib.routes import tools as tools_routes
         from resources.lib import Main
         drawn = []
-        with patch.object(search_routes.database, 'browse_mappings_by_year_season', return_value=([{'mal_id': 1, 'mal_title': 'Test'}], False)), \
-             patch.object(search_routes.utils, 'allocate_offline_mapping_items', return_value=[]), \
-             patch.object(search_routes.control, 'draw_items', side_effect=lambda items, *a: drawn.extend(items)):
-            search_routes.BROWSE_YEAR_SEASON('2025/WINTER', {})
+        fake_browser = MagicMock()
+        fake_browser.get_year_season_browse.return_value = []
+        with patch('resources.lib.MetaBrowser._get_browser', return_value=fake_browser), \
+             patch.object(discover_routes.database, 'browse_mappings_by_year_season', return_value=([{'mal_id': 1, 'mal_title': 'Test'}], False)), \
+             patch.object(discover_routes.utils, 'allocate_offline_mapping_items', return_value=[]), \
+             patch.object(discover_routes.control, 'draw_items', side_effect=lambda items, *a: drawn.extend(items)):
+            discover_routes.BROWSE_YEAR_SEASON('2025/WINTER', {})
         self.assertTrue(drawn)
         self.assertFalse(drawn[0]['isfolder'])
 
@@ -254,8 +257,12 @@ class TestV642Hardening(unittest.TestCase):
         # Removed items (Browse by Year & Season, Jump to Scene / Keymap Guide, Main Menu Items) stay excluded from Tools
         for removed in ('browse_year_season', 'scene_jump_guide', 'menu_order'):
             self.assertNotIn(removed, tool_urls)
-        search_urls = [u for _, u, _, _ in Main.get_menu_items('search')]
-        self.assertIn('browse_year_season', search_urls)
+        search_items = Main.get_menu_items('search')
+        search_urls = [u for _, u, _, _ in search_items]
+        self.assertEqual(search_urls, ['search_history_anime', 'search_history_movie', 'search_history_tv_show'])
+        main_urls = [u for _, u, _, _ in Main.get_menu_items('main')]
+        self.assertIn('browse_year_season', main_urls)
+        self.assertIn('discover', main_urls)
         # Legacy & moved routes remain directly registered in router
         from resources.lib.ui.router import ROUTES
         registered = {r.path for r in ROUTES}

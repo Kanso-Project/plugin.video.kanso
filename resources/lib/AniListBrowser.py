@@ -1874,5 +1874,555 @@ class AniListBrowser(BrowserBase):
 
         return selected_genres_mal, selected_genres_anilist, selected_tags
 
+    # ── Meta API Discovery & Live Year/Season Browsing ─────────────────────
+
+    def get_discover_res(self, variables):
+        """Extended AniList Page.media query supporting source, score, popularity & episode bounds."""
+        query = '''
+        query (
+            $page: Int=1,
+            $perpage: Int=20,
+            $type: MediaType=ANIME,
+            $isAdult: Boolean=false,
+            $format: [MediaFormat],
+            $countryOfOrigin: CountryCode,
+            $season: MediaSeason,
+            $seasonYear: Int,
+            $includedGenres: [String],
+            $includedTags: [String],
+            $source_in: [MediaSource],
+            $year: String,
+            $status: MediaStatus,
+            $averageScore_greater: Int,
+            $popularity_greater: Int,
+            $popularity_lesser: Int,
+            $episodes_greater: Int,
+            $episodes_lesser: Int,
+            $sort: [MediaSort]=[POPULARITY_DESC, SCORE_DESC]
+        ) {
+            Page(page: $page, perPage: $perpage) {
+                pageInfo {
+                    hasNextPage
+                }
+                ANIME: media(
+                    format_in: $format,
+                    type: $type,
+                    genre_in: $includedGenres,
+                    tag_in: $includedTags,
+                    source_in: $source_in,
+                    season: $season,
+                    seasonYear: $seasonYear,
+                    startDate_like: $year,
+                    sort: $sort,
+                    status: $status,
+                    isAdult: $isAdult,
+                    countryOfOrigin: $countryOfOrigin,
+                    averageScore_greater: $averageScore_greater,
+                    popularity_greater: $popularity_greater,
+                    popularity_lesser: $popularity_lesser,
+                    episodes_greater: $episodes_greater,
+                    episodes_lesser: $episodes_lesser
+                ) {
+                    id
+                    idMal
+                    title {
+                        romaji
+                        english
+                    }
+                    coverImage {
+                        extraLarge
+                    }
+                    bannerImage
+                    startDate {
+                        year
+                        month
+                        day
+                    }
+                    description
+                    synonyms
+                    format
+                    episodes
+                    status
+                    genres
+                    duration
+                    countryOfOrigin
+                    averageScore
+                    stats {
+                        scoreDistribution {
+                            score
+                            amount
+                        }
+                    }
+                    trailer {
+                        id
+                        site
+                    }
+                    characters(page: 1, sort: ROLE, perPage: 10) {
+                        edges {
+                            node {
+                                name {
+                                    userPreferred
+                                }
+                            }
+                            voiceActors(language: JAPANESE) {
+                                name {
+                                    userPreferred
+                                }
+                                image {
+                                    large
+                                }
+                            }
+                        }
+                    }
+                    studios {
+                        edges {
+                            isMain
+                            node {
+                                name
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        '''
+        response = client.post(self._BASE_URL, json_data={'query': query, 'variables': variables})
+        if not response or not getattr(response, 'text', ''):
+            return None
+        try:
+            results = response.json()
+        except Exception:
+            return None
+        if not isinstance(results, dict) or 'errors' in results:
+            return None
+        json_res = (results.get('data') or {}).get('Page')
+        if json_res and json_res.get('ANIME'):
+            for anime in json_res['ANIME']:
+                _apply_mal_picture_to_anime(anime)
+        return json_res
+
+    def _browse_discover_variables(self, variables, page, base_url, cache_hours=12, filter_text=None):
+        if not control.getBool('search.adult'):
+            variables['isAdult'] = False
+        data = database.get(self.get_discover_res, cache_hours, variables)
+        if not isinstance(data, dict) or not data.get('ANIME'):
+            return []
+
+        def peek_page(p):
+            vars_p = dict(variables)
+            vars_p['page'] = p
+            cached = database.peek(self.get_discover_res, cache_hours, vars_p)
+            if cached and cached.get('ANIME'):
+                get_meta.collect_meta(cached['ANIME'])
+                mapfunc = partial(self.base_anilist_view, completed=self.open_completed())
+                return [x for x in map(mapfunc, cached['ANIME']) if x]
+            return None
+
+        return self.process_anilist_view(data, base_url, int(page), peek_fn=peek_page, filter_text=filter_text)
+
+    def get_seasons_catalog(self):
+        """Return descending year/season catalog (dynamic + offline mappings.db floor)."""
+        current_year = datetime.date.today().year
+        all_seasons = ['winter', 'spring', 'summer', 'fall']
+        years = {yr: {'year': yr, 'seasons': list(all_seasons)} for yr in range(current_year + 1, 1959, -1)}
+        try:
+            for row in database.get_mapping_years(limit=120) or []:
+                yr = int(row['year'])
+                if yr not in years:
+                    years[yr] = {'year': yr, 'seasons': list(all_seasons)}
+        except Exception:
+            pass
+        return sorted(years.values(), key=lambda r: r['year'], reverse=True)
+
+    def get_year_season_browse(self, year, season='ALL', page=1, format=None, sort='popular', prefix=None, filter_text=None):
+        """Browse anime by release year and optional season via AniList GraphQL."""
+        from resources.lib.ui import discover_catalog
+        variables = {
+            'page': int(page),
+            'perpage': self.perpage,
+            'type': 'ANIME',
+            'sort': discover_catalog.normalize_anilist_sort(sort),
+        }
+        season_clean = str(season or 'ALL').strip().upper()
+        if season_clean and season_clean != 'ALL':
+            variables['season'] = season_clean
+            variables['seasonYear'] = int(year)
+        else:
+            variables['year'] = f"{int(year)}%"
+        if format:
+            variables['format'] = self._coerce_anilist_media_format(format)
+        base_url = prefix or f"browse_year/{int(year)}/{season_clean}"
+        return self._browse_discover_variables(variables, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_discover_collection(self, slug, page=1, format=None, prefix=None, filter_text=None):
+        """Browse Live Pulse & Curated Collections via AniList GraphQL (with Tenrai bridge where needed)."""
+        variables = {
+            'page': int(page),
+            'perpage': self.perpage,
+            'type': 'ANIME',
+        }
+        if format:
+            variables['format'] = self._coerce_anilist_media_format(format)
+        cache_hours = 12
+        if slug == 'airing_top':
+            variables.update({'status': 'RELEASING', 'sort': ['SCORE_DESC', 'POPULARITY_DESC']})
+            cache_hours = 6
+        elif slug == 'upcoming':
+            variables.update({'status': 'NOT_YET_RELEASED', 'sort': ['POPULARITY_DESC']})
+        elif slug == 'growing':
+            variables.update({'status': 'RELEASING', 'sort': ['TRENDING_DESC', 'POPULARITY_DESC']})
+            cache_hours = 6
+        elif slug == 'rising':
+            variables.update({'sort': ['UPDATED_AT_DESC', 'SCORE_DESC'], 'averageScore_greater': 70})
+            cache_hours = 6
+        elif slug == 'completed_classics':
+            variables.update({'status': 'FINISHED', 'averageScore_greater': 79, 'sort': ['SCORE_DESC', 'POPULARITY_DESC']})
+            cache_hours = 24
+        elif slug == 'hidden_gems':
+            variables.update({
+                'averageScore_greater': 78,
+                'popularity_lesser': 80000,
+                'popularity_greater': 3000,
+                'sort': ['SCORE_DESC', 'POPULARITY_DESC'],
+            })
+            cache_hours = 24
+        elif slug == 'short_binge':
+            variables.update({
+                'status': 'FINISHED',
+                'episodes_lesser': 14,
+                'episodes_greater': 3,
+                'averageScore_greater': 75,
+                'sort': ['SCORE_DESC', 'POPULARITY_DESC'],
+            })
+            cache_hours = 24
+        elif slug in ('award_winning', 'english_dub'):
+            from resources.lib.KansoBrowser import KansoBrowser
+            from resources.lib.ui import discover_catalog
+            mal_fmt = discover_catalog.resolve_api_format(format, is_anilist=False) if format else None
+            return KansoBrowser().get_discover_collection(slug, page=page, format=mal_fmt, prefix=prefix, filter_text=filter_text)
+        else:
+            return []
+        base_url = prefix or f"discover_collection/{slug}"
+        return self._browse_discover_variables(variables, page, base_url, cache_hours=cache_hours, filter_text=filter_text)
+
+    def get_discover_by_demographic(self, slug, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime by AniList Demographic tag (Shounen/Seinen/Shoujo/Josei/Kids)."""
+        from resources.lib.ui import discover_catalog
+        spec = discover_catalog.DEMOGRAPHICS_BY_SLUG.get(str(slug or '').lower())
+        if not spec:
+            return []
+        variables = {
+            'page': int(page),
+            'perpage': self.perpage,
+            'type': 'ANIME',
+            'includedTags': [spec[3]],
+            'sort': discover_catalog.normalize_anilist_sort(sort),
+        }
+        if format:
+            variables['format'] = self._coerce_anilist_media_format(format)
+        base_url = prefix or f"discover_demographic/{slug}"
+        return self._browse_discover_variables(variables, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_discover_by_theme(self, theme_key, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime by curated theme slug or exact AniList tag name."""
+        from resources.lib.ui import discover_catalog
+        key_str = str(theme_key or '').strip()
+        spec = discover_catalog.THEMES_BY_SLUG.get(key_str.lower())
+        tag_name = spec[3] if spec else key_str
+        if not tag_name:
+            return []
+        variables = {
+            'page': int(page),
+            'perpage': self.perpage,
+            'type': 'ANIME',
+            'includedTags': [tag_name],
+            'sort': discover_catalog.normalize_anilist_sort(sort),
+        }
+        if format:
+            variables['format'] = self._coerce_anilist_media_format(format)
+        base_url = prefix or f"discover_theme/{key_str}"
+        return self._browse_discover_variables(variables, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_all_themes(self):
+        """Return non-adult AniList MediaTagCollection entries [{'key': name, 'name': name, 'count': 0}]."""
+        def _fetch_tags():
+            query = 'query { tags: MediaTagCollection { name category isAdult } }'
+            resp = client.post(self._BASE_URL, json_data={'query': query})
+            if not resp or not getattr(resp, 'text', ''):
+                return None
+            try:
+                return resp.json()
+            except Exception:
+                return None
+
+        res = database.get(_fetch_tags, 24)
+        tags = ((res or {}).get('data') or {}).get('tags') or []
+        allow_adult = control.getBool('search.adult')
+        out = []
+        for t in tags:
+            if not isinstance(t, dict) or not t.get('name'):
+                continue
+            if t.get('isAdult') and not allow_adult:
+                continue
+            cat = str(t.get('category') or '').strip()
+            out.append({
+                'key': str(t['name']),
+                'name': f"{t['name']} ({cat})" if cat else str(t['name']),
+                'count': 0,
+            })
+        return sorted(out, key=lambda x: x['name'].lower())
+
+    def get_discover_by_source(self, slug, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime by AniList MediaSource enum (ORIGINAL, MANGA, LIGHT_NOVEL, etc.)."""
+        from resources.lib.ui import discover_catalog
+        spec = discover_catalog.SOURCES_BY_SLUG.get(str(slug or '').lower())
+        if not spec:
+            return []
+        variables = {
+            'page': int(page),
+            'perpage': self.perpage,
+            'type': 'ANIME',
+            'source_in': [spec[3]],
+            'sort': discover_catalog.normalize_anilist_sort(sort),
+        }
+        if format:
+            variables['format'] = self._coerce_anilist_media_format(format)
+        base_url = prefix or f"discover_source/{slug}"
+        return self._browse_discover_variables(variables, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_discover_by_origin(self, country_code, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime by CountryCode (JP, CN, KR) via AniList GraphQL."""
+        from resources.lib.ui import discover_catalog
+        code = str(country_code or '').strip().upper()
+        if code not in discover_catalog.ORIGINS_BY_CODE:
+            return []
+        variables = {
+            'page': int(page),
+            'perpage': self.perpage,
+            'type': 'ANIME',
+            'countryOfOrigin': code,
+            'sort': discover_catalog.normalize_anilist_sort(sort),
+        }
+        if format:
+            variables['format'] = self._coerce_anilist_media_format(format)
+        base_url = prefix or f"discover_origin/{code}"
+        return self._browse_discover_variables(variables, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_studios_list(self, page=1, query=None):
+        """Return (studios, has_next) from AniList Page.studios sorted by favourites."""
+        def _fetch_studios(p, q):
+            gql = '''
+            query ($page: Int, $perpage: Int, $search: String) {
+                Page(page: $page, perPage: $perpage) {
+                    pageInfo { hasNextPage }
+                    studios(sort: FAVOURITES_DESC, search: $search) {
+                        id
+                        name
+                        isAnimationStudio
+                        favourites
+                    }
+                }
+            }
+            '''
+            variables = {'page': int(p), 'perpage': 30}
+            if q:
+                variables['search'] = str(q).strip()
+            resp = client.post(self._BASE_URL, json_data={'query': gql, 'variables': variables})
+            if not resp or not getattr(resp, 'text', ''):
+                return None
+            try:
+                return resp.json()
+            except Exception:
+                return None
+
+        res = database.get(_fetch_studios, 24, int(page), query or '')
+        page_data = ((res or {}).get('data') or {}).get('Page') or {}
+        raw_studios = page_data.get('studios') or []
+        studios = []
+        for s in raw_studios:
+            if not isinstance(s, dict) or not s.get('id'):
+                continue
+            if not query and s.get('isAnimationStudio') is False:
+                continue
+            studios.append({
+                'id': str(s['id']),
+                'name': str(s.get('name') or f"Studio #{s['id']}"),
+                'favorites': int(s.get('favourites') or 0),
+                'count': 0,
+            })
+        has_next = bool((page_data.get('pageInfo') or {}).get('hasNextPage'))
+        return studios, has_next
+
+    def get_by_studio(self, studio_id, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime produced by an AniList Studio ID."""
+        from resources.lib.ui import discover_catalog
+        al_sort = discover_catalog.normalize_anilist_sort(sort)
+
+        def _fetch_studio_media(sid, p, pp, sort_list):
+            gql = '''
+            query ($id: Int, $page: Int, $perpage: Int, $sort: [MediaSort]) {
+                Studio(id: $id) {
+                    name
+                    media(page: $page, perPage: $perpage, sort: $sort, isMain: true) {
+                        pageInfo { hasNextPage }
+                        ANIME: nodes {
+                            id
+                            idMal
+                            type
+                            isAdult
+                            title { romaji english }
+                            coverImage { extraLarge }
+                            bannerImage
+                            startDate { year month day }
+                            description
+                            synonyms
+                            format
+                            episodes
+                            status
+                            genres
+                            duration
+                            countryOfOrigin
+                            averageScore
+                            trailer { id site }
+                            studios { edges { isMain node { name } } }
+                        }
+                    }
+                }
+            }
+            '''
+            resp = client.post(
+                self._BASE_URL,
+                json_data={'query': gql, 'variables': {'id': int(sid), 'page': int(p), 'perpage': int(pp), 'sort': sort_list}},
+            )
+            if not resp or not getattr(resp, 'text', ''):
+                return None
+            try:
+                return resp.json()
+            except Exception:
+                return None
+
+        try:
+            sid_int = int(studio_id)
+        except (TypeError, ValueError):
+            return []
+        res = database.get(_fetch_studio_media, 24, sid_int, int(page), self.perpage, al_sort)
+        media_block = (((res or {}).get('data') or {}).get('Studio') or {}).get('media')
+        if not isinstance(media_block, dict) or not media_block.get('ANIME'):
+            return []
+        allow_adult = control.getBool('search.adult')
+        filtered = []
+        for anime in media_block['ANIME']:
+            if not isinstance(anime, dict):
+                continue
+            if anime.get('type') and anime.get('type') != 'ANIME':
+                continue
+            if anime.get('isAdult') and not allow_adult:
+                continue
+            if format and anime.get('format') != format:
+                continue
+            _apply_mal_picture_to_anime(anime)
+            filtered.append(anime)
+        block_clean = {'pageInfo': media_block.get('pageInfo') or {}, 'ANIME': filtered}
+        base_url = prefix or f"discover_studio/{studio_id}"
+        return self.process_anilist_view(block_clean, base_url, int(page), filter_text=filter_text)
+
+    def get_weekly_schedule(self, day, page=1, prefix=None):
+        """Browse weekly broadcast schedule (bridged via KansoBrowser / Tenrai)."""
+        from resources.lib.KansoBrowser import KansoBrowser
+        return KansoBrowser().get_weekly_schedule(day, page=page, prefix=prefix)
+
+    def get_community_recommendations(self, page=1, prefix=None):
+        """Browse top community recommendations via AniList Page.recommendations."""
+        def _fetch_recs(p, pp):
+            gql = '''
+            query ($page: Int, $perpage: Int) {
+                Page(page: $page, perPage: $perpage) {
+                    pageInfo { hasNextPage }
+                    recommendations(sort: RATING_DESC) {
+                        rating
+                        mediaRecommendation {
+                            id
+                            idMal
+                            type
+                            isAdult
+                            title { romaji english }
+                            coverImage { extraLarge }
+                            bannerImage
+                            startDate { year month day }
+                            description
+                            synonyms
+                            format
+                            episodes
+                            status
+                            genres
+                            duration
+                            countryOfOrigin
+                            averageScore
+                            trailer { id site }
+                            studios { edges { isMain node { name } } }
+                        }
+                    }
+                }
+            }
+            '''
+            resp = client.post(self._BASE_URL, json_data={'query': gql, 'variables': {'page': int(p), 'perpage': int(pp)}})
+            if not resp or not getattr(resp, 'text', ''):
+                return None
+            try:
+                return resp.json()
+            except Exception:
+                return None
+
+        res = database.get(_fetch_recs, 6, int(page), self.perpage)
+        page_data = ((res or {}).get('data') or {}).get('Page') or {}
+        recs = page_data.get('recommendations') or []
+        allow_adult = control.getBool('search.adult')
+        seen = set()
+        animes = []
+        for r in recs:
+            m = (r or {}).get('mediaRecommendation')
+            if not isinstance(m, dict) or not m.get('idMal'):
+                continue
+            if m.get('type') and m.get('type') != 'ANIME':
+                continue
+            if m.get('isAdult') and not allow_adult:
+                continue
+            mid = m['idMal']
+            if mid in seen:
+                continue
+            seen.add(mid)
+            _apply_mal_picture_to_anime(m)
+            animes.append(m)
+        block = {'pageInfo': page_data.get('pageInfo') or {}, 'ANIME': animes}
+        base_url = prefix or 'discover_community_recs'
+        return self.process_anilist_view(block, base_url, int(page))
+
+    def get_random_anime(self):
+        """Pick a random high-rated anime from AniList."""
+        rand_page = random.randint(1, 40)
+        variables = {
+            'page': rand_page,
+            'perpage': 10,
+            'type': 'ANIME',
+            'sort': ['SCORE_DESC', 'POPULARITY_DESC'],
+        }
+        if not control.getBool('search.adult'):
+            variables['isAdult'] = False
+        res = self.get_discover_res(variables)
+        animes = [a for a in ((res or {}).get('ANIME') or []) if isinstance(a, dict) and a.get('idMal')]
+        if not animes:
+            return None
+        pick = random.choice(animes)
+        mal_id = int(pick['idMal'])
+        self.process_res(pick)
+        titles = pick.get('title') or {}
+        title = titles.get(self.title_lang) or titles.get('romaji') or titles.get('english') or f"Anime #{mal_id}"
+        return {
+            'mal_id': mal_id,
+            'title': title,
+            'episodes': pick.get('episodes'),
+            'type': pick.get('format') or '',
+        }
+
 
 BrowserBase.attach_genre_methods(AniListBrowser, _ANILIST_GENRE_PRESETS)

@@ -144,6 +144,7 @@ _CATEGORY_ROWS = (
     (30002, 'airing_last_season', 'airing_anime.png'),
     (30003, 'airing_this_season', 'airing_anime.png'),
     (30004, 'airing_next_season', 'airing_anime.png'),
+    (30496, 'browse_year_season', 'airing_anime_calendar.png'),
     (30012, 'trending', 'trending.png'),
     (30013, 'popular', 'popular.png'),
     (30014, 'voted', 'voted.png'),
@@ -259,6 +260,7 @@ def _main_menu():
         (control.lang(30002), "airing_last_season", 'airing_anime.png', {}),
         (control.lang(30003), "airing_this_season", 'airing_anime.png', {}),
         (control.lang(30004), "airing_next_season", 'airing_anime.png', {}),
+        (control.lang(30496), "browse_year_season", 'airing_anime_calendar.png', {}),
         (control.lang(30005), "movies", 'movies.png', {}),
         (control.lang(30006), "tv_shows", 'tv_shows.png', {}),
         (control.lang(30007), "tv_shorts", 'tv_shorts.png', {}),
@@ -266,6 +268,7 @@ def _main_menu():
         (control.lang(30009), "ovas", 'ovas.png', {}),
         (control.lang(30010), "onas", 'onas.png', {}),
         (control.lang(30011), "music", 'music.png', {}),
+        (control.lang(30497), "discover", 'trending.png', {}),
         (control.lang(30012), "trending", 'trending.png', {}),
         (control.lang(30013), "popular", 'popular.png', {}),
         (control.lang(30014), "voted", 'voted.png', {}),
@@ -278,11 +281,11 @@ def _main_menu():
 
 
 def _search_menu():
-    kinds = ('anime', 'movie', 'tv_show', 'tv_short', 'special', 'ova', 'ona', 'music')
-    lids = range(30060, 30068)
-    items = [(control.lang(lid), 'search_history_%s' % k, 'search.png', {}) for lid, k in zip(lids, kinds)]
-    items.append((control.lang(30597), 'browse_year_season', 'genres_&_tags.png', {}))
-    return items
+    return [
+        (control.lang(30060), 'search_history_anime', 'search.png', {}),
+        (control.lang(30494), 'search_history_movie', 'search.png', {}),
+        (control.lang(30495), 'search_history_tv_show', 'search.png', {}),
+    ]
 
 
 def _tools_menu():
@@ -1165,6 +1168,7 @@ from resources.lib.ui import router as _router_mod  # noqa: E402
 
 _LAZY_SUBMODULES = (
     'resources.lib.routes.cloud',
+    'resources.lib.routes.discover',
     'resources.lib.routes.history',
     'resources.lib.routes.playback',
     'resources.lib.routes.search',
@@ -1175,6 +1179,7 @@ _LAZY_SUBMODULES = (
 if not _router_mod.is_lazy_dispatch():
     from resources.lib.routes.cloud import *  # noqa: F401,F403,E402
     from resources.lib.routes.cloud import _draw_cloud_directory, add_my_cloud  # noqa: F401,E402
+    from resources.lib.routes.discover import *  # noqa: F401,F403,E402
     from resources.lib.routes.history import *  # noqa: F401,F403,E402
     from resources.lib.routes.history import add_last_watched, add_watch_history  # noqa: F401,E402
     from resources.lib.routes.playback import *  # noqa: F401,F403,E402

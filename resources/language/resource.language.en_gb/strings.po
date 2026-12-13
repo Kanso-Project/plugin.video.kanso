@@ -3547,3 +3547,131 @@ msgctxt "#30624"
 msgid "Display the View Embeds filter button in Source Select to show only web embed and direct stream sources (Default: Enabled)."
 msgstr ""
 
+msgctxt "#30494"
+msgid "Search Movies"
+msgstr ""
+
+msgctxt "#30495"
+msgid "Search TV"
+msgstr ""
+
+msgctxt "#30496"
+msgid "By Year & Season"
+msgstr ""
+
+msgctxt "#30497"
+msgid "Discover"
+msgstr ""
+
+msgctxt "#30779"
+msgid "Live Pulse & Airing"
+msgstr ""
+
+msgctxt "#30780"
+msgid "Curated Collections"
+msgstr ""
+
+msgctxt "#30781"
+msgid "Browse By..."
+msgstr ""
+
+msgctxt "#30782"
+msgid "Top Currently Airing"
+msgstr ""
+
+msgctxt "#30783"
+msgid "Upcoming & Most Anticipated"
+msgstr ""
+
+msgctxt "#30784"
+msgid "Fastest Growing (7 Days)"
+msgstr ""
+
+msgctxt "#30785"
+msgid "Rising Scores (30 Days)"
+msgstr ""
+
+msgctxt "#30786"
+msgid "Recently Aired Episodes"
+msgstr ""
+
+msgctxt "#30787"
+msgid "Weekly Broadcast Schedule"
+msgstr ""
+
+msgctxt "#30811"
+msgid "Completed Classics (8.0+)"
+msgstr ""
+
+msgctxt "#30812"
+msgid "Hidden Gems"
+msgstr ""
+
+msgctxt "#30813"
+msgid "Short & Sweet (1-Cour)"
+msgstr ""
+
+msgctxt "#30814"
+msgid "Award Winning"
+msgstr ""
+
+msgctxt "#30815"
+msgid "English Dubbed"
+msgstr ""
+
+msgctxt "#30816"
+msgid "Top Rated Episodes"
+msgstr ""
+
+msgctxt "#30817"
+msgid "Community Recommendations"
+msgstr ""
+
+msgctxt "#30818"
+msgid "Surprise Me (Random Anime)"
+msgstr ""
+
+msgctxt "#30819"
+msgid "By Studio"
+msgstr ""
+
+msgctxt "#30820"
+msgid "By Demographic"
+msgstr ""
+
+msgctxt "#30948"
+msgid "By Theme & Sub-Genre"
+msgstr ""
+
+msgctxt "#30949"
+msgid "By Source Material"
+msgstr ""
+
+msgctxt "#30950"
+msgid "By Country & Origin"
+msgstr ""
+
+msgctxt "#30951"
+msgid "Browse All Themes"
+msgstr ""
+
+msgctxt "#30952"
+msgid "Search Studio"
+msgstr ""
+
+msgctxt "#30953"
+msgid "Opening & Ending Themes"
+msgstr ""
+
+msgctxt "#30954"
+msgid "Classic / Pre-1980"
+msgstr ""
+
+msgctxt "#30955"
+msgid "Decades"
+msgstr ""
+
+msgctxt "#30956"
+msgid "Recent Years"
+msgstr ""
+

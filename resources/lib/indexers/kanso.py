@@ -118,31 +118,18 @@ class KansoAPI:
         anidb_id = self.get_anidb_id(mal_id)
         if not anidb_id:
             return []
-        # Rate limit: ensure at least 4 seconds between requests
-        last_request = control.getInt('anidb_last_request')
-        now = int(time.time())
-        if last_request > 0:
-            elapsed = now - last_request
-            if elapsed < 4:
-                if control.monitor.waitForAbort(4 - elapsed):
-                    return []
-        if control.abort_requested():
-            return []
-        params = {
-            'request': 'anime',
-            'client': self.anidbClientName,
-            'clientver': 1,
-            'protover': 1,
-            'aid': anidb_id
-        }
-        response = client.get(self.anidbBaseUrl, params=params)
-        control.setInt('anidb_last_request', int(time.time()))
+        from resources.lib.indexers.anidb import ANIDBAPI
+        response = ANIDBAPI().get_anime(anidb_id, max_wait=8)
         episodes = []
         if response:
             import xml.etree.ElementTree as ET
-            root = ET.fromstring(response.text)
+            try:
+                root = ET.fromstring(response.text)
+            except ET.ParseError:
+                return []
             for ep in root.findall('.//episode'):
-                epno_text = ep.find('epno').text
+                epno_elem = ep.find('epno')
+                epno_text = epno_elem.text if epno_elem is not None else None
                 if epno_text is None:
                     continue
                 try:
@@ -158,6 +145,7 @@ class KansoAPI:
                 else:
                     rating_val = None
                     votes_val = None
+                length_elem = ep.find('length')
                 episodes.append({
                     'type': 'episode',
                     'episode': episode_num,
@@ -167,6 +155,7 @@ class KansoAPI:
                     'summary': ep.find('summary').text if ep.find('summary') is not None else '',
                     'rating': rating_val,
                     'votes': votes_val,
+                    'length': length_elem.text if length_elem is not None else None,
                 })
         return episodes
 
@@ -265,7 +254,11 @@ class KansoAPI:
         return res_data
 
     def parse_episode_view(self, res, mal_id, season, poster, fanart, clearart, clearlogo, eps_watched, update_time, tvshowtitle, dub_data, filler_data, episodes=None, meta_cache=None):
-        episode_num = str(res.get('episode', res.get('mal_id')))
+        from resources.lib.ui import discover_catalog
+        raw_ep_num = res.get('episode', res.get('mal_id'))
+        if raw_ep_num is None and isinstance(res.get('attributes'), dict):
+            raw_ep_num = res['attributes'].get('number')
+        episode_num = str(raw_ep_num)
         # Use cached meta lists
         anidb_meta_list = meta_cache.get('anidb') if meta_cache else None
         simkl_meta_list = meta_cache.get('simkl') if meta_cache else None
@@ -307,6 +300,12 @@ class KansoAPI:
 
         kodi_meta = database.loads(database.get_show(mal_id)['kodi_meta'])
         episode = res.get('mal_id', res.get('episode'))
+        if episode is None and isinstance(res.get('attributes'), dict):
+            episode = res['attributes'].get('number')
+        try:
+            episode = int(episode)
+        except (TypeError, ValueError):
+            return None
         url = f"{mal_id}/{episode}"
 
         # Check if should hide unaired episodes - use fallback logic across sources
@@ -333,9 +332,11 @@ class KansoAPI:
             or f"Episode {episode}"
         )
         # Fallback logic for image (AniDB does not provide images)
+        jikan_img = ((jikan_meta.get('images') or {}).get('jpg') or {}).get('image_url') if jikan_meta else None
         image = (
             (self.simklImagePath % simkl_meta['img'] if simkl_meta and simkl_meta.get('img') else None)
             or (anizip_meta['image'] if anizip_meta and anizip_meta.get('image') else None)
+            or jikan_img
             or (kitsu_meta['attributes']['thumbnail']['original'] if kitsu_meta and kitsu_meta.get('attributes') and kitsu_meta['attributes'].get('thumbnail') and kitsu_meta['attributes']['thumbnail'].get('original') else None)
             or poster
         )
@@ -370,18 +371,40 @@ class KansoAPI:
         if eps_watched and int(eps_watched) >= episode:
             info['playcount'] = 1
 
-        # Fallback logic for rating
+        # Fallback logic for rating (0-10 normalized scale)
         rating = control.safe_call(float, anidb_meta.get('rating')) if anidb_meta and anidb_meta.get('rating') else None
+        votes = control.safe_call(int, anidb_meta.get('votes')) if anidb_meta and anidb_meta.get('votes') else None
         if rating is None and simkl_meta and simkl_meta.get('rating'):
             rating = control.safe_call(float, simkl_meta['rating'])
         if rating is None and jikan_meta and jikan_meta.get('score'):
-            rating = control.safe_call(float, jikan_meta['score'])
+            rating = discover_catalog.scale_tenrai_episode_score(jikan_meta.get('score'))
+            if votes is None and jikan_meta.get('votes'):
+                votes = control.safe_call(int, jikan_meta.get('votes'))
         if rating is None and anizip_meta and anizip_meta.get('rating'):
             rating = control.safe_call(float, anizip_meta['rating'])
         if rating is None and kitsu_meta and kitsu_meta.get('attributes') and kitsu_meta['attributes'].get('rating'):
             rating = control.safe_call(float, kitsu_meta['attributes']['rating'])
         if rating is not None:
-            info['rating'] = {'score': rating}
+            rating_dict = {'score': rating}
+            if votes:
+                rating_dict['votes'] = votes
+            info['rating'] = rating_dict
+
+        # Fallback logic for duration (Kodi expects seconds)
+        dur_sec = None
+        if jikan_meta and jikan_meta.get('duration'):
+            dur_sec = control.safe_call(int, jikan_meta.get('duration'))
+        if not dur_sec and anizip_meta and (anizip_meta.get('runtime') or anizip_meta.get('length')):
+            rt_min = control.safe_call(int, anizip_meta.get('runtime') or anizip_meta.get('length'))
+            dur_sec = (rt_min * 60) if rt_min and rt_min > 0 else None
+        if not dur_sec and kitsu_meta and kitsu_meta.get('attributes') and kitsu_meta['attributes'].get('length'):
+            kl_min = control.safe_call(int, kitsu_meta['attributes'].get('length'))
+            dur_sec = (kl_min * 60) if kl_min and kl_min > 0 else None
+        if not dur_sec and anidb_meta and anidb_meta.get('length'):
+            al_min = control.safe_call(int, anidb_meta.get('length'))
+            dur_sec = (al_min * 60) if al_min and al_min > 0 else None
+        if dur_sec and dur_sec > 0:
+            info['duration'] = dur_sec
 
         # Fallback logic for aired date
         aired = control.safe_call(lambda: anidb_meta.get('airdate')[:10]) if anidb_meta and anidb_meta.get('airdate') else None
@@ -389,14 +412,19 @@ class KansoAPI:
             aired = simkl_meta['date'][:10]
         if not aired and jikan_meta and jikan_meta.get('aired'):
             aired = jikan_meta['aired'][:10]
-        if not aired and anizip_meta and anizip_meta.get('airDate'):
-            aired = anizip_meta['airDate'][:10]
+        if not aired and anizip_meta and (anizip_meta.get('airDate') or anizip_meta.get('airDateUtc')):
+            aired = (anizip_meta.get('airDate') or anizip_meta.get('airDateUtc'))[:10]
         if not aired and kitsu_meta and kitsu_meta.get('attributes') and kitsu_meta['attributes'].get('airdate'):
             aired = kitsu_meta['attributes']['airdate']
         if aired:
             info['aired'] = aired
 
         filler = indexers.lookup_filler_tag(filler_data, episode)
+        if not filler and jikan_meta:
+            if jikan_meta.get('recap'):
+                filler = 'Recap'
+            elif jikan_meta.get('filler'):
+                filler = 'Filler'
 
         parsed = indexers.update_database(mal_id, update_time, res, url, image, info, season, episode, episodes, title, fanart, poster, clearart, clearlogo, dub_data, filler)
         return parsed
@@ -469,8 +497,15 @@ class KansoAPI:
 
         control.log(f"Episode metadata fetched - AniDB: {len(meta_cache.get('anidb', []))}, SIMKL: {len(meta_cache.get('simkl', []))}, Jikan: {len(meta_cache.get('jikan', []))}, AniZip: {len(meta_cache.get('anizip', []))}, Kitsu: {len(meta_cache.get('kitsu', []))}")
 
-        # Use AniDB as base, fallback to Simkl, then Jikan
-        base_ep_list = meta_cache.get('anidb') or meta_cache.get('simkl') or meta_cache.get('jikan', [])
+        # Use AniDB as base, fallback to Simkl, Jikan, AniZip, then Kitsu
+        base_ep_list = (
+            meta_cache.get('anidb')
+            or meta_cache.get('simkl')
+            or meta_cache.get('jikan')
+            or meta_cache.get('anizip')
+            or meta_cache.get('kitsu')
+            or []
+        )
 
         if not base_ep_list:
             control.log(f"No episode metadata found for MAL ID: {mal_id}")
