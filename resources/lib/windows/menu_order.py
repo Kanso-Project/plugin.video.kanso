@@ -16,7 +16,7 @@ WATCHLIST_MENU_IDS = (
     'watchlist_simkl',
 )
 
-# All 27 Home screen items with default order, string label ID, default enabled state, and icon
+# All 29 Home screen items with default order, string label ID, default enabled state, and icon
 DEFAULT_MENU_ITEMS = [
     ('watchlist_anilist', 30490, True, 'anilist.png'),
     ('watchlist_kitsu', 30491, True, 'kitsu.png'),
@@ -30,6 +30,7 @@ DEFAULT_MENU_ITEMS = [
     ('airing_last_season', 30002, True, 'airing_anime.png'),
     ('airing_this_season', 30003, True, 'airing_anime.png'),
     ('airing_next_season', 30004, True, 'airing_anime.png'),
+    ('browse_year_season', 30496, True, 'airing_anime_calendar.png'),
     ('movies', 30005, False, 'movies.png'),
     ('tv_shows', 30006, False, 'tv_shows.png'),
     ('tv_shorts', 30007, False, 'tv_shorts.png'),
@@ -37,6 +38,7 @@ DEFAULT_MENU_ITEMS = [
     ('ovas', 30009, False, 'ovas.png'),
     ('onas', 30010, False, 'onas.png'),
     ('music', 30011, False, 'music.png'),
+    ('discover', 30497, True, 'trending.png'),
     ('trending', 30012, True, 'trending.png'),
     ('popular', 30013, True, 'popular.png'),
     ('voted', 30014, True, 'voted.png'),
@@ -63,7 +65,7 @@ CATEGORIES = (
     ('music', 30414, '_music'),      # Music Videos
 )
 
-# Sub-category main menu stems (13 items)
+# Sub-category main menu stems (14 items)
 _SUBCAT_MAINMENU_ITEMS = (
     ('last_watched', 30000, True, 'currently_watching.png'),
     ('watch_history', 30068, True, 'watch_history.png'),
@@ -71,6 +73,7 @@ _SUBCAT_MAINMENU_ITEMS = (
     ('airing_last_season', 30002, True, 'airing_anime.png'),
     ('airing_this_season', 30003, True, 'airing_anime.png'),
     ('airing_next_season', 30004, True, 'airing_anime.png'),
+    ('browse_year_season', 30496, True, 'airing_anime_calendar.png'),
     ('trending', 30012, True, 'trending.png'),
     ('popular', 30013, True, 'popular.png'),
     ('voted', 30014, True, 'voted.png'),

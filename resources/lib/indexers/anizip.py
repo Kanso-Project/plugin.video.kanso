@@ -54,7 +54,13 @@ class ANIZIPAPI:
 
         info['rating'] = control.safe_call(lambda: {'score': float(res['rating'])})
 
-        info['aired'] = control.safe_call(lambda: res['airDate'][:10])
+        raw_air = res.get('airDate') or res.get('airDateUtc')
+        info['aired'] = control.safe_call(lambda: raw_air[:10]) if raw_air else None
+
+        runtime_min = res.get('runtime') or res.get('length')
+        dur_min = control.safe_call(lambda: int(runtime_min)) if runtime_min else None
+        if dur_min and dur_min > 0:
+            info['duration'] = dur_min * 60
 
         filler = indexers.lookup_filler_tag(filler_data, episode)
 

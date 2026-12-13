@@ -865,6 +865,317 @@ class MalBrowser(BrowserBase):
 
         return selected_genres_mal, selected_genres_anilist, selected_tags
 
+    # ── Meta API Discovery & Live Year/Season Browsing ─────────────────────
+
+    def _browse_discover_url(self, url, params, page, base_url, cache_hours=12, filter_text=None):
+        res = database.get(self.get_base_res, cache_hours, url, params)
+        if not res or not isinstance(res, dict) or not res.get('data'):
+            return []
+
+        def peek_page(p):
+            p_params = dict(params)
+            p_params['page'] = p
+            cached = database.peek(self.get_base_res, cache_hours, url, p_params)
+            if cached and cached.get('data'):
+                get_meta.collect_meta(cached['data'])
+                mapfunc = partial(self.base_mal_view, completed=self.open_completed())
+                return [x for x in map(mapfunc, cached['data']) if x]
+            return None
+
+        return self.process_mal_view(res, base_url, int(page), peek_fn=peek_page, filter_text=filter_text)
+
+    def get_seasons_catalog(self):
+        """Return list of {'year': int, 'seasons': [...]} from Tenrai /seasons."""
+        res = database.get(self.get_base_res, 24, f"{self._BASE_URL}/seasons")
+        if not isinstance(res, dict) or not res.get('data'):
+            return []
+        catalog = []
+        for entry in res.get('data') or []:
+            if isinstance(entry, dict) and entry.get('year'):
+                try:
+                    yr = int(entry['year'])
+                except (TypeError, ValueError):
+                    continue
+                seasons = [str(s).lower() for s in (entry.get('seasons') or []) if s]
+                catalog.append({'year': yr, 'seasons': seasons})
+        return sorted(catalog, key=lambda r: r['year'], reverse=True)
+
+    def get_year_season_browse(self, year, season='ALL', page=1, format=None, sort='popular', prefix=None, filter_text=None):
+        """Browse anime by release year and optional season via Tenrai /anime."""
+        from resources.lib.ui import discover_catalog
+        order_by, sort_dir = discover_catalog.normalize_mal_sort(sort)
+        params = {
+            'page': int(page),
+            'limit': self.perpage,
+            'order_by': order_by,
+            'sort': sort_dir,
+            **self.content_filter,
+        }
+        season_clean = str(season or 'ALL').strip().lower()
+        if season_clean and season_clean != 'all':
+            params['season'] = season_clean
+            params['season_year'] = int(year)
+        else:
+            params['year'] = int(year)
+        if format:
+            params['type'] = format
+        base_url = prefix or f"browse_year/{int(year)}/{str(season or 'ALL').upper()}"
+        return self._browse_discover_url(f"{self._BASE_URL}/anime", params, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_discover_collection(self, slug, page=1, format=None, prefix=None, filter_text=None):
+        """Browse Live Pulse & Curated Collection presets via Tenrai."""
+        params = {
+            'page': int(page),
+            'limit': self.perpage,
+            **self.content_filter,
+        }
+        if format:
+            params['type'] = format
+        url = f"{self._BASE_URL}/anime"
+        cache_hours = 12
+        if slug == 'airing_top':
+            url = f"{self._BASE_URL}/top/anime"
+            params['filter'] = 'airing'
+            cache_hours = 6
+        elif slug == 'upcoming':
+            url = f"{self._BASE_URL}/top/anime"
+            params['filter'] = 'upcoming'
+            cache_hours = 12
+        elif slug == 'growing':
+            params.update({'order_by': 'members_gained_7d', 'sort': 'desc'})
+            cache_hours = 6
+        elif slug == 'rising':
+            params.update({'order_by': 'score_change_30d', 'sort': 'desc', 'min_members': 5000})
+            cache_hours = 6
+        elif slug == 'completed_classics':
+            params.update({'status': 'complete', 'min_score': 8, 'order_by': 'score', 'sort': 'desc'})
+            cache_hours = 24
+        elif slug == 'hidden_gems':
+            params.update({'min_score': 7.8, 'max_members': 150000, 'min_members': 5000, 'order_by': 'score', 'sort': 'desc'})
+            cache_hours = 24
+        elif slug == 'short_binge':
+            params.update({'status': 'complete', 'max_episodes': 13, 'min_episodes': 4, 'min_score': 7.5, 'order_by': 'score', 'sort': 'desc'})
+            cache_hours = 24
+        elif slug == 'award_winning':
+            params.update({'genres': '46', 'order_by': 'score', 'sort': 'desc'})
+            cache_hours = 24
+        elif slug == 'english_dub':
+            params.update({'voice_language': 'English', 'order_by': 'popularity', 'sort': 'asc'})
+            cache_hours = 24
+        else:
+            return []
+        base_url = prefix or f"discover_collection/{slug}"
+        return self._browse_discover_url(url, params, page, base_url, cache_hours=cache_hours, filter_text=filter_text)
+
+    def get_discover_by_demographic(self, slug, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime by MAL demographic ID (Shounen/Seinen/Shoujo/Josei/Kids)."""
+        from resources.lib.ui import discover_catalog
+        spec = discover_catalog.DEMOGRAPHICS_BY_SLUG.get(str(slug or '').lower())
+        if not spec:
+            return []
+        order_by, sort_dir = discover_catalog.normalize_mal_sort(sort)
+        params = {
+            'page': int(page),
+            'limit': self.perpage,
+            'genres': spec[2],
+            'order_by': order_by,
+            'sort': sort_dir,
+            **self.content_filter,
+        }
+        if format:
+            params['type'] = format
+        base_url = prefix or f"discover_demographic/{slug}"
+        return self._browse_discover_url(f"{self._BASE_URL}/anime", params, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_discover_by_theme(self, theme_key, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime by curated theme slug or numeric MAL theme ID."""
+        from resources.lib.ui import discover_catalog
+        key_str = str(theme_key or '').strip()
+        spec = discover_catalog.THEMES_BY_SLUG.get(key_str.lower())
+        mal_genre_id = spec[2] if spec else (key_str if key_str.isdigit() else '')
+        if not mal_genre_id:
+            return []
+        order_by, sort_dir = discover_catalog.normalize_mal_sort(sort)
+        params = {
+            'page': int(page),
+            'limit': self.perpage,
+            'genres': mal_genre_id,
+            'order_by': order_by,
+            'sort': sort_dir,
+            **self.content_filter,
+        }
+        if format:
+            params['type'] = format
+        base_url = prefix or f"discover_theme/{key_str}"
+        return self._browse_discover_url(f"{self._BASE_URL}/anime", params, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_all_themes(self):
+        """Return full Tenrai theme catalog [{'key': str, 'name': str, 'count': int}]."""
+        res = database.get(self.get_base_res, 24, f"{self._BASE_URL}/genres/anime", {'filter': 'themes'})
+        if not isinstance(res, dict) or not res.get('data'):
+            return []
+        themes = []
+        for entry in res.get('data') or []:
+            if isinstance(entry, dict) and entry.get('mal_id') and entry.get('name'):
+                themes.append({
+                    'key': str(entry['mal_id']),
+                    'name': str(entry['name']),
+                    'count': int(entry.get('count') or 0),
+                })
+        return sorted(themes, key=lambda t: (-t['count'], t['name'].lower()))
+
+    def get_discover_by_source(self, slug, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime by source material (Original, Manga, Light Novel, etc.)."""
+        from resources.lib.ui import discover_catalog
+        spec = discover_catalog.SOURCES_BY_SLUG.get(str(slug or '').lower())
+        if not spec:
+            return []
+        order_by, sort_dir = discover_catalog.normalize_mal_sort(sort)
+        params = {
+            'page': int(page),
+            'limit': self.perpage,
+            'source': spec[2],
+            'order_by': order_by,
+            'sort': sort_dir,
+            **self.content_filter,
+        }
+        if format:
+            params['type'] = format
+        base_url = prefix or f"discover_source/{slug}"
+        return self._browse_discover_url(f"{self._BASE_URL}/anime", params, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_discover_by_origin(self, country_code, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime by Country / Origin (JP/CN/KR) via AniList GraphQL bridge."""
+        from resources.lib.AniListBrowser import AniListBrowser
+        from resources.lib.ui import discover_catalog
+        al_fmt = discover_catalog.resolve_api_format(format, is_anilist=True) if format else None
+        return AniListBrowser().get_discover_by_origin(
+            country_code, page=page, format=al_fmt, sort=sort, prefix=prefix, filter_text=filter_text
+        )
+
+    def get_studios_list(self, page=1, query=None):
+        """Return (studios, has_next) from Tenrai /producers ordered by favorites."""
+        params = {'page': int(page), 'limit': 25, 'order_by': 'favorites', 'sort': 'desc'}
+        if query:
+            params['q'] = str(query).strip()
+        res = database.get(self.get_base_res, 24, f"{self._BASE_URL}/producers", params)
+        if not isinstance(res, dict) or not res.get('data'):
+            return [], False
+        studios = []
+        for entry in res.get('data') or []:
+            if not isinstance(entry, dict) or not entry.get('mal_id'):
+                continue
+            titles = entry.get('titles') or []
+            name = ''
+            for t in titles:
+                if isinstance(t, dict) and t.get('type') == 'Default' and t.get('title'):
+                    name = t['title']
+                    break
+            if not name and titles and isinstance(titles[0], dict):
+                name = titles[0].get('title') or ''
+            if not name:
+                name = entry.get('name') or f"Studio #{entry['mal_id']}"
+            studios.append({
+                'id': str(entry['mal_id']),
+                'name': str(name),
+                'favorites': int(entry.get('favorites') or 0),
+                'count': int(entry.get('count') or 0),
+            })
+        has_next = bool((res.get('pagination') or {}).get('has_next_page'))
+        return studios, has_next
+
+    def get_by_studio(self, studio_id, page=1, format=None, sort='score', prefix=None, filter_text=None):
+        """Browse anime produced by a MAL studio/producer ID."""
+        from resources.lib.ui import discover_catalog
+        order_by, sort_dir = discover_catalog.normalize_mal_sort(sort)
+        params = {
+            'page': int(page),
+            'limit': self.perpage,
+            'producers': str(studio_id),
+            'order_by': order_by,
+            'sort': sort_dir,
+            **self.content_filter,
+        }
+        if format:
+            params['type'] = format
+        base_url = prefix or f"discover_studio/{studio_id}"
+        return self._browse_discover_url(f"{self._BASE_URL}/anime", params, page, base_url, cache_hours=24, filter_text=filter_text)
+
+    def get_weekly_schedule(self, day, page=1, prefix=None):
+        """Browse anime airing on a specific weekday via Tenrai /schedules."""
+        params = {
+            'filter': str(day or 'monday').lower(),
+            'page': int(page),
+            'limit': self.perpage,
+            **self.content_filter,
+        }
+        base_url = prefix or f"discover_schedule/{str(day or 'monday').lower()}"
+        return self._browse_discover_url(f"{self._BASE_URL}/schedules", params, page, base_url, cache_hours=6)
+
+    def get_community_recommendations(self, page=1, prefix=None):
+        """Browse recent community-submitted anime recommendations via Tenrai."""
+        params = {'page': int(page)}
+        res = database.get(self.get_base_res, 6, f"{self._BASE_URL}/recommendations/anime", params)
+        if not isinstance(res, dict) or not res.get('data'):
+            return []
+        seen_ids = set()
+        normalized = []
+        for rec in res.get('data') or []:
+            if not isinstance(rec, dict):
+                continue
+            note = str(rec.get('content') or '').strip()
+            for entry in rec.get('entry') or []:
+                if not isinstance(entry, dict) or not entry.get('mal_id'):
+                    continue
+                mid = entry['mal_id']
+                if mid in seen_ids:
+                    continue
+                seen_ids.add(mid)
+                imgs = entry.get('images') or {}
+                webp = imgs.get('webp') or imgs.get('jpg') or {}
+                large_img = webp.get('large_image_url') or webp.get('image_url') or ''
+                title = entry.get('title') or f"Anime #{mid}"
+                normalized.append({
+                    'mal_id': mid,
+                    'title': title,
+                    'title_english': title,
+                    'synopsis': note or f"Community recommended anime: {title}",
+                    'images': {'webp': {'large_image_url': large_img}, 'jpg': {'large_image_url': large_img}},
+                    'aired': {'from': None},
+                    'episodes': None,
+                    'duration': '',
+                    'genres': [],
+                    'studios': [],
+                })
+        payload = {
+            'data': normalized,
+            'pagination': res.get('pagination') or {},
+        }
+        base_url = prefix or 'discover_community_recs'
+        return self.process_mal_view(payload, base_url, int(page))
+
+    def get_random_anime(self):
+        """Fetch a random anime via Tenrai /random/anime (respecting SFW setting)."""
+        allow_adult = control.getBool('search.adult')
+        for _ in range(4):
+            res = self.get_base_res(f"{self._BASE_URL}/random/anime")
+            data = res.get('data') if isinstance(res, dict) else None
+            if not isinstance(data, dict) or not data.get('mal_id'):
+                continue
+            rating = str(data.get('rating') or '')
+            genre_ids = {g.get('mal_id') for g in (data.get('genres') or []) if isinstance(g, dict)}
+            if not allow_adult and ('Rx' in rating or 12 in genre_ids or 49 in genre_ids):
+                continue
+            mal_id = int(data['mal_id'])
+            self.process_res(data)
+            return {
+                'mal_id': mal_id,
+                'title': data.get(self.title_lang) or data.get('title') or f"Anime #{mal_id}",
+                'episodes': data.get('episodes'),
+                'type': data.get('type') or '',
+            }
+        return None
+
     get_mal_base_res = get_base_res
     process_kanso_view = process_mal_view
     process_otaku_view = process_mal_view

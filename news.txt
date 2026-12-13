@@ -1,4 +1,26 @@
 ========================
+[B]KANSO v1.3.7.omega.1[/B]
+Discover Hub, Live Year & Season & Episode Metadata
+========================
+
+v1.3.7 Highlights:
+  * New Discover hub in Main Menu & Menu Customization with Live Pulse
+    (Top Airing, Upcoming, Fastest Growing 7d, Rising Scores 30d,
+    Recently Aired Episodes, Weekly Schedule), Curated Collections
+    (Completed Classics, Hidden Gems, 1-Cour Binges, English Dubbed,
+    Top Rated Episodes, Random Anime), and Browse By Studio (with
+    494 studio logos), Demographic, Theme, Source Material & Origin
+  * By Year & Season promoted to Main Menu and all format categories
+    (Movies, TV Shows, OVAs, etc.) with Decade grouping, Sort/Format
+    controls, and Live Meta API backing + offline mappings.db fallback
+  * Fixed broken Search menu labels; Search now cleanly offers
+    Search Both, Search Movies, and Search TV
+  * Upgraded Meta Episode APIs: fixed Tenrai 0-5 to 0-10 episode score
+    scaling, wired episode duration across all indexers, unlocked
+    Tenrai synopses, HD thumbs & native filler/recap flags, hardened
+    Kanso hybrid fallback & AniDB cooldown, and added OP/ED Themes
+
+========================
 [B]KANSO v1.3.6.omega.1[/B]
 Watchlist Menus & Source Filters
 ========================
