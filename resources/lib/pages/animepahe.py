@@ -46,7 +46,7 @@ class Sources(BrowserBase):
         return domains.get_domain('animepahe', self._BASE_URL) or self._BASE_URL
 
     def _candidate_base_urls(self):
-        """Return deduplicated healthy AnimePahe base URLs: active domain, configured mirrors, and translate.goog proxy."""
+        """Return deduplicated healthy AnimePahe base URLs: active domain and configured mirrors."""
         candidates = []
         seen = set()
 
@@ -59,7 +59,6 @@ class Sources(BrowserBase):
         _add(self._get_base_url())
         for mirror in domains.get_healthy_mirrors('animepahe'):
             _add(mirror)
-        _add('https://animepahe-pw.translate.goog/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp')
         return candidates
 
     def _get_headers(self, base_url=None):

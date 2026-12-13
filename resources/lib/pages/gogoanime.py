@@ -1,3 +1,4 @@
+import base64
 import itertools
 import re
 import urllib.parse
@@ -33,9 +34,176 @@ def get_backup(mal_id, source):
 
 
 class Sources(BrowserBase):
-    _BASE_URL = 'https://anitaku.bz/' if control.getBool('provider.gogoalt') else domains.get_domain('gogoanime', 'https://gogoanime.me/')
+    _BASE_URL = domains.get_domain('gogoanime', 'https://anitaku.com.ro/')
     if not _BASE_URL.endswith('/'):
         _BASE_URL += '/'
+
+    _IFRAME_SRC_RE = re.compile(r'<iframe[^>]+src=["\']([^"\']+)["\']', re.I)
+
+    @staticmethod
+    def _extract_slug(href):
+        """Extract clean trailing path slug from a relative or absolute series URL."""
+        if not href:
+            return ''
+        parsed = urllib.parse.urlparse(str(href).strip())
+        parts = [p for p in (parsed.path or '').split('/') if p]
+        return parts[-1].strip() if parts else ''
+
+    @staticmethod
+    def _decode_iframe_payload(raw_val):
+        """Decode base64-encoded (or plain) Animestream mirror payload and return iframe src URL."""
+        val = str(raw_val or '').strip()
+        if not val:
+            return ''
+        if val.startswith(('http://', 'https://', '//')):
+            return ('https:' + val) if val.startswith('//') else val
+        candidates = [val]
+        try:
+            pad = '=' * (-len(val) % 4)
+            decoded = base64.b64decode(val + pad).decode('utf-8', errors='replace')
+            if decoded:
+                candidates.insert(0, decoded)
+        except Exception:
+            pass
+        for text in candidates:
+            m = Sources._IFRAME_SRC_RE.search(text)
+            if m:
+                src = m.group(1).strip()
+                if src.startswith('//'):
+                    src = 'https:' + src
+                if src.startswith(('http://', 'https://')):
+                    return src
+            if text.startswith(('http://', 'https://')):
+                return text
+        return ''
+
+    @classmethod
+    def _parse_search_candidates(cls, html, base_url):
+        """Parse both WordPress Animestream (?s=) and legacy GogoAnime search result cards."""
+        candidates = {}
+        series_urls = {}
+        if not html:
+            return candidates, series_urls
+        soup = BeautifulSoup(html, 'html.parser')
+
+        def _record(href, name):
+            href = (href or '').strip()
+            if not href:
+                return
+            slug = cls._extract_slug(href)
+            if not slug or slug in candidates:
+                return
+            if '-episode-' in slug.lower():
+                return
+            candidates[slug] = (name or slug.replace('-', ' ')).strip()
+            series_urls[slug] = urllib.parse.urljoin(base_url, href)
+
+        # 1. WordPress Animestream search cards: <div class="bsx"><a href="...">
+        for bsx in soup.find_all('div', class_='bsx'):
+            a_tag = bsx.find('a', href=True)
+            if a_tag:
+                tt = bsx.find(class_='tt')
+                cand_name = a_tag.get('title') or (tt.get_text(strip=True) if tt else '') or a_tag.get_text(strip=True)
+                _record(a_tag.get('href'), cand_name)
+
+        # 2. Classic GogoAnime search results: <p class="name"><a href="/category/...">
+        for p_tag in soup.find_all('p', class_='name'):
+            a_tag = p_tag.find('a', href=True)
+            if a_tag:
+                _record(a_tag.get('href'), a_tag.get('title') or a_tag.get_text(strip=True))
+
+        # 3. Classic image-based links: <div class="img"><a href="/category/...">
+        for img_div in soup.find_all('div', class_='img'):
+            a_tag = img_div.find('a', href=True)
+            if a_tag:
+                _record(a_tag.get('href'), a_tag.get('title') or a_tag.get_text(strip=True))
+
+        # 4. Legacy ajax format fallback: <div class="list_search_ajax">
+        for item in soup.find_all('div', class_='list_search_ajax'):
+            a_tag = item.find('a', href=True)
+            if a_tag:
+                _record(a_tag.get('href'), a_tag.get_text(strip=True))
+
+        return candidates, series_urls
+
+    @classmethod
+    def _extract_episode_servers(cls, html):
+        """Return list of (raw_server_name, server_text, embed_url) from Animestream or legacy HTML."""
+        soup = BeautifulSoup(html, 'html.parser')
+        extracted = []
+        seen_urls = set()
+
+        def _add(raw_srv, label, link):
+            link = (link or '').strip()
+            if link.startswith('//'):
+                link = 'https:' + link
+            if not link.startswith(('http://', 'https://')) or link in seen_urls:
+                return
+            seen_urls.add(link)
+            extracted.append((raw_srv or '', label or '', link))
+
+        # 1. Classic GogoAnime <div class="anime_muti_link"><ul><li><a data-video="...">
+        multi_link = soup.find(class_='anime_muti_link')
+        ul_tag = multi_link.find('ul', recursive=False) if multi_link else None
+        for element in (ul_tag.find_all('li', recursive=False) if ul_tag else []):
+            classes = element.get('class', [])
+            raw_server = classes[0] if classes else ''
+            a_tag = element.find('a')
+            if a_tag and a_tag.get('data-video'):
+                _add(raw_server, a_tag.get_text(strip=True), a_tag.get('data-video'))
+
+        # 2. WordPress Animestream <select name="mirror"><option value="base64(<iframe>)">
+        for sel in soup.find_all('select'):
+            sel_name = str(sel.get('name') or '').lower()
+            sel_cls = ' '.join(sel.get('class') or []).lower()
+            if 'mirror' not in sel_name and 'mirror' not in sel_cls:
+                continue
+            for opt in sel.find_all('option'):
+                link = cls._decode_iframe_payload(opt.get('value'))
+                if link:
+                    label = opt.get_text(strip=True)
+                    _add(label, label, link)
+
+        # 3. Animestream <button class="server-item" data-value="base64(<iframe>)">
+        for btn in soup.find_all('button', attrs={'data-value': True}):
+            link = cls._decode_iframe_payload(btn.get('data-value'))
+            if link:
+                label = btn.get('aria-label') or btn.get_text(strip=True)
+                _add(label, label, link)
+
+        # 4. Direct iframe inside player containers if no mirror buttons matched
+        if not extracted:
+            for cls_name in ('player-embed', 'video-content', 'play-video'):
+                box = soup.find(class_=cls_name)
+                if box:
+                    for iframe in box.find_all('iframe'):
+                        src = iframe.get('src') or iframe.get('data-src') or ''
+                        if src:
+                            _add('embed', 'embed', src)
+
+        return extracted
+
+    @staticmethod
+    def _normalize_server_name(raw_server, server_text, link):
+        """Map server labels and embed hostnames to canonical embed.config server identifiers."""
+        s_low = (raw_server or '').lower()
+        t_low = (server_text or '').lower()
+        host_low = urllib.parse.urlparse(link or '').netloc.lower()
+        if any(k in host_low for k in ('megaplay', 'megacloud', 'megaup', 'megaf', 'rabbitstream', 'rapid-cloud')) or 'megacloud' in t_low or 'megaplay' in t_low:
+            return 'megacloud'
+        if s_low == 'anime' or 'vidstreaming' in t_low or any(k in host_low for k in ('gogohd', 'embtaku', 'playtaku', 'gotaku', 'goone')):
+            return 'vidcdn'
+        if 'streamwish' in s_low or 'streamwish' in t_low or any(k in host_low for k in ('streamwish', 'wishembed', 'awish', 'dwish', 'mwish', 'filelions')):
+            return 'streamwish'
+        if 'mp4upload' in s_low or 'mp4upload' in t_low or 'mp4upload' in host_low:
+            return 'mp4upload'
+        if 'doodstream' in s_low or 'dood' in t_low or 'dood' in host_low:
+            return 'doodstream'
+        if 'filemoon' in s_low or 'filemoon' in t_low or any(k in host_low for k in ('filemoon', 'kerapoxy')):
+            return 'filemoon'
+        if 'streamtape' in s_low or 'streamtape' in t_low or 'streamtape' in host_low:
+            return 'streamtape'
+        return s_low or (host_low.split('.')[0] if host_low else 'vidcdn')
 
     def _normalize_title_text(self, text):
         if not text:
@@ -101,14 +269,11 @@ class Sources(BrowserBase):
         return source_utils.score_title_candidate(title, candidate_name, aliases=aliases or None, year=current_year)
 
     def _candidate_mirrors(self):
-        """Return healthy GogoAnime mirrors in priority order, excluding mirrors in cooldown."""
+        """Return healthy GogoAnime/Anitaku mirrors in priority order, excluding mirrors in cooldown."""
         raw = []
-        if control.getBool('provider.gogoalt'):
-            raw.append('https://anitaku.bz/')
-        else:
-            primary = domains.get_domain('gogoanime', 'https://gogoanime.me/')
-            if primary:
-                raw.append(primary)
+        primary = domains.get_domain('gogoanime', 'https://anitaku.com.ro/')
+        if primary:
+            raw.append(primary)
         for m in domains.get_healthy_mirrors('gogoanime'):
             raw.append(m)
 
@@ -145,6 +310,7 @@ class Sources(BrowserBase):
 
         keywords = self._search_keywords(title, kodi_meta, mal_id=mal_id)
         candidates = {}
+        self._series_urls = {}
         mirror_loaded = False
 
         for mirror in mirrors:
@@ -158,7 +324,10 @@ class Sources(BrowserBase):
             for keyword in keywords:
                 if _should_abort_scrape():
                     return []
-                search_url = f"{mirror}search.html?keyword={urllib.parse.quote_plus(keyword)}"
+                q = urllib.parse.quote_plus(keyword)
+                # Prefer WordPress Animestream (?s=), falling back to legacy search.html?keyword=
+                # only when ?s= returns empty or non-Animestream markup.
+                search_url = f"{mirror}?s={q}"
                 r = database.get(
                     self._send_request,
                     8,
@@ -166,42 +335,36 @@ class Sources(BrowserBase):
                     headers=headers
                 )
                 if not r:
+                    legacy_url = f"{mirror}search.html?keyword={q}"
+                    r = database.get(
+                        self._send_request,
+                        8,
+                        legacy_url,
+                        headers=headers
+                    )
+                if not r:
                     if not had_response:
                         # Mirror failed to load on first request — fail fast to next fallback mirror
                         break
                     continue
 
                 had_response = True
-                soup = BeautifulSoup(r, 'html.parser')
-                # 1. Native search results: <p class="name"><a href="/category/...">
-                for p_tag in soup.find_all('p', class_='name'):
-                    a_tag = p_tag.find('a')
-                    if a_tag and a_tag.get('href'):
-                        href = a_tag.get('href').strip()
-                        slug = href.split('/')[-1].strip()
-                        cand_name = a_tag.get('title') or a_tag.text.strip()
-                        if slug and slug not in candidates:
-                            candidates[slug] = cand_name
+                found_cands, found_urls = self._parse_search_candidates(r, mirror)
+                if not found_cands and 'wp-content' not in r.lower() and 'class="bsx"' not in r.lower() and 'listupd' not in r.lower():
+                    legacy_url = f"{mirror}search.html?keyword={q}"
+                    r_legacy = database.get(
+                        self._send_request,
+                        8,
+                        legacy_url,
+                        headers=headers
+                    )
+                    if r_legacy:
+                        found_cands, found_urls = self._parse_search_candidates(r_legacy, mirror)
 
-                # 2. Image-based links in .items: <div class="img"><a href="/category/...">
-                for img_div in soup.find_all('div', class_='img'):
-                    a_tag = img_div.find('a')
-                    if a_tag and a_tag.get('href'):
-                        href = a_tag.get('href').strip()
-                        slug = href.split('/')[-1].strip()
-                        cand_name = a_tag.get('title') or a_tag.text.strip()
-                        if slug and slug not in candidates:
-                            candidates[slug] = cand_name
-
-                # 3. Legacy ajax format fallback: <div class="list_search_ajax">
-                for item in soup.find_all('div', class_='list_search_ajax'):
-                    a_tag = item.find('a')
-                    if a_tag and a_tag.get('href'):
-                        href = a_tag.get('href').strip()
-                        slug = href.split('/')[-1].strip()
-                        cand_name = a_tag.text.strip()
-                        if slug and slug not in candidates:
-                            candidates[slug] = cand_name
+                for slug, cand_name in found_cands.items():
+                    if slug not in candidates:
+                        candidates[slug] = cand_name
+                self._series_urls.update(found_urls)
 
                 if candidates:
                     break
@@ -253,9 +416,9 @@ class Sources(BrowserBase):
 
     def _process_gogo(self, slug, show_id, episode):
         if slug.startswith('http'):
-            slug = slug.split('/')[-1]
+            slug = self._extract_slug(slug)
         lang = 'dub' if '-dub' in slug.lower() else 'sub'
-        url = f"{self._BASE_URL}{slug}-episode-{episode}"
+        url = f"{self._BASE_URL}{slug}-episode-{episode}/"
         headers = {'Referer': self._BASE_URL, 'User-Agent': client.randomagent()}
         title = (slug.replace('-', ' ')).title() + f" - Ep {episode}"
         r = database.get(
@@ -264,10 +427,12 @@ class Sources(BrowserBase):
             url,
             headers=headers
         )
+        extracted = self._extract_episode_servers(r) if r else []
 
-        # Fallback to category page if direct episode URL 404s or has no servers
-        if not r or 'anime_muti_link' not in r:
-            cat_url = f"{self._BASE_URL}category/{slug}"
+        # Fallback to series/category page if direct episode URL 404s or has no servers
+        if not extracted:
+            series_urls = getattr(self, '_series_urls', None) or {}
+            cat_url = series_urls.get(slug) or f"{self._BASE_URL}category/{slug}"
             html = database.get(
                 self._send_request,
                 8,
@@ -276,67 +441,54 @@ class Sources(BrowserBase):
             )
             if html:
                 cat_soup = BeautifulSoup(html, 'html.parser')
-                # Check embedded episode items in #episode-items
-                ep_items = cat_soup.find(id='episode-items') or cat_soup.find(id='episode_related')
+                ep_containers = [
+                    cat_soup.find('div', class_='eplister'),
+                    cat_soup.find(id='episode-items'),
+                    cat_soup.find(id='episode_related'),
+                ]
                 target_a = None
-                if ep_items:
-                    for a_tag in ep_items.find_all('a'):
+                ep_str = str(episode).strip()
+                ep_re = re.compile(rf'-episode-{re.escape(ep_str)}/?$', re.I)
+                for container in ep_containers:
+                    if not container:
+                        continue
+                    for a_tag in container.find_all('a', href=True):
                         href = a_tag.get('href', '').strip()
-                        txt = a_tag.text.strip().lower()
-                        if href.endswith(f"-episode-{episode}") or txt == f"ep {episode}" or txt == f"ep. {episode}":
+                        txt = a_tag.get_text(strip=True).lower()
+                        ep_num_el = a_tag.find(class_='epl-num')
+                        ep_num_txt = ep_num_el.get_text(strip=True) if ep_num_el else ''
+                        if (
+                            ep_re.search(href)
+                            or ep_num_txt == ep_str
+                            or txt in (f"ep {ep_str}", f"ep. {ep_str}", f"episode {ep_str}")
+                        ):
                             target_a = a_tag
                             break
+                    if target_a:
+                        break
 
                 if target_a and target_a.get('href'):
-                    eslug = target_a.get('href').strip()
-                    if not eslug.startswith('http'):
-                        resolved_url = f"{self._BASE_URL.rstrip('/')}/{eslug.lstrip('/')}"
-                    else:
-                        resolved_url = eslug
+                    resolved_url = urllib.parse.urljoin(self._BASE_URL, target_a.get('href').strip())
                     r = self._send_request(resolved_url, headers=headers)
+                    extracted = self._extract_episode_servers(r) if r else []
 
-        if not r:
+        if not extracted:
             return []
 
-        soup = BeautifulSoup(r, 'html.parser')
+        control.log(f"GogoAnime: Found {len(extracted)} servers for episode {episode}")
+        enabled_embeds = [e.lower() for e in (self.embeds() or [])]
         sources = []
-        multi_link = soup.find(class_='anime_muti_link')
-        ul_tag = multi_link.find('ul', recursive=False) if multi_link else None
-        elements = ul_tag.find_all('li', recursive=False) if ul_tag else []
-        control.log(f"GogoAnime: Found {len(elements)} servers for episode {episode}")
 
-        enabled_embeds = self.embeds() or []
-
-        for element in elements:
-            classes = element.get('class', [])
-            raw_server = classes[0] if classes else ''
-            a_tag = element.find('a')
-            if not a_tag:
-                continue
-            link = a_tag.get('data-video', '').strip()
-            server_text = a_tag.text.strip().lower()
-            server_lower = raw_server.lower()
-
-            # Canonical server mapping for GogoAnime embed naming variants
-            if server_lower == 'anime' or 'vidstreaming' in server_text:
-                norm_server = 'vidcdn'
-            elif 'streamwish' in server_lower or 'streamwish' in server_text:
-                norm_server = 'streamwish'
-            elif 'mp4upload' in server_lower or 'mp4upload' in server_text:
-                norm_server = 'mp4upload'
-            elif 'doodstream' in server_lower or 'dood' in server_text:
-                norm_server = 'doodstream'
-            elif 'filemoon' in server_lower or 'filemoon' in server_text:
-                norm_server = 'filemoon'
-            else:
-                norm_server = server_lower
+        for raw_server, server_text, link in extracted:
+            server_lower = (raw_server or '').lower()
+            norm_server = self._normalize_server_name(raw_server, server_text, link)
 
             if norm_server in enabled_embeds or server_lower in enabled_embeds:
-                if link.startswith('//'):
-                    link = 'https:' + link
-
-                display_server = raw_server.upper() if (server_lower in enabled_embeds and server_lower != 'anime') else norm_server.upper()
-
+                display_server = (
+                    raw_server.upper()
+                    if (server_lower in enabled_embeds and server_lower != 'anime')
+                    else norm_server.upper()
+                )
                 source = {
                     'release_title': title,
                     'hash': link,

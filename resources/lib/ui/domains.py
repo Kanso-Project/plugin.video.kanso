@@ -30,18 +30,21 @@ DEFAULT_DOMAINS = {
         "https://hianime.tr/",
         "https://hianimetv.bz/",
     ],
-    "gogoanime": "https://gogoanime.me/",
+    "gogoanime": "https://anitaku.com.ro/",
     "gogoanime_mirrors": [
-        "https://gogoanime.me/",
-        "https://anitaku.bz/",
-        "https://anitaku.pe/",
+        "https://anitaku.com.ro/",
     ],
     "animepahe": "https://animepahe.pw/",
     "animepahe_mirrors": [
         "https://animepahe.pw/",
     ],
     "animekai": "https://animekai.to/",
-    "anikoto": "https://anikoto.com/",
+    "anikoto": "https://anikoto.me/",
+    "anikoto_mirrors": [
+        "https://anikoto.me/",
+        "https://anikoto.net/",
+        "https://anikototv.bz/",
+    ],
     "seadex": "https://seadex.moe",
     "nyaa": "https://nyaa.si/",
     "animetosho": "https://animetosho.net/",
@@ -85,6 +88,14 @@ def _normalize_legacy_domains(data):
                 norm = [m.strip() for m in mirrors if isinstance(m, str) and m.strip()]
                 if not any(m.rstrip('/').lower() == 'https://hianime.fm' for m in norm):
                     data['hianime_mirrors'] = ['https://hianime.fm/'] + norm
+        gogo = data.get('gogoanime')
+        if isinstance(gogo, str) and any(old in gogo.lower() for old in ('gogoanime.me', 'anitaku.bz', 'anitaku.pe')):
+            data['gogoanime'] = 'https://anitaku.com.ro/'
+            data['gogoanime_mirrors'] = ['https://anitaku.com.ro/']
+        anikoto = data.get('anikoto')
+        if isinstance(anikoto, str) and any(old in anikoto.lower() for old in ('anikoto.com', 'anikototv.to')):
+            data['anikoto'] = 'https://anikoto.me/'
+            data['anikoto_mirrors'] = ['https://anikoto.me/', 'https://anikoto.net/', 'https://anikototv.bz/']
     return data
 
 
@@ -136,8 +147,8 @@ def get_domain(provider_key, default=None):
         return 'https://nyaa-si.translate.goog/?_x_tr_sl=es&_x_tr_tl=en&_x_tr_hl=en'
     if provider_key == 'animetosho' and control.getBool('provider.animetoshoalt'):
         return 'https://animetosho-net.translate.goog/?_x_tr_sl=es&_x_tr_tl=en&_x_tr_hl=en'
-    if provider_key == 'animepahe' and control.getBool('provider.animepahealt'):
-        return 'https://animepahe-pw.translate.goog/?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp'
+    if provider_key == 'gogoanime' and control.getBool('provider.gogoalt'):
+        return 'https://anitaku.com.ro/'
 
     domains = _load_domains()
     domain = domains.get(provider_key) or DEFAULT_DOMAINS.get(provider_key)

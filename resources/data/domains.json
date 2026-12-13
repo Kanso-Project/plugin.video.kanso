@@ -9,18 +9,21 @@
     "https://hianime.tr/",
     "https://hianimetv.bz/"
   ],
-  "gogoanime": "https://gogoanime.me/",
+  "gogoanime": "https://anitaku.com.ro/",
   "gogoanime_mirrors": [
-    "https://gogoanime.me/",
-    "https://anitaku.bz/",
-    "https://anitaku.pe/"
+    "https://anitaku.com.ro/"
   ],
   "animepahe": "https://animepahe.pw/",
   "animepahe_mirrors": [
     "https://animepahe.pw/"
   ],
   "animekai": "https://animekai.to/",
-  "anikoto": "https://anikoto.com/",
+  "anikoto": "https://anikoto.me/",
+  "anikoto_mirrors": [
+    "https://anikoto.me/",
+    "https://anikoto.net/",
+    "https://anikototv.bz/"
+  ],
   "seadex": "https://seadex.moe",
   "nyaa": "https://nyaa.si/",
   "animetosho": "https://animetosho.net/",

@@ -930,13 +930,16 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         for provider_key, setting_key, direct_host, alt_host in (
             ('nyaa', 'provider.nyaaalt', 'nyaa.si', 'nyaa-si.translate.goog'),
             ('animetosho', 'provider.animetoshoalt', 'animetosho.net', 'animetosho-net.translate.goog'),
-            ('animepahe', 'provider.animepahealt', 'animepahe', 'animepahe-pw.translate.goog'),
         ):
             control.setBool(setting_key, False)
             self.assertIn(direct_host, domains.get_domain(provider_key))
             control.setBool(setting_key, True)
             self.assertIn(alt_host, domains.get_domain(provider_key))
             control.setBool(setting_key, False)
+        # AnimePahe must NOT route to broken animepahe-pw.translate.goog
+        control.setBool('provider.animepahealt', True)
+        self.assertNotIn('translate.goog', domains.get_domain('animepahe'))
+        control.setBool('provider.animepahealt', False)
 
         # Behavioral outcome: torrentio.config and embed.config list parsing
         control.setSetting('torrentio.config', 'nyaasi,tokyotosho,anidex')

@@ -1,4 +1,12 @@
-Changelog v1.3.2.piers.1 (2026-12-12):
+Changelog v1.3.3 (2026-12-12):
+- Verified Scraper Mirrors, Animestream Parser & MegaPlay MP_CFG Support:
+  - Replaced dead GogoAnime/Anitaku mirrors (gogoanime.me, anitaku.bz, anitaku.pe) with live-verified anitaku.com.ro and upgraded gogoanime.py to parse WordPress Animestream search (?s=, div.bsx), series episode lists (div.eplister), and base64 iframe mirror payloads (megaplays.se, megaup.live, megaplay.buzz) while retaining legacy GogoAnime fallback.
+  - Added window.MP_CFG HLS playlist & subtitle extraction for megaplays.se in megaplay_extractor.py, registered https://megaplays.se/ in embed_extractor.py, and added megaplays.se fallback (with anitaku.com.ro Referer) in anikoto.py.
+  - Updated AniKoto canonical domain and mirrors from dead anikoto.com / bad-cert anikototv.to to live-verified anikoto.me, anikoto.net, and anikototv.bz, with automatic legacy profile domains.json migration.
+  - Removed broken animepahe-pw.translate.goog proxy fallback from animepahe.py and domains.py.
+  - Added warning logging on SeaDex API errors and cached fallback when a live rescrape fetch fails.
+
+Changelog v1.3.2 (2026-12-12):
 - Buffer-Stall 1-Time Reload & Clean Failover Handoff:
   - On mid-stream buffer stalls, WatchlistPlayer now attempts a single reload of the current stream at the active playback position (preserving headers/subtitles via failover context) before proceeding to backup candidate failover.
   - Added _trigger_stream_handoff() to stop the wedged Kodi VideoPlayer/inputstream.adaptive session cleanly (via non-blocking waitForAbort slices) before executing replacement PlayMedia, preventing failover from re-attaching to a stalled player thread.
