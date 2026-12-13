@@ -1,4 +1,20 @@
 ========================
+[B]KANSO v1.3.8.omega.1[/B]
+Hot-Update Menu Migrations & Year/Season Caching
+========================
+
+v1.3.8 Highlights:
+  * Idempotent menu migrations now run automatically on addon
+    hot-updates (independent of DB schema bumps) so newly promoted
+    By Year & Season and Discover items appear immediately while
+    preserving any items you explicitly hid
+  * Fixed Kodi 22 Piers "Passing None where a string is expected"
+    warning in yesno_dialog (Menu Customization confirmation)
+  * Eliminated duplicate mappings.db scans in By Year & Season /
+    browse_decade with mtime-cached offline counts and added
+    source=live|offline diagnostic logging
+
+========================
 [B]KANSO v1.3.7.omega.1[/B]
 Discover Hub, Live Year & Season & Episode Metadata
 ========================

@@ -80,6 +80,14 @@ if __name__ == "__main__":
         _t_route_start = time.perf_counter()
         _route_ok = True
         try:
+            if control.getSetting('kanso.version') != control.ADDON_VERSION:
+                try:
+                    from resources.lib.ui.database_sync import SyncDatabase
+                    SyncDatabase._migrate_legacy_watchlist_menu()
+                    SyncDatabase._migrate_discover_and_year_season_menu()
+                    control.clearSettingsCache()
+                except Exception as _mig_err:
+                    control.log(f'Menu upgrade migration skipped: {_mig_err}', 'warning')
             webpdb_enabled = control.getBool('webpdb.enabled')
             if webpdb_enabled and plugin_url.strip('/') != 'webpdb_trace':
                 if control.getInt('webpdb.mode') == 1:

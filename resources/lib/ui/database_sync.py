@@ -492,8 +492,6 @@ class SyncDatabase:
             ]
             for key, lw, wh, nu in configs:
                 self._update_menu_config(key, lw, wh, nu)
-            self._migrate_legacy_watchlist_menu()
-            self._migrate_discover_and_year_season_menu()
 
             from resources.lib.ui.BrowserBase import BrowserBase
             current_embeds = control.getStringList('embed.config')
@@ -506,6 +504,11 @@ class SyncDatabase:
                 if new_hianime and not any(s in current_embeds for s in new_hianime):
                     merged_embeds = list(current_embeds) + [s for s in new_hianime if s not in current_embeds]
                     control.setStringList('embed.config', merged_embeds)
+
+        # Run idempotent menu migrations unconditionally so addon hot-updates that do not
+        # bump SCHEMA_VERSION still surface newly promoted menu items without overriding hidden choices.
+        self._migrate_legacy_watchlist_menu()
+        self._migrate_discover_and_year_season_menu()
 
             # if was_returning_user:
             #     choice = control.yesno_dialog(

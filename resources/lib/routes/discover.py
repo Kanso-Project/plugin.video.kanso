@@ -67,15 +67,33 @@ def _build_qs(**kwargs):
     return f"?{urllib.parse.urlencode(clean)}" if clean else ""
 
 
+def _fetch_offline_year_counts(_mtime_key=0):
+    counts = {}
+    for row in database.get_mapping_years(limit=120) or []:
+        yr = int(row['year'])
+        counts[yr] = int(row.get('count') or 0)
+    return counts
+
+
 def _resolve_years_catalog():
-    """Merge live Meta API season catalog with offline mappings.db year counts."""
+    """Merge live Meta API season catalog with mtime-cached offline mappings.db year counts."""
     offline_counts = {}
     try:
-        for row in database.get_mapping_years(limit=120) or []:
-            yr = int(row['year'])
-            offline_counts[yr] = int(row.get('count') or 0)
+        db_sig = None
+        if getattr(control, 'mappingDB', None) and os.path.exists(control.mappingDB):
+            st = os.stat(control.mappingDB)
+            db_sig = f"{int(st.st_mtime_ns)}:{st.st_size}"
+        if db_sig:
+            cached_counts = database.get(_fetch_offline_year_counts, 12, db_sig)
+            if isinstance(cached_counts, dict):
+                offline_counts = cached_counts
+        else:
+            offline_counts = _fetch_offline_year_counts()
     except Exception:
-        pass
+        try:
+            offline_counts = _fetch_offline_year_counts()
+        except Exception:
+            pass
 
     live_catalog = []
     try:
@@ -292,6 +310,11 @@ def BROWSE_YEAR_SEASON(payload, params):
     sort_label = discover_catalog.SORT_LABELS[sort_key]
 
     if live_items:
+        control.log(
+            f"browse_year {year_int}/{season_tok}: source=live api={control.getStr('browser.api')} "
+            f"sort={sort_key} fmt={media_fmt!r} page={page} items={len(live_items)}",
+            'info',
+        )
         if page == 1:
             items.append(
                 utils.allocate_item(
@@ -369,6 +392,11 @@ def BROWSE_YEAR_SEASON(payload, params):
             )
     items.extend(utils.allocate_offline_mapping_items(rows))
     items.extend(BrowserBase.handle_paging(has_next, base_url, page))
+    control.log(
+        f"browse_year {year_int}/{season_tok}: source=offline api={control.getStr('browser.api')} "
+        f"sort={sort_key} fmt={media_fmt!r} page={page} items={len(rows)}",
+        'info',
+    )
     control.draw_items(items, 'tvshows')
 
 
