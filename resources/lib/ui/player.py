@@ -632,6 +632,113 @@ class WatchlistPlayer(player):
             find_db_fn=_find_latest_kodi_video_db,
         )
 
+    def _trigger_stream_handoff(self, route_path):
+        """Stop any wedged VideoPlayer/inputstream.adaptive session before launching replacement PlayMedia."""
+        self._failover_triggered = True
+        self._playback_stopped = True
+        self._clear_scene_markers()
+        try:
+            if self.isPlaying():
+                self.stop()
+                for _ in range(15):  # up to 1.5s non-blocking wait for old player exit
+                    if not self.isPlaying():
+                        break
+                    if control.monitor.waitForAbort(0.1):
+                        return False
+        except Exception:
+            pass
+        control.execute(f"PlayMedia(plugin://{control.ADDON_ID}/{route_path})")
+        return True
+
+    def _attempt_stall_reload(self):
+        """On first mid-stream buffer stall for the active stream, reload it once at current position before failover."""
+        if not control.getBool('smartplay.stream_failover', default=True):
+            return False
+        if getattr(self, '_failover_triggered', False) or getattr(self, '_user_stopped_or_errored', False):
+            return False
+        if not self.mal_id:
+            return False
+        ep_str = str(self.episode if self.episode not in (None, '') else 1)
+        ctx = database.get_playback_failover_context(self.mal_id, ep_str)
+        ctx_dict = ctx if isinstance(ctx, dict) else {}
+
+        active_url = str(ctx_dict.get('active_url') or '').strip()
+        if not active_url:
+            try:
+                cand = str(self.getPlayingFile() or '').strip()
+            except Exception:
+                cand = ''
+            if not cand:
+                cand = str(self.path or '').strip()
+            if cand.lower().startswith(('http://', 'https://')):
+                active_url = cand
+        if not active_url:
+            return False
+
+        stream_sig = active_url.split('|', 1)[0].strip()
+        reload_key = f"kanso.stall_reload_{self.mal_id}_{ep_str}"
+        if control.playerWindow.getProperty(reload_key) == stream_sig:
+            return False
+
+        import urllib.parse
+        from resources.lib.ui import utils
+
+        control.playerWindow.setProperty(reload_key, stream_sig)
+        resume_pos = max(0, int(self.current_time or 0) - 3)
+
+        sources_list = list(ctx_dict.get('sources') or [])
+        try:
+            cur_idx = int(ctx_dict.get('candidate_index') or 0)
+        except (TypeError, ValueError):
+            cur_idx = 0
+        cur_src = sources_list[cur_idx] if 0 <= cur_idx < len(sources_list) and isinstance(sources_list[cur_idx], dict) else {}
+
+        pr_payload = json.dumps({
+            'headers': ctx_dict.get('active_headers') or {},
+            'source': cur_src,
+            'sub': ctx_dict.get('active_sub') or [],
+        })
+        if len(pr_payload.encode('utf-8', errors='replace')) <= 65536:
+            control.playerWindow.setProperty('kanso.preResolved_url', active_url)
+            control.playerWindow.setProperty('kanso.preResolved_malId', str(self.mal_id))
+            control.playerWindow.setProperty('kanso.preResolved_episode', ep_str)
+            control.playerWindow.setProperty('kanso.preResolved_data', pr_payload)
+
+        active_host = str(ctx_dict.get('active_host') or '').lower()
+        if not active_host and stream_sig.lower().startswith(('http://', 'https://')):
+            active_host = urllib.parse.urlparse(stream_sig).netloc.lower()
+        control.log(
+            f"Player: Mid-stream buffer stall at {int(self.current_time or 0)}s; reloading current stream once before failover",
+            'info',
+        )
+        control.log_metric(
+            'stall_reload',
+            level='info',
+            mal_id=self.mal_id,
+            episode=ep_str,
+            resume=resume_pos,
+            host=active_host or 'unknown',
+        )
+        control.notify(
+            control.ADDON_NAME,
+            f"Stream stalled; reloading current stream at {utils.format_time(resume_pos)}",
+            time=3000,
+            sound=False,
+        )
+        is_movie = (self.media_type == 'movie') or (ctx_dict.get('media_type') == 'movie')
+        route_path = (
+            f"play_movie/{self.mal_id}/?resume={resume_pos}&auto_resume=1"
+            if is_movie
+            else f"play/{self.mal_id}/{ep_str}?resume={resume_pos}&auto_resume=1"
+        )
+        return self._trigger_stream_handoff(route_path)
+
+    def _handle_buffer_stall(self):
+        """Try once to reload the stalled stream, then proceed with backup candidate failover."""
+        if self._attempt_stall_reload():
+            return True
+        return self._attempt_midstream_failover('buffer_stall')
+
     def _attempt_midstream_failover(self, reason='stream_error'):
         """Attempt seamless mid-stream Debrid/CDN reconnect at current playback position (NF-11)."""
         if not control.getBool('smartplay.stream_failover', default=True):
@@ -738,8 +845,12 @@ class WatchlistPlayer(player):
         updated_ctx['tried_candidates'] = tried
         updated_ctx['active_url'] = b_url
         updated_ctx['active_host'] = b_host
+        updated_ctx['active_headers'] = backup.get('headers') or {}
+        updated_ctx['active_sub'] = backup.get('sub') or []
         updated_ctx['debrid_provider'] = b_src.get('debrid_provider', '')
         database.save_playback_failover_context(self.mal_id, ep_str, updated_ctx)
+        # Fresh backup candidate gets its own 1-time stall reload budget
+        control.playerWindow.clearProperty(f"kanso.stall_reload_{self.mal_id}_{ep_str}")
 
         pr_payload = json.dumps({
             'headers': backup.get('headers') or {},
@@ -774,10 +885,7 @@ class WatchlistPlayer(player):
             if is_movie
             else f"play/{self.mal_id}/{ep_str}?resume={resume_pos}&auto_resume=1"
         )
-        self._playback_stopped = True
-        self._clear_scene_markers()
-        control.execute(f"PlayMedia(plugin://{control.ADDON_ID}/{route_path})")
-        return True
+        return self._trigger_stream_handoff(route_path)
 
     def _resolve_resume_target_file(self):
         """Return a safe non-HTTP(S) file path for Files.SetFileDetails (prevents EOF CCurlFile::Stat HTTP 22 errors)."""
@@ -799,6 +907,7 @@ class WatchlistPlayer(player):
             return
         ep_str = str(self.episode if getattr(self, 'episode', None) not in (None, '') else 1)
         control.playerWindow.clearProperty(f"kanso.failover_attempts_{self.mal_id}_{ep_str}")
+        control.playerWindow.clearProperty(f"kanso.stall_reload_{self.mal_id}_{ep_str}")
 
     def onPlayBackStopped(self):
         if control.getGlobalProp('kanso.preview_mode') == 'true':
@@ -1281,8 +1390,8 @@ class WatchlistPlayer(player):
                 paused, self.total_time, cur_pos, last_pos, stagnant_cycles, threshold=6
             )
             if stall_hit:
-                control.log(f"Player: Mid-stream buffer stall detected at {cur_pos}s (stagnant_cycles={stagnant_cycles}); attempting failover", 'info')
-                if self._attempt_midstream_failover('buffer_stall'):
+                control.log(f"Player: Mid-stream buffer stall detected at {cur_pos}s (stagnant_cycles={stagnant_cycles}); handling stall recovery", 'info')
+                if self._handle_buffer_stall():
                     break
                 stagnant_cycles = 0
             for _ in range(25):  # 25 x 200ms = 5000ms max, checks stop/abort every 200ms
@@ -1341,7 +1450,7 @@ class WatchlistPlayer(player):
             if (self.total_time or 0) > 120 and abs(exact_pos - last_pos) < 0.5:
                 stagnant_ms += last_poll_ms
                 if stagnant_ms >= 16000:
-                    if self._attempt_midstream_failover('buffer_stall'):
+                    if self._handle_buffer_stall():
                         break
                     stagnant_ms = 0
             else:

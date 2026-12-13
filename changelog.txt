@@ -1,3 +1,11 @@
+Changelog v1.3.2 (2026-12-12):
+- Buffer-Stall 1-Time Reload & Clean Failover Handoff:
+  - On mid-stream buffer stalls, WatchlistPlayer now attempts a single reload of the current stream at the active playback position (preserving headers/subtitles via failover context) before proceeding to backup candidate failover.
+  - Added _trigger_stream_handoff() to stop the wedged Kodi VideoPlayer/inputstream.adaptive session cleanly (via non-blocking waitForAbort slices) before executing replacement PlayMedia, preventing failover from re-attaching to a stalled player thread.
+- ID-Based Year/Movie Mismatch Guard & SeaDex Title Cleanup:
+  - Tightened sortSources() ID-based provider exemption to reject mis-indexed movies/wrong-year releases (explicit year mismatch, live-action/gekijouban tags, or unmatched movie subtitles on non-movie queries).
+  - Updated SeaDex _release_name() to prefer main episode video files over NCED/NCOP/Menu/Extras files, and extended isolate_show_title() to strip trailing "- Collection N" pack suffixes.
+
 Changelog v1.3.1 (2026-12-12):
 - Scraper Source Recovery & Relevance Gating Fixes:
   - Preserved ID-verified torrent providers (SeaDex, TsukiHime, Torrentio / Tio) through sortSources() relevance gating while keeping 4-tier relevance ranking (Tier 0 exact matches first) and strict <= 40 derivative rejection for text-search scrapers.
