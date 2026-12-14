@@ -276,6 +276,71 @@ class TestDatabaseAuditFixesAndFallbacks(unittest.TestCase):
                 self.assertEqual((s_num, ep_num), (3, 4))
                 self.assertEqual(m_res.call_count, 2)
 
+    def test_slim_v29_metadata_db_compatibility(self):
+        """Slim v2.9 anime_metadata.db (no provenance_json, anime_aliases, or metadata_fts) works cleanly."""
+        with tempfile.TemporaryDirectory() as td:
+            from resources.lib.ui import control, database
+            from resources.lib.ui.db import mappings as db_mappings
+
+            map_db, _old_meta = _build_test_dbs(td)
+            slim_meta = os.path.join(td, 'anime_metadata_v29.db')
+            mc = sqlite3.connect(slim_meta)
+            mc.execute(
+                "CREATE TABLE anime_metadata ("
+                "mal_id INTEGER PRIMARY KEY, mal_title TEXT NOT NULL, title_english TEXT, title_native TEXT, "
+                "mal_picture TEXT, anime_media_type TEXT NOT NULL, global_media_type TEXT NOT NULL, status TEXT, "
+                "episodes INTEGER, duration INTEGER, score REAL, year INTEGER, anime_season TEXT, start_date TEXT, "
+                "end_date TEXT, genres TEXT, studios TEXT, synopsis TEXT, age_rating TEXT, banner_image TEXT, "
+                "trailer_yt_id TEXT, country_of_origin TEXT, dub_status TEXT)"
+            )
+            mc.execute(
+                "INSERT INTO anime_metadata VALUES ("
+                "100, 'Alpha Saga', 'Alpha English', 'アルファ', 'https://cdn.myanimelist.net/a.jpg', 'TV', 'show', "
+                "'FINISHED', 12, 1440, 8.7, 2024, 'SPRING', '2024-04-01', '2024-06-30', 'Action', 'MAPPA', "
+                "'Clean slim synopsis.', 'PG-13', 'https://s4.anilist.co/b.jpg', 'ytABC', 'JP', 'COMPLETE')"
+            )
+            mc.execute(
+                "CREATE TABLE external_ids ("
+                "mal_id INTEGER PRIMARY KEY, mal_dub_id INTEGER, anilist_id INTEGER, kitsu_id INTEGER, "
+                "anidb_id INTEGER, simkl_id INTEGER, thetvdb_id INTEGER, themoviedb_id INTEGER, imdb_id TEXT, "
+                "trakt_id INTEGER, trakt_slug TEXT, syobocal_tid INTEGER, annict_id INTEGER, livechart_id INTEGER, "
+                "anisearch_id INTEGER, anime_planet_id TEXT, animenewsnetwork_id INTEGER, animecountdown_id INTEGER)"
+            )
+            mc.execute(
+                "INSERT INTO external_ids VALUES (100, 100, 1000, 2000, 3000, 4000, 5000, 6000, 'tt0000100', 7000, 'alpha', NULL, NULL, NULL, NULL, NULL, NULL, NULL)"
+            )
+            mc.execute("CREATE TABLE build_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            mc.executemany(
+                "INSERT INTO build_meta VALUES (?, ?)",
+                [('schema_version', '2.9'), ('synopsis_count', '1'), ('content_sha256', 'c' * 64)],
+            )
+            mc.commit()
+            mc.close()
+
+            db_mappings._SCHEMA_CACHE.clear()
+            with patch.object(control, 'mappingDB', map_db), patch.object(control, 'metadataDB', slim_meta):
+                info = database.get_metadata_db_info()
+                self.assertEqual(info['schema_version'], '2.9')
+                self.assertEqual(info['row_count'], 1)
+                self.assertEqual(info['alias_count'], 0)
+                self.assertEqual(info['external_id_count'], 1)
+                self.assertEqual(info['synopsis_count'], 1)
+
+                meta = database.get_offline_anime_metadata(100)
+                self.assertEqual(meta['synopsis'], 'Clean slim synopsis.')
+                self.assertEqual(meta['trakt_slug'], 'alpha')
+
+                # Aliases still resolve cleanly from mappings.db
+                aliases = database.get_mapping_aliases(100, limit=6)
+                self.assertIn('Alpha English', aliases)
+                self.assertIn('Alpha Saga', aliases)
+
+                # Kodi ListItem batch enrichment works cleanly against slim v2.9
+                items = [{'url': 'animes/100/', 'info': {'UniqueIDs': {'mal_id': '100'}, 'title': 'Alpha', 'plot': '', 'mpaa': ''}, 'image': {}}]
+                database.enrich_kodi_items_from_metadata_db(items)
+                self.assertEqual(items[0]['info']['mpaa'], 'PG-13')
+                self.assertEqual(items[0]['info']['plot'], 'Clean slim synopsis.')
+
 
 if __name__ == '__main__':
     unittest.main()
