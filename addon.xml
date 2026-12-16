@@ -9,7 +9,7 @@
     <import addon="script.module.pyqrcode"/>
     <import addon="context.kanso" version="1.0.0.omega.2"/>
     <import addon="service.subtitles.kanso" version="1.0.0.omega.2"/>
-    <import addon="service.kanso" version="1.1.4.omega.1"/>
+    <import addon="service.kanso" version="1.1.5.omega.1"/>
     <import addon="service.kanso.megacloud" version="1.1.0.omega.1"/>
     <import addon="service.scraper.kanso" version="1.2.4.omega.1"/>
   </requires>
