@@ -1,3 +1,7 @@
+Changelog v1.3.17.piers.1 (2026-12-16):
+- Fix mid-episode outro skip & generic anime chapter detection:
+  - Add generic 6-chapter anime OP/ED heuristic (80-115s windows)
+
 Changelog v1.3.14 (2026-12-13):
 - Smart DB Sync & v2.9 Support:
   - Short-circuit mappings.db and anime_metadata.db downloads via manifest SHA-256

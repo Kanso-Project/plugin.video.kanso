@@ -1,4 +1,12 @@
 ========================
+[B]KANSO v1.3.17.piers.1[/B]
+Fix mid-episode outro skip & generic anime chapter detection
+========================
+
+v1.3.17 Highlights:
+  * Add generic 6-chapter anime OP/ED heuristic (80-115s windows)
+
+========================
 [B]KANSO v1.3.14[/B]
 Smart DB Sync & v2.9 Support
 ========================
