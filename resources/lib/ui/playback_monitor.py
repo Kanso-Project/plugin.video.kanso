@@ -505,6 +505,47 @@ def extract_chapter_skip_windows(
                     'end': round(end, 2),
                 }
 
+    # Fallback heuristic for generic unnamed anime chapters (e.g. "Chapter 01..06")
+    if 1080.0 <= total <= 1800.0 and len(chapters) >= 4:
+        sorted_chs = sorted(chapters, key=lambda c: float(c.get('start', 0) or 0))
+        if want_intro and not result['intro']:
+            for ch in sorted_chs:
+                st_raw = float(ch.get('start', 0) or 0)
+                en_raw = float(ch.get('end', 0) or 0)
+                dur = en_raw - st_raw
+                if 0.0 <= st_raw <= 240.0 and 80.0 <= dur <= 115.0:
+                    st = max(0.0, st_raw + skipintro_offset)
+                    en = en_raw + skipintro_offset
+                    if en > st:
+                        result['intro'] = {
+                            'title': ch.get('title') or 'Chapter',
+                            'start': round(st, 2),
+                            'end': round(en, 2),
+                            'score': 40,
+                            'raw_start': st_raw,
+                        }
+                        break
+
+        if want_outro and not result['outro']:
+            for ch in reversed(sorted_chs):
+                st_raw = float(ch.get('start', 0) or 0)
+                en_raw = float(ch.get('end', 0) or 0)
+                if en_raw <= st_raw:
+                    en_raw = total
+                dur = en_raw - st_raw
+                if st_raw >= total * 0.80 and (total - en_raw) <= 120.0 and 80.0 <= dur <= 115.0:
+                    st = max(0.0, st_raw + skipoutro_offset)
+                    en = en_raw + skipoutro_offset
+                    if total > 10.0 and en > total:
+                        en = round(total - 0.5, 2)
+                    if en > st:
+                        result['outro'] = {
+                            'title': ch.get('title') or 'Chapter',
+                            'start': round(st, 2),
+                            'end': round(en, 2),
+                        }
+                        break
+
     return result
 
 
