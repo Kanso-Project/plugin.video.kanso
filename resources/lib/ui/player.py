@@ -2038,6 +2038,12 @@ class WatchlistPlayer(player):
                 clamped_end = round(total - 0.5, 2)
                 if clamped_end > start:
                     end = clamped_end
+            if 600.0 <= total <= 3600.0 and (start < total * 0.78 or (total - end) > 150.0):
+                control.log(
+                    f'Skipping implausible {source_label} outro {start:g}-{end:g}s (total={total:g}s)',
+                    'warning',
+                )
+                return False
             self.skipoutro_start = start
             self.skipoutro_end = end
             self.skipoutro_aniskip = True

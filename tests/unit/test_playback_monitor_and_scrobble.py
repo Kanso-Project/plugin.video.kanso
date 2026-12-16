@@ -130,6 +130,36 @@ class TestPlaybackMonitorSubmodule(unittest.TestCase):
         self.assertIsNone(playback_monitor.find_contiguous_skip_end(markers, current_time=300, default_end=165))
         self.assertIsNone(playback_monitor.find_contiguous_skip_end([], current_time=15, default_end=70))
 
+    def test_generic_six_chapter_anime_extracts_intro_and_outro(self):
+        chapters = [
+            {'title': 'Chapter 01', 'start': 0.0, 'end': 43.0},
+            {'title': 'Chapter 02', 'start': 43.0, 'end': 133.0},
+            {'title': 'Chapter 03', 'start': 133.0, 'end': 633.0},
+            {'title': 'Chapter 04', 'start': 633.0, 'end': 1311.1},
+            {'title': 'Chapter 05', 'start': 1311.1, 'end': 1401.0},
+            {'title': 'Chapter 06', 'start': 1401.0, 'end': 1417.0},
+        ]
+        windows = playback_monitor.extract_chapter_skip_windows(chapters, total_time=1417.0)
+        self.assertIsNotNone(windows['intro'])
+        self.assertEqual((windows['intro']['start'], windows['intro']['end']), (43.0, 133.0))
+        self.assertIsNotNone(windows['outro'])
+        self.assertEqual((windows['outro']['start'], windows['outro']['end']), (1311.1, 1401.0))
+
+    def test_apply_skip_interval_rejects_early_mid_episode_outro(self):
+        from resources.lib.ui import player as player_mod
+
+        stub = player_mod.WatchlistPlayer.__new__(player_mod.WatchlistPlayer)
+        stub.total_time = 1417.0
+        stub.skipintro_offset = 0
+        stub.skipoutro_offset = 0
+        stub.skipintro_from_chapters = False
+        stub.skipoutro_from_chapters = False
+
+        with patch.object(control, 'log'):
+            self.assertFalse(stub._apply_skip_interval('outro', {'startTime': 1004, 'endTime': 1095}, 'aniskip'))
+            self.assertTrue(stub._apply_skip_interval('outro', {'startTime': 1311, 'endTime': 1401}, 'aniskip'))
+            self.assertEqual((stub.skipoutro_start, stub.skipoutro_end), (1311.0, 1401.0))
+
 
 class TestScrobbleDispatcherSubmodule(unittest.TestCase):
     def test_compute_watched_percent_handles_zero_and_none_total(self):
