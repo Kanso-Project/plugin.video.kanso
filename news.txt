@@ -11,6 +11,18 @@ v1.3.14 Highlights:
   * Verify slim v2.9 anime_metadata.db compatibility
 
 ========================
+[B]KANSO v1.3.14[/B]
+Smart DB Sync & v2.9 Support
+========================
+
+v1.3.14 Highlights:
+  * Short-circuit mappings.db and anime_metadata.db downloads via
+    manifest SHA-256
+  * Sync anime_metadata.db weekly after initial install while keeping
+    mappings.db daily
+  * Verify slim v2.9 anime_metadata.db compatibility
+
+========================
 [B]KANSO v1.3.14.omega.1[/B]
 Smart DB Sync & v2.9 Support
 ========================
