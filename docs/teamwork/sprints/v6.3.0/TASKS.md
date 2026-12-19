@@ -6,15 +6,15 @@ Exhaustive file-level implementation and test verification checklist for `/teamw
 
 ## Wave 1: Diagnostics, Open Concerns Closure & QA Foundation (`M1_wave1_diagnostics_qa`)
 
-- [x] **SP-01: Read-Only ONN `10.13.0.16` Log Review #18 (`offset=225187` $\rightarrow$ `433385`) & Governance Sync**
+- [x] **SP-01: Read-Only live Kodi test device (`$KANSO_LOG_HOST`) Log Review #18 (`offset=225187` $\rightarrow$ `433385`) & Governance Sync**
   - Cataloged 8-hour overnight session (`1,692` lines) in [CONCERNS.md](../../../CONCERNS.md), verified `C-30`, `C-32`, `C-33` resolved in production, and logged `C-34` & `C-35`.
-  - Synchronized `docs/teamwork/SPRINT_BOARD.md`, `TASKS.md`, `QA_SIGNOFF.md`, `README.md`, and `TESTING_PROCESS.md` (`#30000`–`#30999` `strings.po` boundary, `unittest` runner, `--fail-below 65` Gate 3 target, `16,462` byte `AGENTS.md` baseline).
+  - Synchronized `docs/teamwork/SPRINT_BOARD.md`, `TASKS.md`, `QA_SIGNOFF.md`, `README.md`, and `TESTING_PROCESS.md` (`#30000`–`#30999` `strings.po` boundary, `unittest` runner, `--fail-below 95` Gate 3 target, `16,462` byte `AGENTS.md` baseline).
 - [x] **SP-02 (`DONE`): Remediate `C-34` (Zero-Wait `resolve_silent` pruning) & `C-35` (`wlf_auth` disposal + idle timeout)**
   - `plugin.video.kanso/resources/lib/windows/resolver.py` & `ui/player.py`: In `resolve_silent()`, mark failed `embed`/`direct` mirror cooldowns, prune failed lead candidates from the cached episode sources list, and persist the pruned list via `database.set_episode_sources()` (or `clear_episode_sources()` when empty) so subsequent playback doesn't re-try dead lead candidates.
   - `plugin.video.kanso/resources/lib/WatchlistIntegration.py` & `windows/wlf_auth.py`: Wrap `WatchlistFlavorAuth.doModal()` in `try...finally: dlg.close(); del dlg` and add an abort-responsive idle auto-close timer (default 300s without key/mouse action) so unattended auth dialogs never block Kodi's screensaver (`window 12600`).
   - **Tests:** `tests/unit/test_c34_c35_regressions.py`, `tests/unit/test_windowxml_event_dispatch.py`.
 - [x] **SP-03 (`DONE`): Read-Only ONN Auditor, Fast QA Foundation, AST Guardrails & Repo Hygiene**
-  - Create strictly read-only `scripts/audit_onn_logs.py` (HTTP GET `http://10.13.0.16:8081/tail?offset=<N>` or `--input <local_log_file>`) supporting `--concerns docs/CONCERNS.md`, `--offset`, `--url`, `--input`, `--timeout`, and `--json`, plus offline fixture `tests/fixtures/onn_kodi_log_sample.txt` and `tests/unit/test_audit_onn_logs.py`.
+  - Create strictly read-only `../development.kanso/scripts/audit_onn_logs.py` (HTTP GET `http://<device-ip>:8081/tail?offset=<N>` or `--input <local_log_file>`) supporting `--concerns docs/CONCERNS.md`, `--offset`, `--url`, `--input`, `--timeout`, and `--json`, plus offline fixture `tests/fixtures/onn_kodi_log_sample.txt` and `tests/unit/test_audit_onn_logs.py`.
   - Add `--fast` / `--tests` to `scripts/verify_all.py`, thin `scripts/qa_fast.py`, and `.pre-commit-config.yaml` (`repo: local`: `ruff`, `compileall`, `test_ast_integrity.py`, `test_docs_and_customizations.py`, `test_suite_quality.py`).
   - Expand `tests/lint/test_ast_integrity.py` with Wave-1-safe guardrails (`audit_onn_logs.py` read-only AST check + repo-root `special:`/`MagicMock` leak guardrails; `CR-01` asset checks deferred to Wave 2).
   - Fix repo hygiene leaks in `tests/conftest.py` (`TEST_SANDBOX_ROOT` + full `special://` translation + `service.subtitles.kanso` addon path), update `.gitignore`, and `git rm -rf "special:" "MagicMock"`.
@@ -36,7 +36,7 @@ Exhaustive file-level implementation and test verification checklist for `/teamw
   - Document `service.subtitles.kanso` across `AGENTS.md` (`< 22,000` bytes), `CHANGEREPORT.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/AUTOMATION.md`, `docs/CONFIGURATION_GUIDE.md`, and `docs/README.md`.
   - **Tests:** `tests/lint/test_docs_and_customizations.py`.
 - [x] **CR-04: CI / Release Tri-Addon Packaging & E2E Parity**
-  - Harden `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `scripts/release_addon.py`, and `scripts/test_kodi_installs.py` for tri-addon validation/packaging, `--fail-below 65` target parity, zero case-collision ZIP check, dry-run ZIP build, and addon manifest validation.
+  - Harden `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `scripts/release_addon.py`, and `scripts/test_kodi_installs.py` for tri-addon validation/packaging, `--fail-below 95` target parity, zero case-collision ZIP check, dry-run ZIP build, and addon manifest validation.
   - **Tests:** `tests/unit/test_coverage_routes_browsers_windows_subtitles.py`.
 - [x] **CR-05: Abort-Safe `waitForAbort` Sweep (11 Blocking Sleeps) & `sanitize_log` Expansion**
   - Replace `time.sleep(...) > 0.5s` in `AnimeSchedule.py` (`533, 537`), `endpoints/mal.py` (`27, 41`), `indexers/kitsu.py` (`46`), `indexers/anidb.py` (`31`), `indexers/kanso.py` (`62, 120, 243`), and `indexers/jikanmoe.py` (`31, 84`) with `if control.monitor.waitForAbort(...): return / break`.
@@ -87,7 +87,7 @@ All new `settings.xml` / `strings.po` IDs stay strictly within `#30000`–`#3099
   - Enhance `subtitles/__init__.py:auto_download_subtitles()` with multi-candidate fallback, add optional SDH hearing-impaired bracket/speaker tag cleaning (`subtitles.strip_sdh_tags`) in `subtitles/download.py`, and integrate `AdaptiveCircuitBreaker` (`NF-04`) into `subtitles/search.py`.
   - Bump `service.subtitles.kanso/addon.xml` to `v1.0.3` and update `plugin.video.kanso/addon.xml` import.
   - **Tests:** `tests/unit/test_subtitle_service_and_auto_download.py`.
-- **Gate 3:** `python3 scripts/verify_all.py --fail-below 65` (`>= 1,080` tests, `100%` module coverage, `>= 65.0%` function coverage, 5-stage [REVIEW_PROCESS.md](../../REVIEW_PROCESS.md) sign-off).
+- **Gate 3:** `python3 scripts/verify_all.py --fail-below 95` (`>= 1,080` tests, `100%` module coverage, `>= 65.0%` function coverage, 5-stage [REVIEW_PROCESS.md](../../REVIEW_PROCESS.md) sign-off).
 
 ---
 
@@ -100,7 +100,7 @@ All new `settings.xml` / `strings.po` IDs stay strictly within `#30000`–`#3099
 ## Wave 4: Local Headless Kodi 21/22 E2E, Docs Sync & Release Readiness (`M4_wave4_e2e_release`)
 
 - [x] **QA-01: Execute 4-Tier Verification & Stage `v6.3.0` Locally (No Push Until Final User Approval)**
-  - Run `python3 scripts/verify_all.py --fail-below 65` (`>= 1,080` tests, `100%` module coverage, `>= 65.0%` function coverage, `0` warnings).
+  - Run `python3 scripts/verify_all.py --fail-below 95` (`>= 1,080` tests, `100%` module coverage, `>= 65.0%` function coverage, `0` warnings).
   - Run `python3 scripts/test_kodi_installs.py --versions 21 22 --mode hermetic` (all E2E gates green across Kodi 21.3 & Kodi 22.0-RC2, plus Tier 5 adversarial hardening).
-  - Bump tri-addon versions (`6.3.0` / `1.0.46` / `1.0.3`), update `docs/CONCERNS.md` (`FIXED_VERIFIED_LOCAL_E2E`), `CHANGEREPORT.md`, `changelog.txt`, `news.txt`, `README.md`, `SPRINT_BOARD.md`, and complete [QA_SIGNOFF.md](QA_SIGNOFF.md) (including the post-release passive read-only checklist for `10.13.0.16`).
+  - Bump tri-addon versions (`6.3.0` / `1.0.46` / `1.0.3`), update `docs/CONCERNS.md` (`FIXED_VERIFIED_LOCAL_E2E`), `CHANGEREPORT.md`, `changelog.txt`, `news.txt`, `README.md`, `SPRINT_BOARD.md`, and complete [QA_SIGNOFF.md](QA_SIGNOFF.md) (including the post-release passive read-only checklist for `<device-ip>`).
   - Stage local `--no-gpg-sign` commits cleanly (**do NOT push commits or tags until final user approval**) and deliver the release-readiness dossier.

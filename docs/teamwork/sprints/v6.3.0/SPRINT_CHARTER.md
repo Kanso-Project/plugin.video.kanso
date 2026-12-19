@@ -14,7 +14,7 @@ Deliver **plugin.video.kanso v6.3.0**, unifying all `v6.2.x` field lessons (`C-0
 ## 2. Non-Negotiable Operational Constraints
 1. **Strict Environment Isolation:**
    - **Local Headless Flatpak Kodi 21.3 & Kodi 22.0-RC2 (`scripts/test_kodi_installs.py`)** is the **ONLY** runtime test environment for installing builds, rendering UI dialogs, and running E2E playback tests.
-   - **ONN 4K Pro (`10.13.0.16`)** is strictly **READ-ONLY LOG REVIEW ONLY** (`http://10.13.0.16:8081/tail?offset=<N>`). Never push files, sideload zips, edit configs, or trigger remote commands on `10.13.0.16`.
+   - **live Kodi test device (`$KANSO_LOG_HOST`)** is strictly **READ-ONLY LOG REVIEW ONLY** (`http://<device-ip>:8081/tail?offset=<N>`). Never push files, sideload zips, edit configs, or trigger remote commands on `<device-ip>`.
 2. **Acyclic Tri-Addon Dependency Graph:**
    - `plugin.video.kanso` depends on `context.kanso` (`1.0.46`) and `service.subtitles.kanso` (`1.0.3`).
    - Neither companion add-on may declare `<import addon="plugin.video.kanso"/>` (`test_zero_circular_addon_dependencies`).
@@ -27,7 +27,7 @@ Deliver **plugin.video.kanso v6.3.0**, unifying all `v6.2.x` field lessons (`C-0
 ---
 
 ## 3. Scope Summary (16 Work Packages)
-- **Diagnostics & Tooling (`SP-01`..`SP-03`)**: Read-only ONN Review #18 (`offset=433385`), `C-34` Zero-Wait `resolve_silent()` lead-candidate pruning, `C-35` `wlf_auth` modal disposal & idle screensaver timeout, and `scripts/audit_onn_logs.py`.
+- **Diagnostics & Tooling (`SP-01`..`SP-03`)**: Read-only ONN Review #18 (`offset=433385`), `C-34` Zero-Wait `resolve_silent()` lead-candidate pruning, `C-35` `wlf_auth` modal disposal & idle screensaver timeout, and `../development.kanso/scripts/audit_onn_logs.py`.
 - **Cross-Cutting Parity (`CR-01`..`CR-05`)**: 41 studio logo case-collision group deduplication + PNG size optimization (`poster.png`/`icon.png`), SQLite WAL/URI read-only parity, tri-addon documentation sync (`AGENTS.md < 22 KB`, `CHANGEREPORT.md`, `docs/*.md`), tri-addon CI/release/E2E parity, 11 blocking `time.sleep` $\rightarrow$ `waitForAbort` conversions, and `sanitize_log` key expansion.
 - **New Features (`NF-01`..`NF-08`)**:
   - `NF-01`: Multi-tracker conflict engine + persistent 429 scrobble retry queue + Telemetry Inspector
@@ -44,5 +44,5 @@ Deliver **plugin.video.kanso v6.3.0**, unifying all `v6.2.x` field lessons (`C-0
 ## 4. Wave Schedule & Gate Alignment
 - **Wave 1 (`M1`, Gate 1 `--fail-below 60`)**: `SP-01`..`SP-03` (`C-34`, `C-35`, `audit_onn_logs.py`, fast QA, Wave-1 AST guardrails, repo hygiene).
 - **Wave 2 (`M2`, Gate 2 `--fail-below 60` + dry-run tri-addon ZIP)**: `CR-01`..`CR-05`.
-- **Wave 3a (`M3a`) -> Wave 3b (`M3b`, Gate 3 `--fail-below 65`)**: `NF-04` + `NF-06` -> parallel `NF-01`, `NF-02`, `NF-03`, `NF-05`, `NF-07`, `NF-08` (all new `strings.po` IDs allocated inside unused slots of **`#30000`–`#30999`**).
+- **Wave 3a (`M3a`) -> Wave 3b (`M3b`, Gate 3 `--fail-below 95`)**: `NF-04` + `NF-06` -> parallel `NF-01`, `NF-02`, `NF-03`, `NF-05`, `NF-07`, `NF-08` (all new `strings.po` IDs allocated inside unused slots of **`#30000`–`#30999`**).
 - **Parallel `E2E-Track` & Wave 4 (`M4`, `QA-01`)**: Local headless Kodi 21/22 E2E, docs sync, local `--no-gpg-sign` staging (**no push/publish until final user approval**).

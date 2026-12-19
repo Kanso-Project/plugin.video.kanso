@@ -2,16 +2,16 @@
 
 Authoritative coordination protocol, role charters, workspace isolation rules, and quality gates for executing multi-wave **plugin.video.kanso** sprints via `/teamwork`.
 
-> **Current Quad-Addon Baseline (`v6.11.0`):** `plugin.video.kanso v6.11.0`, `service.kanso v1.3.4`, `service.subtitles.kanso v1.1.2`, `context.kanso v1.0.51` · `SCHEMA_VERSION = '1.0.17'` · `522` settings (`431` plugin + `62` service + `29` subtitle across 3 `settings.xml` files) · `172` source files · `10` AST-enforced `kanso_service` leaves · `43` skin XMLs · `1,412` pytest main tests (`1,485` AST defs) + `140` E2E tests · `78.07%` live function coverage against the `--fail-below 65` gate.
+> **Current Quad-Addon Baseline (`v6.11.0`):** `plugin.video.kanso v6.11.0`, `service.kanso v1.3.4`, `service.subtitles.kanso v1.1.2`, `context.kanso v1.0.51` · `SCHEMA_VERSION = '1.0.17'` · `522` settings (`431` plugin + `62` service + `29` subtitle across 3 `settings.xml` files) · `172` source files · `10` AST-enforced `kanso_service` leaves · `43` skin XMLs · `1,412` pytest main tests (`1,485` AST defs) + `140` E2E tests · `78.07%` live function coverage against the `--fail-below 95` gate.
 
 ---
 
 ## 1. Golden Environmental Invariant (Non-Negotiable)
 
 > [!CAUTION]
-> **ONN 4K Pro (`10.13.0.16`) is a live end-user production media center.**
-> - **STRICTLY READ-ONLY LOG REVIEW ONLY** (`http://10.13.0.16:8081/tail?offset=<N>` HTTP GET or offline `--input` fixture via `scripts/audit_onn_logs.py` — zero subprocess SSH/ADB).
-> - **NEVER** push files, sideload zips, edit files in place, trigger `UpdateAddonRepos`, manipulate `Addons33.db`, or issue remote control commands to `10.13.0.16`.
+> **live Kodi test device (`$KANSO_LOG_HOST`) is a live end-user production media center.**
+> - **STRICTLY READ-ONLY LOG REVIEW ONLY** (`http://<device-ip>:8081/tail?offset=<N>` HTTP GET or offline `--input` fixture via `../development.kanso/scripts/audit_onn_logs.py` — zero subprocess SSH/ADB).
+> - **NEVER** push files, sideload zips, edit files in place, trigger `UpdateAddonRepos`, manipulate `Addons33.db`, or issue remote control commands to `<device-ip>`.
 > - **Local Headless Flatpak Kodi 21 & 22 (`scripts/test_kodi_installs.py`)** is the **ONLY** runtime test bed for quad-addon installation, UI rendering, and E2E playback verification.
 
 ---
@@ -20,13 +20,13 @@ Authoritative coordination protocol, role charters, workspace isolation rules, a
 
 | Roster Name | Role Title | Primary Ownership | Workspace Mode |
 |---|---|---|---|
-| `coordinator` | Lead Architect & Release Integrator | Wave scheduling, cross-worker merge integration, 3-file `settings.xml` + `strings.po` schema lock, `scripts/verify_all.py --fail-below 65`, 4-addon headless Kodi 21/22 E2E (`scripts/test_kodi_installs.py`), local `--no-gpg-sign` staging (**no push until approval**) | `inherit` |
-| `foundation-qa` | Diagnostics & QA Foundation Engineer | Read-only ONN telemetry audit (`scripts/audit_onn_logs.py`), `docs/CONCERNS.md` triage (`C-06`, `C-11`, `C-14`, `C-34`–`C-38`), AST/lint/doc guardrails (`tests/lint/`), fast QA runner (`scripts/qa_fast.py`), repo hygiene | `share` |
+| `coordinator` | Lead Architect & Release Integrator | Wave scheduling, cross-worker merge integration, 3-file `settings.xml` + `strings.po` schema lock, `scripts/verify_all.py --fail-below 95`, 4-addon headless Kodi 21/22 E2E (`scripts/test_kodi_installs.py`), local `--no-gpg-sign` staging (**no push until approval**) | `inherit` |
+| `foundation-qa` | Diagnostics & QA Foundation Engineer | Read-only ONN telemetry audit (`../development.kanso/scripts/audit_onn_logs.py`), `docs/CONCERNS.md` triage (`C-06`, `C-11`, `C-14`, `C-34`–`C-38`), AST/lint/doc guardrails (`tests/lint/`), fast QA runner (`scripts/qa_fast.py`), repo hygiene | `share` |
 | `hardening-parity` | Codebase Hardening & Quad-Addon Parity Engineer | Asset hygiene (`scripts/optimize_addon_assets.py` + staged `oxipng`), SQLite WAL / `?mode=ro` URI parity, dual Kodi 21/22 SWIG & modal disposal sweeps, `service.kanso` / `kanso_service` leaf isolation, CI/release packaging parity (4 ZIPs), abort-safe `waitForAbort` & `sanitize_log` | `share` |
 | `core-infra` | Core Infrastructure & Schema Engineer | `SyncDatabase` migrations (`SCHEMA_VERSION = '1.0.17'`, unconditional `_ensure_column_migrations()`), self-contained `kanso_service` 10 leaf modules (`migration.py`, `metrics.py`, `safe_json.py`, `connectivity.py`, `circuit_breaker.py`, `sqlite_pool.py`, `vfs.py`, `settings_proxy.py`, `http_client.py`, `sync.py`), `control.py` 3-way settings proxy & cross-addon cache epochs | `share` |
 | `feature-workers` | Parallel Feature Engineers | Feature work packages across `plugin.video.kanso`, `service.kanso`, `service.subtitles.kanso`, and `context.kanso` with minimum 2:1 negative/edge-to-happy test quota | `share` |
 | `e2e-track` | Parallel Opaque-Box E2E Track | Requirement-driven Tier 1–4 E2E regression suites (`tests/e2e_v630/suite_*.py` via `scripts/e2e_v630_suite.py`, `140` E2E tests) | `share` |
-| `qa-verifier` | Independent Code Reviewer & E2E QA Auditor | Executes 5-stage `REVIEW_PROCESS.md` audit, anti-placeholder test verification (`test_suite_quality.py`), `scripts/verify_all.py --fail-below 65`, and 4-addon headless Kodi 21/22 E2E signoff | `inherit` |
+| `qa-verifier` | Independent Code Reviewer & E2E QA Auditor | Executes 5-stage `REVIEW_PROCESS.md` audit, anti-placeholder test verification (`test_suite_quality.py`), `scripts/verify_all.py --fail-below 95`, and 4-addon headless Kodi 21/22 E2E signoff | `inherit` |
 
 ---
 
@@ -52,7 +52,7 @@ To prevent merge conflicts across concurrent workers:
 
 - [SPRINT_BOARD.md](SPRINT_BOARD.md): Living `v6.11.0` quad-addon baseline status and archived completed `v6.3.0` sprint ledger.
 - [REVIEW_PROCESS.md](REVIEW_PROCESS.md): 5-stage structured code review checklist enforced before any task moves to `DONE`.
-- [TESTING_PROCESS.md](TESTING_PROCESS.md): 4-tier QA verification pipeline (local pytest/lint -> `verify_all.py --fail-below 65` -> 4-addon headless Kodi 21/22 E2E -> post-release passive read-only `10.13.0.16` log audit).
+- [TESTING_PROCESS.md](TESTING_PROCESS.md): 4-tier QA verification pipeline (local pytest/lint -> `verify_all.py --fail-below 95` -> 4-addon headless Kodi 21/22 E2E -> post-release passive read-only `<device-ip>` log audit).
 - [templates/SPRINT_CYCLE_TEMPLATE.md](templates/SPRINT_CYCLE_TEMPLATE.md): Reusable template for future sprint cycles.
 - [templates/ADR_TEMPLATE.md](templates/ADR_TEMPLATE.md): Architecture Decision Record template.
 - [sprints/v6.3.0/SPRINT_CHARTER.md](sprints/v6.3.0/SPRINT_CHARTER.md): Archived charter, scope, and architectural boundaries for completed sprint `v6.3.0`.

@@ -5,7 +5,7 @@ Every work package (`SP-*`, `CR-*`, `NF-*`) in `docs/teamwork/SPRINT_BOARD.md` m
 ---
 
 ## Stage 1: Architectural & Boundary Compliance
-- [ ] **Zero Target Device Interference:** Confirm no code, test, or script writes to, sideloads, or executes mutating commands against `10.13.0.16`.
+- [ ] **Zero Target Device Interference:** Confirm no code, test, or script writes to, sideloads, or executes mutating commands against `<device-ip>`.
 - [ ] **Acyclic Quad-Addon Dependency Graph & Leaf Isolation:**
   - Verify `context.kanso/addon.xml` and `service.subtitles.kanso/addon.xml` ONLY import `xbmc.python`, and `service.kanso/addon.xml` ONLY imports `xbmc.python` plus standard Kodi script modules (`script.module.beautifulsoup4`, optional `script.module.soupsieve`, optional `script.module.web-pdb`, optional `script.module.inputstreamhelper`, `script.module.pyqrcode`) with **zero** intra-Otaku reverse dependencies (`test_zero_circular_addon_dependencies`).
   - Verify `plugin.video.kanso/addon.xml` lockstep `<import>` versions match all 3 companion `addon.xml` manifests and `changelog.txt` headers (`test_companion_addon_changelog_version_parity`).
@@ -26,7 +26,7 @@ Every work package (`SP-*`, `CR-*`, `NF-*`) in `docs/teamwork/SPRINT_BOARD.md` m
 - [ ] **Mandatory Adversarial Claim-to-Code Closure Audit:** Before marking any sprint ledger (`SPRINT_BOARD.md`, `QA_SIGNOFF.md`) complete, perform an independent adversarial pass proving:
   1. **Runtime Call-Site Wiring & Cross-Invoker Hydration:** New helpers (`scrobble_retry_queue`, `episode_offset` isolation, `dry_run` confirmation gates, `kanso_service.daemon` loops, `record_provider_scrape_event`, hydrated `circuit_breaker.get_snapshot()` / `domains.get_failed_mirrors()`) are wired into live loops/routes, zero dead route aliases remain (`@multi_route` parity), and state survives Kodi `CPythonInvoker` restarts.
   2. **Settings & Profile Round-Trip:** Every setting across all 3 `settings.xml` files (`431` plugin + `62` service + `29` subtitle = `522` total) and DB profiles (`series_overrides`, `SCHEMA_VERSION = '1.0.17'`) is consumed by runtime code and round-tripped by `settings_manager.py` Backup & Restore.
-  3. **Concern-Taxonomy Alignment:** `scripts/audit_onn_logs.py` `CONCERN_PATTERNS` regexes (`C-06`, `C-11`, `C-14`, `C-34`, `C-35`, `C-36`, `C-37`, `C-38`) match canonical `docs/CONCERNS.md` definitions (`C-11` vs `C-14` vs `CR-01`).
+  3. **Concern-Taxonomy Alignment:** `../development.kanso/scripts/audit_onn_logs.py` `CONCERN_PATTERNS` regexes (`C-06`, `C-11`, `C-14`, `C-34`, `C-35`, `C-36`, `C-37`, `C-38`) match canonical `docs/CONCERNS.md` definitions (`C-11` vs `C-14` vs `CR-01`).
   4. **Quad-Addon Dry-Run Release ZIP & Staged `oxipng` Integrity:** Dry-run built ZIPs for all **4 add-ons** (`plugin.video.kanso`, `service.kanso`, `service.subtitles.kanso`, `context.kanso`) contain `0` `tests/`, `docs/`, `teamwork/`, `scratch/`, or `__pycache__/` entries (plus `0` `scripts/` in `context.kanso`), `0` case-insensitive filename collisions, and match the staged lossless PNG optimization pipeline (`scripts/optimize_addon_assets.py --apply --target-dir dist/stage` running `oxipng -o 4 --strip safe` in `.github/workflows/release.yml`).
 
 ## Stage 4: Actionable Test Quality, Negative-Path Quota & Coverage Verification
@@ -36,4 +36,4 @@ Every work package (`SP-*`, `CR-*`, `NF-*`) in `docs/teamwork/SPRINT_BOARD.md` m
 - [ ] **Coverage Floor:** New modules are imported and exercised (`100%` module coverage across `172` source files; overall function coverage `>= 65.0%`, live `v6.11.0` baseline `78.07%`).
 
 ## Stage 5: Unified Multi-Silo Gate Execution
-- [ ] Run `python3 scripts/verify_all.py --fail-below 65` (default `--runner pytest`: `1,412` main tests across `6` `ruff`/`compileall` target directories) and `python3 scripts/e2e_v630_suite.py` (`140` E2E tests) and confirm all offline silos (`ruff`, `compileall`, single-pass PEP 669 `unittest+cov`) exit `0` with `0` project `DeprecationWarning` or `ResourceWarning`.
+- [ ] Run `python3 scripts/verify_all.py --fail-below 95` (default `--runner pytest`: `1,412` main tests across `6` `ruff`/`compileall` target directories) and `python3 scripts/e2e_v630_suite.py` (`140` E2E tests) and confirm all offline silos (`ruff`, `compileall`, single-pass PEP 669 `unittest+cov`) exit `0` with `0` project `DeprecationWarning` or `ResourceWarning`.

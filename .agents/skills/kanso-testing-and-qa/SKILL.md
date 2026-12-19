@@ -10,7 +10,7 @@ description: >-
 
 # plugin.video.kanso Testing & QA Runbook
 
-Run all commands from `/mnt/sharedroot/projects/Kanso-Project/plugin.video.kanso`. Never detour scratch files to `/tmp/` when a project scratch directory is available, and never touch `10.13.0.16` during testing.
+Run all commands from `<workspace-root>/plugin.video.kanso/`. Never detour scratch files to `/tmp/` when a project scratch directory is available, and never touch `<device-ip>` during testing.
 
 ## 1. Parallel `pytest-xdist` Runner, Markers, Fast Loop & Unified Gate
 1. **Default Parallel `pytest` Runner & `pyproject.toml` Markers**:

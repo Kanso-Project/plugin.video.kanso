@@ -248,6 +248,55 @@ class TestDocsAndCustomizations(unittest.TestCase):
                 f"{aid}/changelog.txt top header '{first_line}' does not match addon.xml version v{ver}",
             )
 
+    def test_docs_and_scripts_are_portable_no_local_paths_or_lan_ips(self):
+        """Block workstation absolute paths, hardcoded RFC 1918 LAN IPs, and private-repo leaks in PRs."""
+        oct_rx = r'(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)'
+        patterns = (
+            ('mnt_sharedroot', re.compile('/mnt/' + 'sharedroot')),
+            ('home_user', re.compile('/ho' + r'me/[A-Za-z0-9._-]+/')),
+            ('macos_users', re.compile('/Us' + r'ers/[A-Za-z0-9._-]+/')),
+            ('win_users', re.compile('C:\\\\' + 'Us' + 'ers\\\\')),
+            ('workstation_user', re.compile(r'\b' + 'llm' + r'user\b')),
+            (
+                'rfc1918_ip',
+                re.compile(
+                    rf'(?<![\d.])(?:10\.{oct_rx}\.{oct_rx}\.{oct_rx}'
+                    rf'|192\.168\.{oct_rx}\.{oct_rx}'
+                    rf'|172\.(?:1[6-9]|2\d|3[01])\.{oct_rx}\.{oct_rx})(?![\d.])'
+                ),
+            ),
+            ('legacy_archive_path', re.compile('RPDevs-' + 'Builds/')),
+            ('private_dev_repo', re.compile('pri' + r'vate[^\n]{0,40}development\.kanso', re.IGNORECASE)),
+        )
+        allow_pragma = '# portability-lint: ' + 'allow'
+
+        targets = [
+            os.path.join(_REPO_ROOT, 'AGENTS.md'),
+            os.path.join(_REPO_ROOT, 'README.md'),
+            os.path.join(_REPO_ROOT, 'changelog.txt'),
+        ]
+        targets += sorted(glob.glob(os.path.join(_REPO_ROOT, 'docs', '**', '*.md'), recursive=True))
+        targets += sorted(glob.glob(os.path.join(_REPO_ROOT, '.agents', 'skills', '*', 'SKILL.md')))
+        targets += sorted(glob.glob(os.path.join(_REPO_ROOT, 'scripts', '*.py')))
+
+        scanned = 0
+        violations = []
+        for fpath in targets:
+            if not os.path.isfile(fpath):
+                continue
+            scanned += 1
+            rel = os.path.relpath(fpath, _REPO_ROOT)
+            with open(fpath, 'r', encoding='utf-8', errors='replace') as fh:
+                for lineno, line in enumerate(fh, 1):
+                    if allow_pragma in line:
+                        continue
+                    for label, rx in patterns:
+                        if rx.search(line):
+                            violations.append(f"{rel}:{lineno} [{label}]")
+
+        self.assertGreaterEqual(scanned, 20, f"Expected >= 20 docs/skills/scripts scanned, got {scanned}")
+        self.assertEqual(violations, [], "Non-portable local paths or LAN IPs detected:\n  " + "\n  ".join(violations))
+
 
 if __name__ == '__main__':
     unittest.main()

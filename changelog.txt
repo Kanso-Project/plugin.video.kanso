@@ -9,12 +9,7 @@ Changelog v1.3.14 (2026-12-13):
   - Verify slim v2.9 anime_metadata.db compatibility
 
 Changelog v1.3.13 (2026-12-13):
-- Database Audit Fixes & UX Wins:
-  - Fix FTS5 search, Music format browse, and MAL placeholder posters
-  - Add batched unique ID lookups and automatic offline metadata enrichment for Kodi lists
-  - Speed up Watch Order via offline DB hydration with chronological franchise fallback
-  - Add live AniZip/AniList API fallbacks across scraper ID bridge, scrobbler, and sequel lookups
-  - Streamline service.kanso and metadata.anime.kanso xz database sync with SHA-256 verification
+- Follow-up release for v1.3.12 (CI coverage threshold alignment)
 
 Changelog v1.3.12 (2026-12-13):
 - Database Audit Fixes & UX Wins:
@@ -503,7 +498,7 @@ Changelog v6.2.15 (2026-11-20):
 - Native Kodi Subtitles & Auto-DL:
   - Added companion service.subtitles.kanso (v1.0.0) integrating Kanso's 6 built-in online subtitle providers into Kodi OSD Subtitle Settings > Download Subtitle with full manual search and Settings - Kanso > Subtitles single-source config
   - Added auto-identified subtitle indicators (Kodi SYNC badge, [AUTO • Reason] / [MANUAL] tags, and playback OSD notifications) plus conflicting-episode filename filtering and Kodi 22 subtitle validation
-  - Fixed automatic subtitle downloading in player.py across embed/direct streams and general.kodi_language=true, added 1-click Set as Kodi Default Subtitle Service & Manual Subtitle Search settings buttons, and integrated 10.13.0.16 subtitle config into local Kodi 21/22 test environments
+  - Fixed automatic subtitle downloading in player.py across embed/direct streams and general.kodi_language=true, added 1-click Set as Kodi Default Subtitle Service & Manual Subtitle Search settings buttons, and integrated live test-device subtitle config into local Kodi 21/22 test environments
 
 Changelog v6.2.14 (2026-11-20):
 - Testing, CI & Docs Overhaul:
