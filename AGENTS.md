@@ -1,6 +1,6 @@
 # `plugin.video.kanso` Development & Engineering Rules (`AGENTS.md`)
 
-> **Master Rules:** Follow [`../development.kanso/AGENTS.md`](../development.kanso/AGENTS.md) ([GitHub](https://github.com/Kanso-Project/development.kanso/blob/main/AGENTS.md)). Place optional machine-local notes (local test device IPs, Git signing preferences) in gitignored `AGENTS.local.md`. See [docs/README.md](docs/README.md) for the full docs index and `.agents/skills/` for operational runbooks.
+> **Master Rules:** Follow `../development.kanso/AGENTS.md` ([GitHub](https://github.com/Kanso-Project/development.kanso/blob/main/AGENTS.md)). Place optional machine-local notes (local test device IPs, Git signing preferences) in gitignored `AGENTS.local.md`. See [docs/README.md](docs/README.md) for the full docs index and `.agents/skills/` for operational runbooks.
 
 ## 0. Standalone Verification & QA Commands
 
