@@ -140,6 +140,31 @@ class TestWatchNixtoons2Scraper(unittest.TestCase):
         res = self.scraper._prepare_embed_player_url(embed_url)
         self.assertIsNone(res)
 
+    @patch.object(WNT2Sources, '_make_request')
+    @patch.object(WNT2Sources, '_follow_redirect_url', side_effect=lambda u, _r: u)
+    def test_episode_title_strips_watch_prefix_for_relevance_gate(self, _mock_redir, mock_make_request):
+        """WCO 'Watch <Show> Episode N English Dubbed' link titles must normalize so relevance_gate keeps them."""
+        from resources.lib.ui import source_utils
+
+        mock_make_request.return_value = (
+            '<html><body>'
+            '<a href="/cop-craft-episode-1-english-dubbed" '
+            'title="Watch Cop Craft Episode 1 English Dubbed online">'
+            'Cop Craft Episode 1 English Dubbed</a>'
+            '</body></html>'
+        )
+        eps = self.scraper.get_episodes_from_series('https://www.wcostream.tv/anime/cop-craft')
+        self.assertEqual(len(eps), 1)
+        self.assertEqual(eps[0]['title'], 'Cop Craft Episode 1 English Dubbed')
+
+        src = self.scraper._build_direct_source(
+            'Watch Cop Craft Episode 1 English Dubbed', 'DUB', 3,
+            'https://cdn.example/getvid?evid=abc', 'https://embed.example/', 3, 'API FHD DUB'
+        )
+        self.assertEqual(src['release_title'], 'Cop Craft Episode 1 English Dubbed - DUB')
+        score = source_utils.score_title_candidate('Cop Craft', src['release_title'])
+        self.assertGreaterEqual(score, 100)
+
 
 if __name__ == '__main__':
     unittest.main()

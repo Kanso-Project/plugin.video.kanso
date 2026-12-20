@@ -1,8 +1,8 @@
 # plugin.video.kanso Architecture Roadmap & Release Milestone Ledger (`docs/PLANS.md`)
 
-**Active Production Release:** `plugin.video.kanso v6.11.2` | `service.kanso v1.3.4` | `context.kanso v1.0.51` | `service.subtitles.kanso v1.1.2`  
-**Completed Major Milestones:** `v6.3.0` ([QA_SIGNOFF.md](teamwork/sprints/v6.3.0/QA_SIGNOFF.md)) → `v6.4.0`–`v6.4.11` → `v6.5.0`–`v6.9.7` → `v6.10.0`–`v6.11.2` ([CONCERNS.md](CONCERNS.md))  
-**Verification Gate:** `python3 scripts/verify_all.py --fail-below 95` + `python3 scripts/e2e_v630_suite.py` + Local Headless Flatpak Kodi 21.3 (Omega) & Kodi 22.0-RC2 (Piers) E2E (`scripts/test_kodi_installs.py`)
+**Active Production Release:** `plugin.video.kanso v1.4.0` | `service.kanso v1.1.5` | `service.scraper.kanso v1.3.0` | `context.kanso v1.1.0` | `service.subtitles.kanso v1.0.0` | `service.kanso.megacloud v1.1.0` | `plugin.autowidget.kanso v1.3.3`  
+**Completed Major Milestones:** Pre-Rebrand `v6.3.0` ([QA_SIGNOFF.md](teamwork/sprints/v6.3.0/QA_SIGNOFF.md)) → `v6.4.0`–`v6.11.2` → Kanso-Project `v1.0.0`–`v1.4.0` ([CONCERNS.md](CONCERNS.md))  
+**Verification Gate:** `python3 scripts/verify_all.py --fail-below 95` + `python3 scripts/e2e_v630_suite.py` + `python3 ../development.kanso/scripts/verify_kanso_ecosystem.py --repo plugin.video.kanso --checks-only` + Local Headless Flatpak Kodi 21.3 (Omega) & Kodi 22.0-RC2 (Piers) E2E (`scripts/test_kodi_installs.py`)
 
 ---
 
@@ -16,23 +16,23 @@
 
 ---
 
-## 2. Current Baseline & Verification Metrics (`v6.11.2` Quad-Addon Baseline)
+## 2. Current Baseline & Verification Metrics (`v1.4.0` Kanso-Project Multi-Addon Baseline)
 
-- **Quad-Addon Footprint**: `4` add-ons (`plugin.video.kanso v6.11.2` [`157` `.py`], `service.kanso v1.3.4` [`13` `.py`, `10` AST-enforced leaves], `service.subtitles.kanso v1.1.2` [`1` `.py`], `context.kanso v1.0.51` [`1` runtime `.py` + `2` scripts]), **`172` tracked source files**, **`2,517` functions (`1,728` public)**, **`43` 1080i skin XMLs**, **`522` declared settings** (`431` plugin + `62` service + `29` subtitle), `SCHEMA_VERSION = '1.0.17'`, **11-row `SeriesProfileDialog`**, and the **6-category `DiagnosticsHubDialog` (`diagnostics_hub.xml`)**.
+- **Ecosystem Footprint**: Flagship `plugin.video.kanso v1.4.0` paired with companion add-ons `service.kanso v1.1.5` (`10` AST-enforced `kanso_service` leaves), `service.scraper.kanso v1.3.0` (consolidated torrent & embed providers including SeaDex & TsukiHime), `context.kanso v1.1.0` (deduplicated icon themes), `service.subtitles.kanso v1.0.0` (`8` subtitle providers, `29` settings), `service.kanso.megacloud v1.1.0` (dual-mode `kanso_megacloud` decryptor), `plugin.autowidget.kanso v1.3.3` (Kodi 21/22 dynamic widgets), `metadata.anime.kanso v2.1.0`, `repository.kanso v2.0.0`, and `resource.images.studios.kanso.{coloured,white} v1.1.0` (`494` canonical zero-collision PNGs each). Core plugin baseline: **`189` tracked source files**, **`43` 1080i skin XMLs**, `SCHEMA_VERSION = '1.1.0'`, **11-row `SeriesProfileDialog`**, **6-category `DiagnosticsHubDialog` (`diagnostics_hub.xml`)**, top-level **Discover Hub**, and **4 individual Watchlist menu slots** + **5-view Source Select filter bar**.
 - **Unified Offline Verification Gate (`python3 scripts/verify_all.py --fail-below 95`)**: **PASS**
-  - **Silo 1 (`ruff`)**: `E9,F63,F7,F82,F811,F405,F541` across all **4 add-ons**, `tests/`, and `scripts/` — **0 violations**.
+  - **Silo 1 (`ruff`)**: `E9,F63,F7,F82,F811,F405,F541` across `plugin.video.kanso`, sibling companions, `tests/`, and `scripts/` — **0 violations**.
   - **Silo 2 (`compileall`)**: Bytecode compilation across Python 3.11–3.14 — **0 errors**.
-  - **Silo 3 (`unittest+cov` / `--runner pytest` default, `--runner unittest` fallback)**: **`1,478` `pytest` main tests** across `tests/lint/`, `tests/unit/`, and `tests/integration/` under strict project warnings-as-errors (`-W error::DeprecationWarning:resources -W error::ResourceWarning:resources`).
-  - **Silo 4 (`coverage`)**: **100.0% module coverage (`172/172` files)** and **`100.00%` function coverage** (`2,517/2,517` functions, `1,728/1,728` public, against mechanically enforced `--fail-below 95`) via zero-overhead PEP 669 `sys.monitoring`.
+  - **Silo 3 (`pytest` default / `--workers 4`)**: **`1,682` `pytest` main tests** across `tests/lint/`, `tests/unit/`, and `tests/integration/` under strict project warnings-as-errors (`-W error::DeprecationWarning:resources -W error::ResourceWarning:resources`).
+  - **Silo 4 (`coverage`)**: **100.0% module coverage (`189/189` files)**, **`99.67%` public** / **`99.53%` all** function coverage (against mechanically enforced `--fail-below 95`) via zero-overhead PEP 669 `sys.monitoring`.
 - **Opaque-Box E2E Suite (`python3 scripts/e2e_v630_suite.py`)**: **`140/140` tests passing** (`suite_cr.py`: `72`, `suite_sp.py`: `24`, `suite_nf.py`: `24`, plus `20` inherited `test_v630_wave3_features`; see [TESTS.md](TESTS.md)).
-- **Real Headless Kodi 21.3 & 22.0-RC2 E2E (`scripts/test_kodi_installs.py`)**: `clean_audit=True` across all **4 add-ons**, `522/522` settings, `10/10` menus (`tools_menu` = 12 items), and `10/10` custom modals including `diagnostics_hub.xml`.
-- **Live Read-Only live Kodi test device (`$KANSO_LOG_HOST`) Telemetry ([CONCERNS.md](CONCERNS.md) timestamp cursor `2026-12-02 13:56:44.085` / `offset=420544`)**:
-  - `R-01` through `R-72` verified resolved across production and local E2E (`v6.11.2` `PRODUCTION_CONFIRMED` with `0` Otaku errors, `41/41` `100.0%` Zero-Wait hits, clean `diagnostics_hub.xml` `0` `C-36` errors, and single-mirror `animepahe.pw` scraping).
-  - `C-37` hardened through `service.kanso v1.3.4` (`10` leaves), 3-layer mid-upgrade import-race guard + zero-leak `daemon._shutdown_cleanup()` (`SettingsRouter.release_proxies()` + `gc.collect()`), and 32-bit ARM RSS/VmSize scaling (`900 MB` / `2600 MB` on `<= 2 GB` sticks; `1152 MB` RSS / `3400 MB` VmSize on `> 2500 MB` RAM devices). Only passive watch items (`C-14`, `C-35`, `C-37` live marathon telemetry confirmation) remain.
+- **Ecosystem Portability & Alignment Gate**: `python3 ../development.kanso/scripts/verify_kanso_ecosystem.py` (`0` FAILs across all 16 repos, zero workstation path / LAN IP leaks, marker-rendered catalogs, and `C-27` acyclic DAG verification).
+- **Live Read-Only Kodi Test Device (`$KANSO_LOG_HOST`) Telemetry (Review #6 cursor `2026-12-19 19:35:04.649` in `../development.kanso/docs/CONCERNS.md`)**:
+  - `0` Kanso Python tracebacks and `10/10` (`100%`) Zero-Wait playback hits on `v1.3.18`+.
+  - `C-60` (host-scoped `kanso.megaplay.dead` negative cache in `plugin.video.kanso` & `service.scraper.kanso`) and `C-58` (`plugin.autowidget.kanso v1.3.3` per-plugin-host serialization + `1.5s` abort-safe inter-item stagger) shipped to live CDN (`omega/` & `piers/`), awaiting passive `PRODUCTION_CONFIRMED` log verification.
 
 ---
 
-## 3. Delivered Architecture Milestones (`v6.3.0` → `v6.11.2`)
+## 3. Delivered Architecture Milestones (`v6.3.0` → `v6.11.2` & Kanso `v1.0.0` → `v1.4.0`)
 
 ### 3.1 `v6.3.0` Tri-Addon Foundation & Resilience Wave (`SP-01..03`, `CR-01..05`, `NF-01..08`)
 - **Diagnostics & Asset Hygiene**: Created strictly read-only `../development.kanso/scripts/audit_onn_logs.py` (`SP-03`), deduplicated 41 case-insensitive studio logo groups across `context.kanso` (`530` canonical PNGs per theme, later tightened to `494` zero-slug/SHA-256 duplicates) and optimized root `poster.png`/`icon.png` assets (`CR-01`), enforced SQLite WAL vs. `?mode=ro` URI separation (`CR-02`), converted all 11 remaining `>0.5s` blocking sleeps to `control.monitor.waitForAbort()` (`CR-05`), and locked multi-addon CI/release parity (`CR-03`, `CR-04`).
@@ -82,6 +82,11 @@
 - **ONN Production Hardening, Widget Nav & ChangeLog Fix (`v6.10.1`–`v6.10.3`, `service.kanso v1.3.1`–`v1.3.3`, `context.kanso v1.0.51`)**: Added 3-layer mid-upgrade import-race protection (`service.py:_import_plugin_modules()` 15s retry + `importlib.invalidate_caches()` + `sys.modules` purge), zero-leak `daemon._shutdown_cleanup()` (`SettingsRouter.release_proxies()` + `gc.collect()`), widget-safe `ActivateWindow(Videos, ..., return)` in `context.kanso`, `changelog.version` eligibility gating + `TextViewerXML` 60 KB UTF-8 cap + `?content_type=video` root-launch handling, and timestamp-first `docs/CONCERNS.md` log review cursors (`audit_onn_logs.py --since`).
 - **Diagnostics, Health & Maintenance Center & Real-Time Scraper Analytics (`v6.11.0`, `service.kanso v1.3.4`)**: Shipped the dedicated 6-category Settings-style modal (`diagnostics_hub.xml` + `windows/diagnostics_hub.py` + `ui/diagnostics_telemetry.py`, `open_diagnostics_hub` `#30121`–`#30122` in `service.kanso` [`62` settings]), cleaned Tools Menu (`29 -> 12` items, removing duplicate `browse_year_season`), fixed dead `backup_settings`/`restore_settings` routes via `@multi_route`, wired live hit/miss/error telemetry (`was_last_get_cache_hit()`, `record_provider_scrape_event()`, `scraper_analytics_v2`), hydrated cross-invoker `circuit_breaker.get_snapshot()` & `domains.get_failed_mirrors()`, and expanded `get_database_telemetry()` / `check_database_integrity()` to all 6 SQLite DBs.
 
+### 3.9 Kanso-Project Rebrand & `v1.0.0` → `v1.4.0` Milestones
+- **Kanso-Project Rebrand, Wave 4 Decomposition & Standalone Ecosystem (`v1.0.0`–`v1.2.0`)**: Completed full Kanso-Project brand/symbol migration (`OtakuBrowser` -> `KansoBrowser`, `SCHEMA_VERSION = '1.1.0'`), decomposed `ui/database.py` into `ui/db/*` modules and unified torrent base helpers (`pages/torrent_base.py`), extracted standalone `service.scraper.kanso` (4-way `SettingsRouter` + `pages/scraper_bridge.py`) and dual-mode `service.kanso.megacloud v1.1.0` (`kanso_megacloud`), added lazy route dispatch, and adopted `plugin.autowidget.kanso` (`LGPL-3.0-or-later`) alongside `repository.kanso v2.0.0` multi-channel (`repo/`, `omega/`, `piers/`) CDN assembly.
+- **Discovery UX, Slim `v2.9` DB Sync, Bencode Sizing & MegaPlay Resilience (`v1.3.0`–`v1.3.18`)**: Ported upstream improvements (SeaDex, TsukiHime, provider priority sorting, BAD LINK removal), added `window.MP_CFG` (`megaplays.se`) and exact `.torrent` bencode per-episode pack sizing (`torrent_meta.py`), introduced top-level **Discover Hub** with AutoWidget-pure leaf lists, **4 individual Watchlist menu slots**, and **5-view Source Select filter bar**, upgraded `service.kanso` (`v1.1.5`) to slim `v2.9` daily/weekly `xz` DB sync with `content_sha256` short-circuiting, added generic 6-chapter OP/ED outro detection, and fixed `C-60` cross-host MegaPlay negative-cache poisoning (`host:mal_id:lang`) alongside `plugin.autowidget.kanso v1.3.3` per-plugin-host serialization + `1.5s` stagger (`C-58`).
+- **Scraper Consolidation, Icon Deduplication & Studio Pack Normalization (`v1.4.0`, `service.scraper.kanso v1.3.0`, `context.kanso v1.1.0`, Studio Packs `v1.1.0`)**: Retired legacy `resources/lib/pages/{seadex.py,tsukihime.py}` (`-629` lines) so all torrent & embed scraping routes cleanly through `service.scraper.kanso v1.3.0` via `pages/scraper_bridge.py`; added fallback-only `_ICON_ALIASES` in `ui/utils.py` paired with `context.kanso v1.1.0` (`33` duplicate PNGs removed, `-255.4 KB`) and `resource.images.studios.kanso.{coloured,white} v1.1.0` (`494` canonical `oxipng`-optimized PNGs matching `context.kanso`, `-70%` smaller, zero case collisions).
+
 ---
 
 ## 4. Subsystem Architecture & Reference Map
@@ -89,13 +94,13 @@
 ```mermaid
 flowchart LR
     subgraph Docs["Authoritative Engineering References (docs/)"]
-        F["FEATURES.md\n(Quad-Addon Catalog)"]
+        F["FEATURES.md\n(Multi-Addon Catalog)"]
         I["INTEGRATIONS.md\n(IPC, Widgets, APIs)"]
         A["ARCHITECTURE.md\n(High-Level Overview)"]
         D["DATA_MODELS_AND_STATE.md\n(SQLite & Window(10000))"]
         R["ROUTING_AND_UI_MAP.md\n(@Routes & 43 WindowXMLs)"]
         L["ALGORITHMS_AND_LOGIC.md\n(Scoring, Failover, Sync Math)"]
-        S["SCRAPERS_AND_EXTRACTORS.md\n(17 Scrapers & 7 Debrid/Usenet Providers / 10 Modules)"]
+        S["SCRAPERS_AND_EXTRACTORS.md\n(Consolidated Scrapers & Debrid/Usenet Providers)"]
     end
 
     A --> D
@@ -111,31 +116,36 @@ flowchart LR
 
 | Risk ID | Description | Likelihood | Impact | Active Mechanical Mitigation |
 |---|---|---|---|---|
-| **R-01** | `AGENTS.md` exceeds Antigravity's 24 KB per-file context budget | Low | High | `test_docs_and_customizations.py` enforces `< 19,500` byte soft warning and `< 22,000` byte hard limit; detailed schemas and formulas live in `docs/*.md`. |
-| **R-02** | Circular `<requires>/<import>` dependency across the **4 add-ons** freezes Kodi 22 `DialogAddonInfo.xml` (`C-27`) | Low | Critical | `context.kanso` and `service.subtitles.kanso` import **only** `xbmc.python`; `service.kanso` imports only `xbmc.python` + third-party `script.module.*` and zero plugin imports in leaf modules; enforced by `test_ast_integrity.py`. |
+| **R-01** | `AGENTS.md` exceeds Antigravity's 24 KB per-file context budget | Low | High | `test_docs_and_customizations.py` and `verify_kanso_ecosystem.py` enforce `< 19,500` byte soft warning (`<= 18,500` B target) and `< 22,000` byte hard limit; detailed schemas and formulas live in `docs/*.md`. |
+| **R-02** | Circular `<requires>/<import>` dependency across Kanso companion add-ons freezes Kodi 22 `DialogAddonInfo.xml` (`C-27`) | Low | Critical | No companion add-on (`service.kanso`, `service.scraper.kanso`, `context.kanso`, `service.subtitles.kanso`, `service.kanso.megacloud`, `plugin.autowidget.kanso`) may `<import addon="plugin.video.kanso"/>` or import `resources.*`; enforced by `test_ast_integrity.py` and `verify_kanso_ecosystem.py`. |
 | **R-03** | Bypassing `xbmcvfs` or reusing subtitle filenames causes Kodi 22 `g_directoryCache` misses (`C-30`/`C-33`) | Low | High | `control.atomic_write_text()` + unique per-play `sub_tag` nonces in `resolver.py` and `routes/playback.py`. |
 | **R-04** | `BaseWindow.close()` short-circuiting if `self._win_closed = True` is set before `self.close()` (`R-56`) | Low | High | Window subclasses must call `self.close()` before setting `_win_closed = True`, covered by `test_windowxml_event_dispatch.py`. |
-| **R-05** | SQLite schema evolution across existing user `malSync.db` installations | Low | High | Idempotent `CREATE TABLE IF NOT EXISTS` + `PRAGMA table_info` column probes in `database.py` and `database_sync.py`. |
+| **R-05** | SQLite schema evolution across existing user `malSync.db` installations | Low | High | Idempotent `CREATE TABLE IF NOT EXISTS` + `PRAGMA table_info` column probes in `ui/db/` and `database_sync.py`. |
 
 ---
 
 ## 6. Quantitative Definition of Done (Release & Sprint Gate)
 
 Every feature branch and release must satisfy all five gates before tag push:
-1. **Fast Pre-Commit Gate**: `python3 scripts/qa_fast.py` passes in `< 30s` (`ruff`, `compileall`, AST/quality/doc linters [`47` tests], targeted unit tests).
-2. **Full 4-Silo Offline Gate**: `python3 scripts/verify_all.py --fail-below 95` passes across all **4 add-ons** with 0 ruff errors, 0 compileall errors, 0 project `DeprecationWarning`/`ResourceWarning`, **`1,478+` `pytest` main tests**, **100% module coverage (`172/172` files)**, **`522` settings + 11-row `SeriesProfileDialog` + 6-category `DiagnosticsHubDialog` parity**, and **`>= 95%` function coverage** (currently **`100.00%`** across `2,517/2,517` functions).
-3. **Opaque-Box E2E Suite**: `python3 scripts/e2e_v630_suite.py` passes **`140/140`** tests.
-4. **Single-Command Release & CDN Verification**: `python3 scripts/release_addon.py --bump patch --title "<Banner <=32 chars>" -m "<Bullets>"` verifies both gates in parallel, tags `--no-sign`, pushes `main` + `vX.Y.Z`, and confirms HTTP 200 on all **4 release ZIPs** on GitHub Releases and `https://kanso-project.github.io/`.
-5. **Post-Release Passive Read-Only Telemetry**: `python3 ../development.kanso/scripts/audit_onn_logs.py --concerns docs/CONCERNS.md` confirms zero regressions across all 4 add-ons on `<device-ip>` after standard Kodi repository auto-update.
+1. **Fast Pre-Commit Gate**: `python3 scripts/qa_fast.py` passes in `< 30s` (`ruff`, `compileall`, AST/quality/doc linters, targeted unit tests).
+2. **Full 4-Silo Offline Gate**: `python3 scripts/verify_all.py --fail-below 95` passes with 0 ruff errors, 0 compileall errors, 0 project `DeprecationWarning`/`ResourceWarning`, **`1,682+` `pytest` main tests**, **100% module coverage (`189/189` files)**, and **`>= 95%` function coverage** (currently **`99.67%` public / `99.53%` all**).
+3. **Opaque-Box E2E & Ecosystem Alignment Gates**: `python3 scripts/e2e_v630_suite.py` passes **`140/140`** tests, and `python3 ../development.kanso/scripts/verify_kanso_ecosystem.py` reports `0` FAILs (portability, link integrity, channel matrix, and marker-rendered docs).
+4. **Multi-Channel Release & Live CDN Verification**: `python3 ../development.kanso/scripts/kanso_release.py` runs `run_doc_preflight()`, cuts channel-tagged releases (`omega`/`piers`/`repo`), triggers a single batched `repository.kanso` Pages rebuild (with stalled-build recovery), and confirms live CDN parity via `../development.kanso/scripts/kanso_status.py --cdn`.
+5. **Post-Release Passive Read-Only Telemetry**: `python3 ../development.kanso/scripts/audit_onn_logs.py --host "$KANSO_LOG_HOST" --concerns ../development.kanso/docs/CONCERNS.md` confirms zero regressions on `<device-ip>` after standard Kodi repository auto-update.
 
 ---
 
-## 7. Forward Strategic Roadmap (Post-`v6.11.2` Backlog)
+## 7. Forward Strategic Roadmap (Post-`v1.4.0` Backlog)
 
-### 7.1 Active Engineering Sprint (`v6.12.0` — Quality Depth & Wave 4 Architecture Refactor)
-- **Option A — Quality Depth (`pytest-cov` Line/Branch Baseline + Negative-Path Hardening)**: Add `scripts/audit_branch_coverage.py` + opt-in `verify_all.py --branch-cov` line & branch coverage reporting, and harden high-risk negative/edge paths in `debrid/`, `pages/`, `player.py`, `resolver.py`, and `subtitles/`.
-- **Option B — Wave 4 Architecture Refactor**: Decompose `ui/database.py` (`4,070` lines) into `ui/db/{connection,cache,shows,mappings,watchlist,telemetry,jobs,overrides}.py` behind a 100%-compatible facade, unify torrent scraper boilerplate into `pages/torrent_base.py`, and cap `bitsearch.py` tail-latency fan-out with a per-scrape fail-fast circuit breaker.
+### 7.1 Active Issues & Production Resilience Priorities
+- **Startup & Widget Navigation Latency (`plugin.video.kanso#2`, `C-58`)**: Evaluate `reuselanguageinvoker` feasibility and menu back-navigation caching on top of `plugin.autowidget.kanso v1.3.3` per-plugin-host serialization + stagger, targeting lower cold-boot `init_ms` on Android TV hardware.
+- **Fresh Kodi 22 Kanso UI Screenshots (`plugin.video.kanso#1`)**: Capture updated Kanso-branded screenshots (`screenshot-01.jpg`–`screenshot-08.jpg`) showcasing Discover Hub, Source Select filter bar, Series Profile, and Diagnostics Hub.
+- **Optional Specials & Extras (`Season 0`) Folder (`development.kanso#2`)**: Surface OVAs, ONAs, recaps, and specials cleanly via Simkl & AniZip mappings without polluting main episode numbering.
+- **Production Telemetry Hardening (`C-50`–`C-59`)**:
+  - `C-55` / `C-59`: 32-bit ARM memory watermark & SQLite vacuum/checkpoint guards during sustained binge sessions.
+  - `C-50` / `C-51`: Persistent 24h host-health cache and `proxy?url=` unwrapping for dead/proxied embed relays.
+  - `C-52` / `C-53` / `C-57`: Faster multi-candidate failover rotation and adaptive `bitsearch` latency skipping.
 
-### 7.2 Open Forward Backlog (`NF-10`, `NF-13`)
+### 7.2 Longer-Term Strategic Backlog (`NF-10`, `NF-13`)
 - **`NF-10` — Offline Watchlist & Metadata Snapshot Bundles**: Exportable/importable `.tar.xz` snapshot bundles containing `malSync.db`, `search.db`, and `series_overrides` for 1-click LAN migration between Kodi devices.
 - **`NF-13` — Local LAN Peer Cache Discovery (mDNS / ZeroConf)**: Opt-in read-only SQLite metadata & `mappings.db`/`anime_metadata.db` LAN peer sharing across secondary Kodi boxes on the same home subnet.
