@@ -317,6 +317,34 @@ class TestFlareSolverrAndScraperRemediations(unittest.TestCase):
         self.assertEqual(ap._normalize_title("Frieren: Beyond Journey’s End"), "Frieren: Beyond Journey's End")
         self.assertEqual(ap._normalize_title("“Attack on Titan”"), '"Attack on Titan"')
 
+    def test_gatecrasher_timeout_bounds_and_domains_probe_timeout(self):
+        """_execute_flaresolverr clamps timeout to 15-60s and /api/v1/domains probe uses 4.0s timeout."""
+        fs_json = json.dumps({
+            'status': 'ok',
+            'solution': {'status': 200, 'url': 'https://animepahe.pw/', 'headers': {}, 'response': 'ok', 'cookies': []},
+        })
+        for raw_setting, expected_ms in ((5, 15000), (30, 30000), (120, 60000)):
+            with patch('resources.lib.ui.control.getSetting', return_value='http://127.0.0.1:8191/v1'), \
+                 patch('resources.lib.ui.control.getInt', return_value=raw_setting), \
+                 patch('resources.lib.ui.client._basic_request', return_value=fs_json) as mock_req:
+                soln = client._execute_flaresolverr('https://animepahe.pw/')
+                self.assertIsNotNone(soln)
+                sent_payload = mock_req.call_args.kwargs['post']
+                self.assertEqual(sent_payload['maxTimeout'], expected_ms)
+
+        mock_resp = MagicMock()
+        mock_resp.status = 200
+        mock_resp.read.return_value = json.dumps({
+            'status': 'ok',
+            'domains': [{'domain': 'animepahe.pw', 'configured': True, 'expired': False}],
+        }).encode('utf-8')
+        mock_conn = MagicMock()
+        mock_conn.getresponse.return_value = mock_resp
+        with patch('http.client.HTTPConnection', return_value=mock_conn) as mock_http, \
+             patch('resources.lib.ui.control.getSetting', return_value='http://127.0.0.1:8191/v1'):
+            self.assertTrue(client._gatecrasher_has_cached_domain('https://animepahe.pw/'))
+            self.assertEqual(mock_http.call_args.kwargs['timeout'], 4.0)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -317,9 +317,9 @@ def _gatecrasher_has_cached_domain(url):
             conn_host = parsed_base.hostname or ''
             if conn_host:
                 if parsed_base.scheme.lower() == 'https':
-                    conn = http.client.HTTPSConnection(conn_host, parsed_base.port or 443, timeout=1.5)
+                    conn = http.client.HTTPSConnection(conn_host, parsed_base.port or 443, timeout=4.0)
                 else:
-                    conn = http.client.HTTPConnection(conn_host, parsed_base.port or 80, timeout=1.5)
+                    conn = http.client.HTTPConnection(conn_host, parsed_base.port or 80, timeout=4.0)
                 base_path = (parsed_base.path or '').rstrip('/')
                 conn.request('GET', f'{base_path}/api/v1/domains', headers={'Accept': 'application/json'})
                 resp = conn.getresponse()
@@ -469,8 +469,8 @@ def _execute_flaresolverr(target_url, timeout=None, post=None, return_only_cooki
         return None
 
     fs_setting_timeout = control.getInt('fs_timeout')
-    effective_sec = fs_setting_timeout if fs_setting_timeout and fs_setting_timeout > 0 else 25
-    effective_sec = min(max(int(effective_sec), 10), 30)
+    effective_sec = fs_setting_timeout if fs_setting_timeout and fs_setting_timeout > 0 else 30
+    effective_sec = min(max(int(effective_sec), 15), 60)
 
     if post is not None:
         post_str = post.decode('utf-8', errors='ignore') if isinstance(post, (bytes, bytearray)) else str(post)
