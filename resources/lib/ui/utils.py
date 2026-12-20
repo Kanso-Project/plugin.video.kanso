@@ -26,15 +26,33 @@ from resources.lib.ui import control, database
 # Cache for artwork file paths to avoid repeated os.path.exists() calls
 _artwork_path_cache = {}
 
+# Fallback-only icon aliases for byte-identical PNG pairs deduplicated in context.kanso
+_ICON_ALIASES = {
+    'currently_watching.png': 'current.png',
+    'paused.png': 'on_hold.png',
+    'watch_history.png': 'sort_select.png',
+    'ovas.png': 'onas.png',
+    'upcoming.png': 'latest.png',
+    'airing_dubbed_anime.png': 'airing_anime.png',
+}
+
 
 def _get_artwork_path(filename):
-    """Get artwork path with caching to reduce disk I/O"""
+    """Get artwork path with caching and fallback-only icon alias resolution."""
     if filename in _artwork_path_cache:
         return _artwork_path_cache[filename]
 
     genre_path = os.path.join(control.KANSO_GENRE_PATH, filename)
-    art_path = os.path.join(control.KANSO_ICONS_PATH, filename)
-    result = genre_path if os.path.exists(genre_path) else art_path
+    if os.path.exists(genre_path):
+        result = genre_path
+    else:
+        art_path = os.path.join(control.KANSO_ICONS_PATH, filename)
+        if os.path.exists(art_path):
+            result = art_path
+        else:
+            alias = _ICON_ALIASES.get(filename)
+            alias_path = os.path.join(control.KANSO_ICONS_PATH, alias) if alias else ''
+            result = alias_path if (alias_path and os.path.exists(alias_path)) else art_path
     _artwork_path_cache[filename] = result
     return result
 
