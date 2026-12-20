@@ -297,6 +297,61 @@ class TestDocsAndCustomizations(unittest.TestCase):
         self.assertGreaterEqual(scanned, 20, f"Expected >= 20 docs/skills/scripts scanned, got {scanned}")
         self.assertEqual(violations, [], "Non-portable local paths or LAN IPs detected:\n  " + "\n  ".join(violations))
 
+    def test_documented_architecture_fact_parity(self):
+        """Verify stable structural facts (companion requires, curated pages, kanso_service leaves) match docs."""
+        xml_path = os.path.join(_REPO_ROOT, 'addon.xml')
+        agents_path = os.path.join(_REPO_ROOT, 'AGENTS.md')
+        readme_path = os.path.join(_REPO_ROOT, 'README.md')
+        arch_path = os.path.join(_REPO_ROOT, 'docs', 'ARCHITECTURE.md')
+
+        root = ET.parse(xml_path).getroot()
+        kanso_companions = sorted(
+            imp.attrib['addon']
+            for imp in root.findall('./requires/import')
+            if 'kanso' in imp.attrib.get('addon', '')
+        )
+        self.assertGreaterEqual(len(kanso_companions), 5, f"Expected >= 5 Kanso companion imports, got {kanso_companions}")
+
+        with open(agents_path, 'r', encoding='utf-8') as fh:
+            agents_text = fh.read()
+        with open(readme_path, 'r', encoding='utf-8') as fh:
+            readme_text = fh.read()
+        with open(arch_path, 'r', encoding='utf-8') as fh:
+            arch_text = fh.read()
+
+        for companion in kanso_companions:
+            self.assertIn(companion, agents_text, f"Companion {companion!r} from addon.xml missing in AGENTS.md")
+            self.assertIn(companion, readme_text, f"Companion {companion!r} from addon.xml missing in README.md")
+
+        # Curated in-addon providers highlighted in README.md must exist in resources/lib/pages/
+        curated_pages = ('seadex', 'tsukihime')
+        pages_dir = os.path.join(_REPO_ROOT, 'resources', 'lib', 'pages')
+        checked_pages = 0
+        for mod in curated_pages:
+            self.assertIn(mod, readme_text.lower(), f"Curated provider {mod!r} missing from README.md")
+            self.assertTrue(
+                os.path.isfile(os.path.join(pages_dir, f'{mod}.py')),
+                f"Curated provider module resources/lib/pages/{mod}.py missing on disk",
+            )
+            checked_pages += 1
+        self.assertEqual(checked_pages, len(curated_pages))
+
+        # When sibling service.kanso checkout is present, verify every kanso_service leaf module is documented
+        sibling_ks_dir = os.path.join(os.path.dirname(_REPO_ROOT), 'service.kanso', 'resources', 'lib', 'kanso_service')
+        if os.path.isdir(sibling_ks_dir):
+            leaf_modules = sorted(
+                os.path.splitext(fn)[0]
+                for fn in os.listdir(sibling_ks_dir)
+                if fn.endswith('.py') and fn not in ('__init__.py', 'daemon.py')
+            )
+            self.assertGreaterEqual(len(leaf_modules), 10, f"Expected >= 10 kanso_service leaf modules, got {leaf_modules}")
+            for leaf in leaf_modules:
+                self.assertIn(
+                    leaf,
+                    arch_text,
+                    f"service.kanso leaf module {leaf!r} missing from docs/ARCHITECTURE.md",
+                )
+
 
 if __name__ == '__main__':
     unittest.main()
