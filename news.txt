@@ -1,5 +1,15 @@
 ========================
-[B]KANSO v1.4.1.piers.2[/B]
+[B]KANSO v1.4.2.piers.1[/B]
+WatchNixtoons2 Embed Fix
+========================
+
+v1.4.2 Highlights:
+  * Prepend series_title to bare WCO episode labels ("Episode 1
+    English Dubbed FullHD") when building WatchNixtoons2 release_title
+    so WCO embeds survive sortSources relevance gating alongside torrents
+
+========================
+[B]KANSO v1.4.1[/B]
 Gatecrasher & WCO Embed Fixes
 ========================
 
