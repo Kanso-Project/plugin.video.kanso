@@ -1,4 +1,4 @@
-Changelog v1.4.1 (2026-12-20):
+Changelog v1.4.1.piers.2 (2026-12-20):
 - Gatecrasher Vault Routing & WatchNixtoons2 Relevance Fix:
   - Route Cloudflare 403/503 responses to configured Gatecrasher /v1 when Gatecrasher holds an active vaulted session for the host (fixing AnimePahe bypassing Gatecrasher on Attention Required! / cf-alert-error pages while preserving 0ms fast-fail for unconfigured hard WAF blocks)
   - Strip leading "Watch " and trailing " online" wrapper text from WatchNixtoons2 episode titles so WCO direct embeds score cleanly in sortSources instead of being dropped by the relevance gate alongside torrents
