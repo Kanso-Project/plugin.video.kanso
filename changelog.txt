@@ -1,4 +1,9 @@
-Changelog v1.4.4.omega.1 (2026-12-20):
+Changelog v1.4.5.omega.1 (2026-12-20):
+- Gatecrasher Client Timeout Alignment:
+  - Increase localhost Gatecrasher /api/v1/domains probe timeout in client.py from 1.5s to 4.0s to avoid premature BrokenPipe disconnects under Android background pre-scrape load
+  - Align _execute_flaresolverr() timeout clamping in client.py to 15-60s (default 30s) matching service.kanso.gatecrasher v2.1.6
+
+Changelog v1.4.4 (2026-12-20):
 - Fix Nyaa, AnimeTosho, and nekoBT Multi-Season Filtering:
   - Parse pipe-joined "(Title A)|(Title B)" query strings in source_utils.filter_sources() and strip Season N / Dai N Ki / (YYYY) suffixes in sequel/split-cour alias expansion so Nyaa and AnimeTosho sequel torrents score cleanly instead of returning 0
   - Allow explicit SxxExx releases matching non-split Season 2+ (e.g. S03E01) past split_cour_strict in source_utils.filter_sources() while keeping split-cour Part 1 leaks rejected

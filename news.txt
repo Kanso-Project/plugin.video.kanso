@@ -1,5 +1,17 @@
 ========================
-[B]KANSO v1.4.4.omega.1[/B]
+[B]KANSO v1.4.5.omega.1[/B]
+Gatecrasher Timeout Alignment
+========================
+
+v1.4.5 Highlights:
+  * Bump localhost Gatecrasher /api/v1/domains probe timeout from 1.5s
+    to 4.0s to prevent premature disconnects during low-memory Android
+    background pre-scrapes
+  * Align _execute_flaresolverr() timeout clamping to Gatecrasher's
+    15-60s range (default 30s)
+
+========================
+[B]KANSO v1.4.4[/B]
 Nyaa / Tosho / nekoBT Fix
 ========================
 
