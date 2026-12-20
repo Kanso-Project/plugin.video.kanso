@@ -90,6 +90,81 @@ class TestPartFilter(unittest.TestCase):
         self.assertEqual(part_filter.filter_sources([]), [])
         self.assertEqual(part_filter.filter_sources(None), [])
 
+    def test_multi_season_non_split_preserves_canonical_s03e01_and_s3_batch(self):
+        """Regular Season 3 with cumulative global offset (25-36) must keep S03E01 & S3 [01-12] while dropping S01E01."""
+        mapping_mock = {
+            'thetvdb_id': 434704,
+            'thetvdb_season': 3,
+            'thetvdb_part': 2,
+            'anime_media_episodes': '1 - 12',
+            'global_media_episodes': '25 - 36',
+            'mal_title': 'Tensei Kizoku, Kantei Skill de Nariagaru Dai 3 Ki',
+        }
+        sources = [
+            {'name': '[Yameii] As a Reincarnated Aristocrat - S03E01 [English Dub]', 'type': 'torrent'},
+            {'name': '[ToonsHub] As a Reincarnated Aristocrat S03E01 1080p CR WEB-DL DUAL AAC2.0', 'type': 'torrent'},
+            {'name': '[ASW] Tensei Kizoku - 25 [1080p]', 'type': 'torrent'},
+            {'name': '[Prejudice-Studio] Tensei Kizoku S3 [01-12] [1080p]', 'type': 'torrent'},
+            {'name': '[Yameii] As a Reincarnated Aristocrat - S01E01 [English Dub]', 'type': 'torrent'},
+        ]
+        with patch.object(part_filter, '_user_wants_chinese', return_value=False), \
+             patch.object(part_filter, '_get_mappings_info', return_value=mapping_mock), \
+             patch.object(part_filter, 'part_info', return_value=(3, '', [])), \
+             patch.object(part_filter, '_is_same_season_split_cour', return_value=False):
+            result = part_filter.filter_sources(sources, mal_id=60601, episode=1, season=3)
+            names = [s['name'] for s in result]
+            self.assertIn('[Yameii] As a Reincarnated Aristocrat - S03E01 [English Dub]', names)
+            self.assertIn('[ToonsHub] As a Reincarnated Aristocrat S03E01 1080p CR WEB-DL DUAL AAC2.0', names)
+            self.assertIn('[ASW] Tensei Kizoku - 25 [1080p]', names)
+            self.assertIn('[Prejudice-Studio] Tensei Kizoku S3 [01-12] [1080p]', names)
+            self.assertNotIn('[Yameii] As a Reincarnated Aristocrat - S01E01 [English Dub]', names)
+
+    def test_webdl_multi_audio_strictly_excludes_multi_subs_only_and_vostfr(self):
+        """WEB-DL MULTi / DUAL audio detection must NEVER misclassify Multi-Subs-only or VF/VOSTFR releases as DUB."""
+        from resources.lib.ui import source_utils
+
+        should_pass_dub = [
+            '[ToonsHub] As a Reincarnated Aristocrat S03E01 1080p CR WEB-DL MULTi AAC2.0 H.264',
+            '[VARYG] The Apothecary Diaries S03E01 Locusts 1080p CR WEB-DL MULTi AAC2.0 H.264 (Multi-Subs)',
+            '[ToonsHub] As a Reincarnated Aristocrat S03E01 1080p CR WEB-DL DUAL AAC2.0 H.264',
+            '[Yameii] The Apothecary Diaries - S03E01 [English Dub] [CR WEB-DL 1080p]',
+        ]
+        must_reject_dub = [
+            '[DKB] Kusuriya no Hitorigoto - S03E11 [1080p][HEVC x265 10bit][Multi-Subs][weekly]',
+            '[Erai-raws] Kusuriya no Hitorigoto 3rd Season - 12 [1080p CR WEBRip HEVC AAC][MultiSub]',
+            '[Trix] Kusuriya no Hitorigoto S03E11 [WEBRip 1080p AV1 Opus] (Multi Subs, VOSTFR)',
+            '[VARYG] The Apothecary Diaries S03E11 The Banquet 1080p CR WEB-DL AAC2.0 H.264 (Multi-Subs)',
+            '[ToonsHub] The Apothecary Diaries S03E11 1080p CR WEB-DL AAC2.0 H.264 (Multi-Subs)',
+            '[Feibanyama] The Apothecary Diaries S03E01 [CR WebRip 1080p H265 Veryslow AAC Multi-Subs]',
+            '[Kosaka] The Apothecary Diaries - S03E11 (WEBRip 1080p AV1 OPUS) [MultiSubs]',
+            '[SubGroup] Show S03E01 1080p CR WEB-DL Multi-Subs AAC2.0 H.264',
+            'The Apothecary Diaries S03E01 MULTi 1080p CR WEB-DL AAC2.0 x264-Tsundere-Raws (VF, FRENCH, VOSTFR)',
+        ]
+
+        for t in should_pass_dub:
+            item = {'release_title': t, 'lang': source_utils.getAudio_lang(t), 'info': source_utils.getInfo(t)}
+            self.assertIn(item['lang'], (0, 1, 3), f'Expected multi/dual/dub lang for: {t}')
+            self.assertEqual(len(source_utils.filter_sources_by_audio([item], 2)), 1, f'Expected DUB keep for: {t}')
+
+        for t in must_reject_dub:
+            item = {'release_title': t, 'lang': source_utils.getAudio_lang(t), 'info': source_utils.getInfo(t)}
+            self.assertEqual(item['lang'], 2, f'Multi-Subs/VOSTFR release MUST stay SUB (lang=2): {t}')
+            self.assertEqual(len(source_utils.filter_sources_by_audio([item], 2)), 0, f'Must NOT pass DUB filter: {t}')
+
+    def test_strip_season_titles_handles_season_dai_ki_and_year(self):
+        from resources.lib.pages.torrent_base import TorrentScraperBase
+
+        stripped = TorrentScraperBase._strip_season_titles([
+            'Tensei Kizoku, Kantei Skill de Nariagaru Dai 3 Ki',
+            "As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World Season 3",
+            'Kusuriya no Hitorigoto (2026)',
+            'Blue Exorcist: Beyond the Snow Saga',
+        ])
+        self.assertIn('Tensei Kizoku, Kantei Skill de Nariagaru', stripped)
+        self.assertIn("As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World", stripped)
+        self.assertIn('Kusuriya no Hitorigoto', stripped)
+        self.assertIn('Blue Exorcist', stripped)
+
 
 if __name__ == '__main__':
     unittest.main()
