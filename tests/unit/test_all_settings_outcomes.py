@@ -506,6 +506,7 @@ CONTEXT_CUSTOMIZATION_SETTING_IDS = {
     "context.kanso.deletefromdatabase",
     "context.kanso.watchlist",
     "context.kanso.markedaswatched",
+    "context.kanso.markedasunwatched",
     "context.kanso.markpreviouswatched",
     "context.kanso.fanartselect",
     "context.kanso.clearcache",
@@ -831,8 +832,8 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         across plugin.video.kanso, service.kanso, and service.subtitles.kanso,
         ensuring 0 omitted settings.
         """
-        self.assertEqual(len(self.declared_settings), 550, f"Expected 550 declared settings, got {len(self.declared_settings)}")
-        self.assertEqual(len(TESTED_SETTING_IDS), 550, f"Expected 550 tested settings in registry, got {len(TESTED_SETTING_IDS)}")
+        self.assertEqual(len(self.declared_settings), 551, f"Expected 551 declared settings, got {len(self.declared_settings)}")
+        self.assertEqual(len(TESTED_SETTING_IDS), 551, f"Expected 551 tested settings in registry, got {len(TESTED_SETTING_IDS)}")
         self.assertEqual(
             set(self.declared_settings.keys()), TESTED_SETTING_IDS,
             "TESTED_SETTING_IDS does not match declared_settings across plugin + service + subtitles + scraper settings.xml"
@@ -849,7 +850,7 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         self.assertEqual(len(ACCOUNTS_SETTING_IDS), 42)
         self.assertEqual(len(WATCHLIST_SETTING_IDS), 38)
         self.assertEqual(len(MENU_CUSTOMIZATION_SETTING_IDS), 73)
-        self.assertEqual(len(CONTEXT_CUSTOMIZATION_SETTING_IDS), 17)
+        self.assertEqual(len(CONTEXT_CUSTOMIZATION_SETTING_IDS), 18)
         self.assertEqual(len(MAINTENANCE_SETTING_IDS), 123)
 
     # ── Category 1: General (45 settings) ──────────────────────────────────────
@@ -1500,6 +1501,15 @@ class TestAllSettingsOutcomes(unittest.TestCase):
         control.process_context()
         self.assertEqual(control.homeWindow.getProperty('context.kanso.seriesprofile'), 'true')
 
+        control.setBool('context.kanso.markedaswatched', True)
+        control.setBool('context.kanso.markedasunwatched', False)
+        control.process_context()
+        self.assertEqual(control.homeWindow.getProperty('context.kanso.markedaswatched'), 'true')
+        self.assertEqual(control.homeWindow.getProperty('context.kanso.markedasunwatched'), 'false')
+        control.setBool('context.kanso.markedasunwatched', True)
+        control.process_context()
+        self.assertEqual(control.homeWindow.getProperty('context.kanso.markedasunwatched'), 'true')
+
         from resources.lib.pages import Sources
         control.setSetting('general.release_group.preferred', 'Erai-raws, SubsPlease')
         control.setInt('general.release_group.tiebreak', 1)
@@ -1556,7 +1566,7 @@ class TestAllSettingsOutcomes(unittest.TestCase):
 
         # Verify clean_settings.get_active_setting_ids() keeps all declared settings (including legacy keys)
         active_ids = clean_settings.get_active_setting_ids(self.settings_xml_path)
-        self.assertEqual(len(active_ids), 422)
+        self.assertEqual(len(active_ids), 423)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.service_settings_xml_path)), 62)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.subtitle_settings_xml_path)), 29)
         self.assertEqual(len(clean_settings.get_active_setting_ids(self.scraper_settings_xml_path)), 37)

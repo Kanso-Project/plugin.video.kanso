@@ -1081,6 +1081,7 @@ _settings_store = {
     'cache.torrents.ttl': '24',
     'general.standby_throttling': 'true',
     'interface.anichart.inline_trailers': 'true',
+    'context.kanso.markedasunwatched': 'true',
     'context.kanso.seriesprofile': 'true',
     'general.release_group.preferred': '',
     'general.release_group.excluded': '',

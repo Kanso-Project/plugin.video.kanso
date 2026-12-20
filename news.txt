@@ -1,4 +1,19 @@
 ========================
+[B]KANSO v1.4.6[/B]
+Settings & Context Cleanup
+========================
+
+v1.4.6 Highlights:
+  * Set all user-facing settings in Kanso Settings to Standard
+    (level 1) so skins without a settings-level toggle show every
+    option while keeping internal state settings hidden (level 4)
+  * Added independent "Mark as Unwatched [WatchList]" toggle
+    (context.kanso.markedasunwatched, default on) in Context
+    Customization
+  * Removed the unlisted "Opening & Ending Themes" context menu item
+    from anime and episode lists
+
+========================
 [B]KANSO v1.4.5[/B]
 Gatecrasher Timeout Alignment
 ========================
