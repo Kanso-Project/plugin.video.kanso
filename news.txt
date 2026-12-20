@@ -1,4 +1,17 @@
 ========================
+[B]KANSO v1.4.1[/B]
+Gatecrasher & WCO Embed Fixes
+========================
+
+v1.4.1 Highlights:
+  * Route Cloudflare 403/503 responses to Gatecrasher /v1 when a
+    vaulted session is configured for the host (fixing AnimePahe
+    bypassing Gatecrasher on Attention Required! WAF pages)
+  * Strip leading "Watch " / trailing " online" wrapper text from
+    WatchNixtoons2 episode titles so WCO embeds are no longer dropped
+    by sortSources relevance gating when torrents are present
+
+========================
 [B]KANSO v1.4.0[/B]
 Scraper & Icon Consolidation
 ========================

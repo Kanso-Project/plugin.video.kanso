@@ -10,6 +10,7 @@ every `resources.lib.ui.client.*` mock/patch target.
 # -*- coding: utf-8 -*-
 
 import gzip
+import http.client
 import io
 import json
 import os
@@ -270,12 +271,91 @@ def _lookup_disk_cookies(url, req_headers):
 _FS_FAIL_CACHE = {}
 _FS_FAIL_LOCK = threading.Lock()
 _FS_FAIL_TTL = 600.0
+_GC_DOMAINS_CACHE = {'base_url': '', 'ts': 0.0, 'domains': frozenset()}
+_GC_DOMAINS_TTL = 30.0
 
 
 def clear_fs_fail_cache():
-    """Clear cached FlareSolverr negative host cooldowns."""
+    """Clear cached FlareSolverr negative host cooldowns and Gatecrasher domain cache."""
     with _FS_FAIL_LOCK:
         _FS_FAIL_CACHE.clear()
+        _GC_DOMAINS_CACHE['base_url'] = ''
+        _GC_DOMAINS_CACHE['ts'] = 0.0
+        _GC_DOMAINS_CACHE['domains'] = frozenset()
+
+
+def _gatecrasher_base_url():
+    fs_url = (control.getSetting('fs_url') or '').strip()
+    if not fs_url.startswith('http'):
+        return ''
+    base = fs_url.rstrip('/')
+    if base.lower().endswith('/v1'):
+        base = base[:-3].rstrip('/')
+    return base
+
+
+def _gatecrasher_has_cached_domain(url):
+    """Return True if a configured Gatecrasher service holds a live vaulted session for *url*."""
+    host = (urllib.parse.urlparse(url or '').hostname or '').lower().strip('.')
+    if not host:
+        return False
+    base = _gatecrasher_base_url()
+    if not base:
+        return False
+
+    now = time.time()
+    cached_domains = None
+    with _FS_FAIL_LOCK:
+        if _GC_DOMAINS_CACHE['base_url'] == base and (now - _GC_DOMAINS_CACHE['ts']) < _GC_DOMAINS_TTL:
+            cached_domains = _GC_DOMAINS_CACHE['domains']
+
+    if cached_domains is None:
+        discovered = set()
+        conn = None
+        try:
+            parsed_base = urllib.parse.urlparse(base)
+            conn_host = parsed_base.hostname or ''
+            if conn_host:
+                if parsed_base.scheme.lower() == 'https':
+                    conn = http.client.HTTPSConnection(conn_host, parsed_base.port or 443, timeout=1.5)
+                else:
+                    conn = http.client.HTTPConnection(conn_host, parsed_base.port or 80, timeout=1.5)
+                base_path = (parsed_base.path or '').rstrip('/')
+                conn.request('GET', f'{base_path}/api/v1/domains', headers={'Accept': 'application/json'})
+                resp = conn.getresponse()
+                raw_body = resp.read()
+                if resp.status == 200:
+                    payload = control.loads_json(raw_body.decode('utf-8', errors='ignore'), default={})
+                    if isinstance(payload, dict) and isinstance(payload.get('domains'), list):
+                        for entry in payload['domains']:
+                            if isinstance(entry, dict) and entry.get('configured') and not entry.get('expired'):
+                                dom = str(entry.get('domain') or '').lower().strip('.')
+                                if dom:
+                                    discovered.add(dom)
+        except Exception:
+            discovered = set()
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+        cached_domains = frozenset(discovered)
+        with _FS_FAIL_LOCK:
+            _GC_DOMAINS_CACHE['base_url'] = base
+            _GC_DOMAINS_CACHE['ts'] = time.time()
+            _GC_DOMAINS_CACHE['domains'] = cached_domains
+
+    if not cached_domains:
+        return False
+    bare = host[4:] if host.startswith('www.') else host
+    if host in cached_domains or bare in cached_domains:
+        return True
+    parts = bare.split('.')
+    for idx in range(1, len(parts) - 1):
+        if '.'.join(parts[idx:]) in cached_domains:
+            return True
+    return False
 
 
 def _is_fs_host_in_cooldown(url):
@@ -584,6 +664,24 @@ def _handle_http_error_challenge(
             result = e.read()
         result = result.decode('utf-8', errors='ignore')
         error_code = e.code
+
+        # If Gatecrasher already holds a live vaulted session for this host (e.g. animepahe.pw),
+        # delegate directly to /v1 before hard-WAF / cf-alert-error fast-fail short-circuits it.
+        if (
+            error_code in (403, 429, 503)
+            and (_is_cf_hard_waf_block(result) or (error_code == 403 and 'cf-alert-error' in result))
+            and control.getBool('fs_enable')
+            and _gatecrasher_has_cached_domain(url)
+        ):
+            url_parsed = urllib.parse.urlparse(url)
+            cf_solver = cfcookie()
+            can_direct_solve = (post is None) or (not jpost)
+            solved = cf_solver.solve_request(url, timeout, post=post if can_direct_solve else None) if can_direct_solve else None
+            if solved and solved.get('status', 500) < 400 and solved.get('body') is not None:
+                if use_session and solved.get('cookie'):
+                    with _session_lock:
+                        _session_cookies['%s://%s' % (url_parsed.scheme, url_parsed.netloc)] = solved['cookie']
+                return True, 'return', _format_solved_response(solved, req_headers, output, start_time)
 
         if _is_cf_hard_waf_block(result):
             url_parsed = urllib.parse.urlparse(url)

@@ -184,6 +184,51 @@ class TestFlareSolverrAndScraperRemediations(unittest.TestCase):
             self.assertIsNone(cf.solve_request('https://animepahe.pw/anime/123'))
             self.assertEqual(mock_fs2.call_count, 1)
 
+    def test_gatecrasher_vaulted_domain_overrides_cf_waf_fast_fail(self):
+        """When Gatecrasher holds a vaulted session for animepahe.pw, 403 Attention Required! routes to /v1."""
+        waf_err = _make_http_error(
+            'https://animepahe.pw/api?m=search&q=Cop+Craft',
+            403,
+            '<html><title>Attention Required! | Cloudflare</title>'
+            '<div id="cf-error-details" class="cf-alert-error">Sorry, you have been blocked</div></html>',
+        )
+        domains_json = json.dumps({
+            'status': 'ok',
+            'domains': [
+                {'domain': 'animepahe.pw', 'configured': True, 'expired': False, 'has_cf_clearance': True},
+            ],
+        }).encode('utf-8')
+        fs_json = json.dumps({
+            'status': 'ok',
+            'solution': {
+                'url': 'https://animepahe.pw/api?m=search&q=Cop+Craft',
+                'status': 200,
+                'headers': {'Content-Type': 'application/json'},
+                'response': '{"data":[{"title":"Cop Craft","session":"abc123"}]}',
+                'cookies': [{'name': 'cf_clearance', 'value': 'ap_tok'}],
+                'userAgent': 'Mozilla/5.0 Firefox/131',
+            },
+        })
+        mock_opener = MagicMock()
+        mock_opener.open.side_effect = waf_err
+        mock_gc_resp = MagicMock()
+        mock_gc_resp.status = 200
+        mock_gc_resp.read.return_value = domains_json
+        mock_conn = MagicMock()
+        mock_conn.getresponse.return_value = mock_gc_resp
+
+        with patch('urllib.request.build_opener', return_value=mock_opener), \
+             patch('http.client.HTTPConnection', return_value=mock_conn), \
+             patch('resources.lib.ui.control.getBool', side_effect=lambda k, **_kw: k == 'fs_enable'), \
+             patch('resources.lib.ui.control.getSetting', return_value='http://127.0.0.1:8191/v1'), \
+             patch('resources.lib.ui.control.getInt', return_value=25), \
+             patch('resources.lib.ui.client._basic_request', return_value=fs_json) as mock_fs, \
+             patch('resources.lib.ui.client.store'):
+            resp = client.get('https://animepahe.pw/api?m=search&q=Cop+Craft')
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn('Cop Craft', resp.text)
+            mock_fs.assert_called_once()
+
     def test_fb03_resolver_prefetch_skips_flaresolverr_on_healthy_cdn(self):
         """Resolver.prefetch_play_link does NOT invoke FlareSolverr when stream CDN returns HTTP 200/206."""
         healthy_resp = MagicMock(status_code=206, headers={'Content-Type': 'application/vnd.apple.mpegurl'}, url='https://megacloud.animanga.fun/master.m3u8')
