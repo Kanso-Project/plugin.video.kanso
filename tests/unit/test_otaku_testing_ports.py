@@ -12,7 +12,7 @@ from resources.lib.WatchlistFlavor import WatchlistFlavor
 from resources.lib.WatchlistFlavor.Kitsu import KitsuWLF
 from resources.lib.debrid import all_debrid, debrid_link, real_debrid, torbox
 from resources.lib.indexers import anidb
-from resources.lib.pages import nekobt, seadex, tsukihime
+from resources.lib.pages import nekobt, scraper_bridge
 from resources.lib.ui import client, control, database, get_meta, source_utils, utils
 from resources.lib.windows import resolver as resolver_mod
 from resources.lib.windows import sort_select
@@ -33,33 +33,35 @@ class _FakeResp:
         return self._payload if self._payload is not None else default
 
 
-# ── Item #1: SeaDex Provider ───────────────────────────────────────────────
+# ── Item #1: SeaDex Provider (Consolidated via service.scraper.kanso) ──────
 
 def test_seadex_end_to_end_and_helpers(monkeypatch):
-    """SeaDex resolves AniList ID, normalizes hex/base32 hashes, filters batch episodes, and tags SEADEX/BEST."""
+    """SeaDex bridge delegates to service.scraper.kanso, filters episodes, checks Debrid, and tags SEADEX/BEST."""
+    ext_sd = scraper_bridge._get_external_torrent_module('seadex')
+    assert ext_sd is not None
     hex_hash = 'a' * 40
     raw_bytes = bytes.fromhex('b' * 40)
     b32_hash = base64.b32encode(raw_bytes).decode('ascii')
 
-    assert seadex.Sources._info_hash(hex_hash.upper()) == hex_hash
-    assert seadex.Sources._info_hash(b32_hash) == 'b' * 40
-    assert seadex.Sources._info_hash('bad') is None
-    assert seadex.Sources._format_size(1024 ** 3) == '1.00 GB'
-    assert seadex.Sources._format_size('invalid') == '0 B'
+    assert ext_sd.normalize_info_hash(hex_hash.upper()) == hex_hash
+    assert ext_sd.normalize_info_hash(b32_hash) == 'b' * 40
+    assert ext_sd.normalize_info_hash('bad') == ''
+    assert ext_sd.format_size(1024 ** 3) == '1.00 GB'
+    assert ext_sd.format_size('invalid') == '0 B'
 
-    # Test _anilist_by_mal
-    monkeypatch.setattr(seadex, '_should_abort_scrape', lambda: False)
-    monkeypatch.setattr(client, 'post', lambda *a, **kw: _FakeResp({'data': {'Media': {'id': 9999}}}))
-    assert seadex.Sources._anilist_by_mal(12345) == 9999
+    # Test anilist_by_mal via service.scraper.kanso http client
+    monkeypatch.setattr(scraper_bridge, '_should_abort_scrape', lambda: False)
+    monkeypatch.setattr(ext_sd.http, 'post', lambda *a, **kw: _FakeResp({'data': {'Media': {'id': 9999}}}))
+    assert ext_sd.Sources.anilist_by_mal(12345) == 9999
 
-    # Test _get_anilist_id live fallback + persistence
+    # Test _get_anilist_id live fallback + persistence in plugin.video.kanso
     saved_map = {}
     monkeypatch.setattr(database, 'get_mappings', lambda *a, **kw: {})
     monkeypatch.setattr(database, 'get', lambda fn, ttl, *args, **kw: fn(*args))
     monkeypatch.setattr(database, 'add_mapping_id', lambda mid, col, val: saved_map.update({col: (mid, val)}))
 
-    src = seadex.Sources()
-    assert src._get_anilist_id(12345) == 9999
+    src = scraper_bridge.SeaDexBridgeSources()
+    assert src._get_anilist_id(12345, ext_sd.Sources) == 9999
     assert saved_map['anilist_id'] == (12345, 9999)
 
     # Test full get_sources flow with batch files, best/dual flags, and Debrid split
@@ -92,7 +94,7 @@ def test_seadex_end_to_end_and_helpers(monkeypatch):
             },
         }],
     }
-    monkeypatch.setattr(client, 'get', lambda *a, **kw: _FakeResp(payload))
+    monkeypatch.setattr(ext_sd.http, 'get', lambda *a, **kw: _FakeResp(payload))
 
     class _FakeDebrid:
         def torrentCacheCheck(self, items, **kw):
@@ -100,7 +102,7 @@ def test_seadex_end_to_end_and_helpers(monkeypatch):
             uncached = [dict(i, debrid_provider='Real-Debrid') for i in items if i['hash'] != hex_hash]
             return cached, uncached
 
-    monkeypatch.setattr(seadex, 'Debrid', _FakeDebrid)
+    monkeypatch.setattr(scraper_bridge, 'Debrid', _FakeDebrid)
     monkeypatch.setattr(control, 'getBool', lambda k, default=False: True if k == 'show.uncached' else default)
 
     res = src.get_sources('Show', 12345, 2, 'Finished Airing', 'tv', season=1, hints={})
@@ -110,35 +112,42 @@ def test_seadex_end_to_end_and_helpers(monkeypatch):
     assert 'BEST' in res['cached'][0]['info']
     assert '[Dual Audio]' in res['cached'][0]['release_title']
     assert '[Batch]' in res['cached'][0]['release_title']
+    assert res['cached'][0]['episode_byte_size'] == 520_000_000
     assert res['uncached'] == []
 
 
 def test_seadex_single_file_and_abort(monkeypatch):
-    """SeaDex matches single-file movie/ep1 torrents and exits cleanly on abort."""
-    assert seadex.Sources._has_episode({'files': [('Movie.mkv', 100)]}, {1}) is True
-    assert seadex.Sources._has_episode({'files': [('Movie.mkv', 100)]}, {2}) is False
+    """SeaDex matches single-file movie/ep1 torrents and exits cleanly on abort or missing scraper."""
+    ext_sd = scraper_bridge._get_external_torrent_module('seadex')
+    assert ext_sd.Sources.has_episode({'files': [('Movie.mkv', 100)]}, {1}) is True
+    assert ext_sd.Sources.has_episode({'files': [('Movie.mkv', 100)]}, {2}) is False
 
-    monkeypatch.setattr(seadex, '_should_abort_scrape', lambda: True)
-    src = seadex.Sources()
+    monkeypatch.setattr(scraper_bridge, '_should_abort_scrape', lambda: True)
+    src = scraper_bridge.SeaDexBridgeSources()
     assert src.get_sources('Show', 1, 1, 'Finished Airing', 'movie') == {'cached': [], 'uncached': []}
-    assert seadex.Sources._fetch_torrents(1) is None
+
+    monkeypatch.setattr(scraper_bridge, '_should_abort_scrape', lambda: False)
+    monkeypatch.setattr(scraper_bridge, '_get_external_torrent_module', lambda name: None)
+    assert src.get_sources('Show', 1, 1, 'Finished Airing', 'movie') == {'cached': [], 'uncached': []}
 
 
-# ── Item #2: TsukiHime Provider ────────────────────────────────────────────
+# ── Item #2: TsukiHime Provider (Consolidated via service.scraper.kanso) ───
 
 def test_tsukihime_end_to_end_and_helpers(monkeypatch):
-    """TsukiHime resolves anime by MAL/AniList/AniDB ID, fetches episode + batch torrents, and deduplicates."""
+    """TsukiHime bridge resolves anime via service.scraper.kanso, fetches episode + batch torrents, and deduplicates."""
+    ext_th = scraper_bridge._get_external_torrent_module('tsukihime')
+    assert ext_th is not None
     hex_ep = 'c' * 40
     hex_batch = 'd' * 40
     b32_ep = base64.b32encode(bytes.fromhex(hex_ep)).decode('ascii')
 
-    assert tsukihime._normalize_hash(b32_ep) == hex_ep
-    assert tsukihime._normalize_hash(hex_batch.upper()) == hex_batch
-    assert tsukihime._normalize_hash('not-a-hash') == ''
-    assert tsukihime.Sources._format_size(2048) == '2.00 KB'
-    assert tsukihime.Sources._format_size(None) == '0 B'
+    assert ext_th.normalize_hash(b32_ep) == hex_ep
+    assert ext_th.normalize_hash(hex_batch.upper()) == hex_batch
+    assert ext_th.normalize_hash('not-a-hash') == ''
+    assert ext_th.format_size(2048) == '2.00 KB'
+    assert ext_th.format_size(None) == '0 B'
 
-    monkeypatch.setattr(tsukihime, '_should_abort_scrape', lambda: False)
+    monkeypatch.setattr(scraper_bridge, '_should_abort_scrape', lambda: False)
     monkeypatch.setattr(database, 'get_mappings', lambda *a, **kw: {'anilist_id': 777, 'anidb_id': 888})
     monkeypatch.setattr(database, 'get', lambda fn, ttl, *args, **kw: fn(*args))
 
@@ -156,7 +165,7 @@ def test_tsukihime_end_to_end_and_helpers(monkeypatch):
             })
         return _FakeResp({}, ok=False, status_code=404)
 
-    monkeypatch.setattr(client, 'get', _fake_get)
+    monkeypatch.setattr(ext_th.http, 'get', _fake_get)
 
     class _FakeDebrid:
         def torrentCacheCheck(self, items, **kw):
@@ -164,10 +173,10 @@ def test_tsukihime_end_to_end_and_helpers(monkeypatch):
             uncached = [dict(i, debrid_provider='Real-Debrid') for i in items if i['hash'] == hex_batch]
             return cached, uncached
 
-    monkeypatch.setattr(tsukihime, 'Debrid', _FakeDebrid)
+    monkeypatch.setattr(scraper_bridge, 'Debrid', _FakeDebrid)
     monkeypatch.setattr(control, 'getBool', lambda k, default=False: True if k == 'show.uncached' else default)
 
-    src = tsukihime.Sources()
+    src = scraper_bridge.TsukiHimeBridgeSources()
     out = src.get_sources('Test Anime', 555, 3, 'Finished Airing', 'tv', season=1, hints={})
     assert len(out['cached']) == 1
     assert out['cached'][0]['provider'] == 'tsukihime'
@@ -181,6 +190,8 @@ def test_tsukihime_end_to_end_and_helpers(monkeypatch):
     assert len(movie_out['uncached']) == 1
     assert 'seadex' in pages._TORRENT_MODULES
     assert 'tsukihime' in pages._TORRENT_MODULES
+    assert pages._TORRENT_MODULES['seadex'][0] is scraper_bridge.seadex_provider
+    assert pages._TORRENT_MODULES['tsukihime'][0] is scraper_bridge.tsukihime_provider
 
 
 # ── Item #3: Provider-Priority Sort Criterion ──────────────────────────────

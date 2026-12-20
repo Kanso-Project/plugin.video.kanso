@@ -323,16 +323,23 @@ class TestDocsAndCustomizations(unittest.TestCase):
             self.assertIn(companion, agents_text, f"Companion {companion!r} from addon.xml missing in AGENTS.md")
             self.assertIn(companion, readme_text, f"Companion {companion!r} from addon.xml missing in README.md")
 
-        # Curated in-addon providers highlighted in README.md must exist in resources/lib/pages/
+        # Curated providers highlighted in README.md must be bridged via scraper_bridge (and exist in service.scraper.kanso)
         curated_pages = ('seadex', 'tsukihime')
-        pages_dir = os.path.join(_REPO_ROOT, 'resources', 'lib', 'pages')
+        bridge_path = os.path.join(_REPO_ROOT, 'resources', 'lib', 'pages', 'scraper_bridge.py')
+        with open(bridge_path, 'r', encoding='utf-8') as fh:
+            bridge_text = fh.read()
+        sibling_torrents = os.path.join(
+            os.path.dirname(_REPO_ROOT), 'service.scraper.kanso', 'lib', 'kanso', 'sources_kanso', 'torrents'
+        )
         checked_pages = 0
         for mod in curated_pages:
             self.assertIn(mod, readme_text.lower(), f"Curated provider {mod!r} missing from README.md")
-            self.assertTrue(
-                os.path.isfile(os.path.join(pages_dir, f'{mod}.py')),
-                f"Curated provider module resources/lib/pages/{mod}.py missing on disk",
-            )
+            self.assertIn(f'{mod}_provider', bridge_text, f"Bridge adapter {mod}_provider missing in scraper_bridge.py")
+            if os.path.isdir(sibling_torrents):
+                self.assertTrue(
+                    os.path.isfile(os.path.join(sibling_torrents, f'{mod}.py')),
+                    f"Consolidated provider service.scraper.kanso/.../torrents/{mod}.py missing on disk",
+                )
             checked_pages += 1
         self.assertEqual(checked_pages, len(curated_pages))
 

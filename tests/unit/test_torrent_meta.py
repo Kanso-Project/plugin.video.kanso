@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from resources.lib.pages import Sources as PageSources
-from resources.lib.pages import animetosho, nyaa, seadex
+from resources.lib.pages import animetosho, nyaa, scraper_bridge
 from resources.lib.pages.torrent_base import TorrentScraperBase
 from resources.lib.ui import torrent_meta
 
@@ -230,7 +230,9 @@ class TestTorrentMetaFetchAndEnrich(unittest.TestCase):
 
 class TestTorrentMetaScraperAndSortIntegration(unittest.TestCase):
     def test_seadex_sets_exact_episode_byte_size_from_files(self):
-        sd = seadex.Sources()
+        ext_sd = scraper_bridge._get_external_torrent_module('seadex')
+        self.assertIsNotNone(ext_sd)
+        sd_ext = ext_sd.Sources()
         torrents = [{
             'hash': 'f' * 40,
             'group': 'GHOST',
@@ -243,10 +245,10 @@ class TestTorrentMetaScraperAndSortIntegration(unittest.TestCase):
                 ('Extras/NCOP.mkv', 120_000_000),
             ],
         }]
-        entries = sd._to_list(torrents, episodes={10})
+        entries = sd_ext.format_torrents_for_episode(torrents, episodes={10}, is_movie=False)
         self.assertEqual(entries[0]['episode_byte_size'], 1_750_000_000)
         self.assertEqual(entries[0]['pack_episode_count'], 2)
-        view = sd.parse_seadex_view(entries[0], '10')
+        view = scraper_bridge.SeaDexBridgeSources.parse_seadex_view(entries[0], '10')
         self.assertEqual(view['episode_byte_size'], 1_750_000_000)
 
     def test_nyaa_and_animetosho_capture_torrent_url_and_dedup_preserves_it(self):

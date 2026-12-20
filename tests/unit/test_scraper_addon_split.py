@@ -269,6 +269,96 @@ class TestScraperAddonSplit(unittest.TestCase):
             if os.path.exists(user_xml):
                 os.unlink(user_xml)
 
+    def test_icon_alias_fallback_preserves_distinct_theme_icons_and_resolves_all_8_themes(self):
+        """Deduplicated context.kanso icons resolve via fallback-only _ICON_ALIASES without overriding distinct icons."""
+        from resources.lib.ui import control, utils
+
+        # 1. Hermetic tmpdir check: fallback-only aliasing + genre precedence + distinct override + missing unknown
+        with tempfile.TemporaryDirectory() as td:
+            genre_dir = os.path.join(td, 'genres')
+            icon_dir = os.path.join(td, 'icons')
+            os.makedirs(genre_dir)
+            os.makedirs(icon_dir)
+            for fn in ('current.png', 'on_hold.png', 'paused.png', 'sort_select.png', 'onas.png', 'latest.png', 'airing_anime.png'):
+                with open(os.path.join(icon_dir, fn), 'wb') as fh:
+                    fh.write(b'\x89PNG\r\n\x1a\n' + fn.encode('ascii'))
+            with open(os.path.join(genre_dir, 'action.png'), 'wb') as fh:
+                fh.write(b'\x89PNG\r\n\x1a\nGENRE')
+
+            saved_cache = dict(utils._artwork_path_cache)
+            utils._artwork_path_cache.clear()
+            try:
+                with patch.object(control, 'KANSO_GENRE_PATH', genre_dir), \
+                     patch.object(control, 'KANSO_ICONS_PATH', icon_dir):
+                    # Genre path wins when present
+                    self.assertEqual(utils._get_artwork_path('action.png'), os.path.join(genre_dir, 'action.png'))
+                    # Missing aliased icon falls back cleanly to canonical PNG
+                    self.assertEqual(utils._get_artwork_path('currently_watching.png'), os.path.join(icon_dir, 'current.png'))
+                    self.assertEqual(utils._get_artwork_path('watch_history.png'), os.path.join(icon_dir, 'sort_select.png'))
+                    self.assertEqual(utils._get_artwork_path('ovas.png'), os.path.join(icon_dir, 'onas.png'))
+                    self.assertEqual(utils._get_artwork_path('upcoming.png'), os.path.join(icon_dir, 'latest.png'))
+                    self.assertEqual(utils._get_artwork_path('airing_dubbed_anime.png'), os.path.join(icon_dir, 'airing_anime.png'))
+                    # Distinct theme icon (e.g. colouredv2/paused.png) is NEVER overridden by alias
+                    self.assertEqual(utils._get_artwork_path('paused.png'), os.path.join(icon_dir, 'paused.png'))
+                    # Unknown missing filename degrades to expected path without error
+                    self.assertEqual(utils._get_artwork_path('nonexistent_custom.png'), os.path.join(icon_dir, 'nonexistent_custom.png'))
+            finally:
+                utils._artwork_path_cache.clear()
+                utils._artwork_path_cache.update(saved_cache)
+
+        # 2. Verify all 6 alias names resolve to real PNGs across all 8 context.kanso themes when present
+        ctx_icons_root = os.path.join(conftest.CONTEXT_ROOT, 'resources', 'images', 'icons')
+        if os.path.isdir(ctx_icons_root):
+            themes = sorted(d for d in os.listdir(ctx_icons_root) if os.path.isdir(os.path.join(ctx_icons_root, d)))
+            self.assertEqual(len(themes), 8)
+            saved_cache = dict(utils._artwork_path_cache)
+            try:
+                for theme in themes:
+                    utils._artwork_path_cache.clear()
+                    theme_dir = os.path.join(ctx_icons_root, theme)
+                    with patch.object(control, 'KANSO_ICONS_PATH', theme_dir):
+                        for alias_name, canon_name in utils._ICON_ALIASES.items():
+                            resolved = utils._get_artwork_path(alias_name)
+                            self.assertTrue(
+                                os.path.isfile(resolved),
+                                f'{theme}/{alias_name} did not resolve to an existing file (got {resolved})',
+                            )
+                            if theme == 'colouredv2' and alias_name == 'paused.png':
+                                self.assertTrue(resolved.endswith('paused.png'))
+                            elif not os.path.isfile(os.path.join(theme_dir, alias_name)):
+                                self.assertTrue(resolved.endswith(canon_name))
+            finally:
+                utils._artwork_path_cache.clear()
+                utils._artwork_path_cache.update(saved_cache)
+
+    def test_consolidated_seadex_and_tsukihime_bridge_negative_paths(self):
+        """Legacy pages/{seadex,tsukihime}.py are retired and scraper_bridge degrades cleanly on errors/missing module."""
+        from resources.lib.pages import scraper_bridge
+
+        pages_dir = os.path.join(_REPO_ROOT, 'resources', 'lib', 'pages')
+        self.assertFalse(os.path.exists(os.path.join(pages_dir, 'seadex.py')))
+        self.assertFalse(os.path.exists(os.path.join(pages_dir, 'tsukihime.py')))
+
+        # Missing external scraper module -> graceful empty return
+        with patch.object(scraper_bridge, '_get_external_torrent_module', return_value=None):
+            self.assertEqual(
+                scraper_bridge.SeaDexBridgeSources().get_sources('Show', 1, 1, 'Finished Airing', 'tv'),
+                {'cached': [], 'uncached': []},
+            )
+            self.assertEqual(
+                scraper_bridge.TsukiHimeBridgeSources().get_sources('Show', 1, 1, 'Finished Airing', 'tv'),
+                {'cached': [], 'uncached': []},
+            )
+
+        # Abort requested -> exits immediately without calling external module
+        with patch.object(scraper_bridge, '_should_abort_scrape', return_value=True), \
+             patch.object(scraper_bridge, '_get_external_torrent_module') as mock_mod:
+            self.assertEqual(
+                scraper_bridge.TsukiHimeBridgeSources().get_sources('Show', 1, 1, 'Finished Airing', 'tv'),
+                {'cached': [], 'uncached': []},
+            )
+            mock_mod.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

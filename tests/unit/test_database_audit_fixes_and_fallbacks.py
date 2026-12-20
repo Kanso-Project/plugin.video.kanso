@@ -227,7 +227,7 @@ class TestDatabaseAuditFixesAndFallbacks(unittest.TestCase):
     def test_ux1_and_ux4_watch_order_db_hydration_and_api_fallbacks(self):
         from resources.lib import Main
         from resources.lib.MalBrowser import MalBrowser
-        from resources.lib.pages.tsukihime import Sources as TsukiSources
+        from resources.lib.pages.scraper_bridge import TsukiHimeBridgeSources as TsukiSources
         from resources.lib.ui import client, scrobble_dispatcher
 
         with patch.object(control, 'mappingDB', self.map_db), patch.object(control, 'metadataDB', self.meta_db):
@@ -268,10 +268,11 @@ class TestDatabaseAuditFixesAndFallbacks(unittest.TestCase):
             self.assertEqual(seq['source'], 'anilist_api')
 
             # 4. TsukiHime & scrobble_dispatcher fall back to resolve_mappings_with_fallback on DB miss
-            with patch.object(database, 'resolve_mappings_with_fallback', return_value={'anilist_id': 91111, 'anidb_id': 92222, 'thetvdb_season': 3}) as m_res, \
-                 patch('resources.lib.pages.tsukihime._lookup_anime', return_value={'id': 5, 'is_movie': 0}) as m_lk:
-                TsukiSources()._resolve_anime(88888, rescrape=True)
-                m_lk.assert_called_once_with(88888, 91111, 92222)
+            ext_th_src = MagicMock()
+            ext_th_src.lookup_anime.return_value = {'id': 5, 'is_movie': 0}
+            with patch.object(database, 'resolve_mappings_with_fallback', return_value={'anilist_id': 91111, 'anidb_id': 92222, 'thetvdb_season': 3}) as m_res:
+                TsukiSources()._resolve_anime(88888, ext_th_src, rescrape=True)
+                ext_th_src.lookup_anime.assert_called_once_with(88888, 91111, 92222)
                 s_num, ep_num = scrobble_dispatcher.resolve_trakt_season_episode(88888, 4)
                 self.assertEqual((s_num, ep_num), (3, 4))
                 self.assertEqual(m_res.call_count, 2)

@@ -4,7 +4,7 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
-from resources.lib.pages import Sources, gogoanime, hianime, seadex
+from resources.lib.pages import Sources, gogoanime, hianime, scraper_bridge
 from resources.lib.ui import control, database, domains, player, source_utils
 
 
@@ -375,7 +375,8 @@ class TestScraperSourceRecovery(unittest.TestCase):
                 ('[sam] Sword Art Online - 01 [BD 1080p FLAC] [11223344].mkv', 950_000_000),
             ],
         }
-        name = seadex.Sources._release_name(tr)
+        ext_sd = scraper_bridge._get_external_torrent_module('seadex')
+        name = ext_sd.Sources._release_name(tr)
         self.assertNotIn('NCED', name)
         self.assertIn('Sword Art Online', name)
         self.assertGreaterEqual(source_utils.score_title_candidate('Sword Art Online', name), 125)
@@ -569,7 +570,8 @@ class TestScraperSourceRecovery(unittest.TestCase):
 
     def test_domains_legacy_migration_and_seadex_rescrape_cache_fallback(self):
         """Legacy gogoanime/anikoto profile caches migrate cleanly and SeaDex falls back to cache on rescrape failure."""
-        from resources.lib.pages import seadex
+        ext_sd = scraper_bridge._get_external_torrent_module('seadex')
+        self.assertIsNotNone(ext_sd)
 
         migrated = domains._normalize_legacy_domains({
             'gogoanime': 'https://gogoanime.me/',
@@ -581,23 +583,24 @@ class TestScraperSourceRecovery(unittest.TestCase):
         self.assertEqual(migrated['anikoto'], 'https://anikoto.me/')
 
         # SeaDex logs warning on failed API response and falls back to cached DB entry on rescrape=True
-        sd = seadex.Sources()
+        ext_src = ext_sd.Sources()
         bad_resp = MagicMock(ok=False, status_code=429)
-        with patch('resources.lib.pages.seadex.client.get', return_value=bad_resp), \
-             patch('resources.lib.pages.seadex.control.log') as mock_log:
-            self.assertIsNone(sd._fetch_torrents(20))
+        with patch.object(ext_sd.http, 'get', return_value=bad_resp), \
+             patch.object(ext_sd.control, 'log') as mock_log:
+            self.assertIsNone(ext_src.fetch_torrents(20))
         self.assertTrue(any('status=429' in str(c.args[0]) for c in mock_log.call_args_list))
 
         cached_torrents = [{
-            'info_hash': 'a' * 40,
+            'hash': 'a' * 40,
             'name': 'Show [BD 1080p]',
             'best': True,
             'files': [('Show - 01.mkv', 500_000_000)],
         }]
+        sd = scraper_bridge.SeaDexBridgeSources()
         with patch.object(sd, '_get_anilist_id', return_value=20), \
-             patch.object(sd, '_fetch_torrents', return_value=None), \
-             patch('resources.lib.pages.seadex.database.get', return_value=cached_torrents) as mock_db_get, \
-             patch('resources.lib.pages.seadex.Debrid.torrentCacheCheck', return_value=([], [])):
+             patch.object(ext_sd.Sources, 'fetch_torrents', return_value=None), \
+             patch('resources.lib.pages.scraper_bridge.database.get', return_value=cached_torrents) as mock_db_get, \
+             patch('resources.lib.pages.scraper_bridge.Debrid.torrentCacheCheck', return_value=([], [])):
             sd.get_sources('Show', 20, 1, 'Finished Airing', 'episode', rescrape=True)
         mock_db_get.assert_called_once()
 
@@ -669,7 +672,8 @@ class TestScraperSourceRecovery(unittest.TestCase):
             ('NCOP.mkv', 200 * 1024 ** 2),
             ('NCED.mkv', 200 * 1024 ** 2),
         ]
-        sd_items = seadex.Sources()._to_list([{'hash': 'a' * 40, 'group': 'GetItTwisted', 'best': True, 'dual': True, 'files': tr_files}])
+        ext_sd = scraper_bridge._get_external_torrent_module('seadex')
+        sd_items = ext_sd.Sources().format_torrents_for_episode([{'hash': 'a' * 40, 'group': 'GetItTwisted', 'best': True, 'dual': True, 'files': tr_files}])
         self.assertTrue(sd_items[0]['package'])
         self.assertEqual(sd_items[0]['pack_episode_count'], 26)
         deduped = Sources._dedup_cross_provider_torrents([

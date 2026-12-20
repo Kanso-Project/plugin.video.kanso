@@ -539,11 +539,14 @@ class TestMenuOrder(unittest.TestCase):
             + list(menu_order._SUBMENU_ITEMS)
             + list(menu_order._GENRE_ITEMS)
         )
+        from resources.lib.ui import utils as _utils
         icons_dir = os.path.join(os.path.dirname(project_root), 'context.kanso', 'resources', 'images', 'icons', 'white')
         genres_dir = os.path.join(os.path.dirname(project_root), 'context.kanso', 'resources', 'images', 'genres')
         for item_id, _lid, _def_en, icon_name in all_tuples:
+            alias_name = _utils._ICON_ALIASES.get(icon_name)
             icon_exists = (
                 os.path.exists(os.path.join(icons_dir, icon_name))
+                or (bool(alias_name) and os.path.exists(os.path.join(icons_dir, alias_name)))
                 or os.path.exists(os.path.join(genres_dir, icon_name))
             )
             self.assertTrue(icon_exists, f"Missing artwork icon '{icon_name}' for menu item '{item_id}'")
