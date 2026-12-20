@@ -17,7 +17,7 @@
 
 ## 2. Environment Boundary Confirmation
 - [ ] Local Headless Flatpak Kodi 21 & 22 E2E harness verified available (`scripts/test_kodi_installs.py`).
-- [ ] ONN `10.13.0.16` strictly locked to read-only log inspection (`scripts/audit_onn_logs.py`).
+- [ ] live Kodi test device (`$KANSO_LOG_HOST`) strictly locked to read-only log inspection (`../development.kanso/scripts/audit_onn_logs.py`).
 
 ## 3. Wave Schedule & Worker Roster
 | Wave | Worker Name | Owned Work Packages | Owned Files | Gate |

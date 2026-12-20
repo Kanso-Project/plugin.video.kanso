@@ -19,7 +19,7 @@ python3 scripts/verify_all.py --fail-below 95
 python3 scripts/e2e_v630_suite.py
 
 # Strictly read-only ONN 4K Pro production telemetry auditor (tracks all 4 Otaku add-ons)
-python3 scripts/audit_onn_logs.py --concerns docs/CONCERNS.md --json <scratch>/onn_audit.json
+python3 ../development.kanso/scripts/audit_onn_logs.py --concerns docs/CONCERNS.md --json <scratch>/onn_audit.json
 ```
 
 ### JSON Report Schema (`--json`)

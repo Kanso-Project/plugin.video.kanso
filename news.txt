@@ -1,4 +1,18 @@
 ========================
+[B]KANSO v1.3.18.piers.1[/B]
+MegaPlay Host Cache Isolation
+========================
+
+v1.3.18 Highlights:
+  * Scope MegaPlay negative-cache keys (kanso.megaplay.dead) by
+    normalized lowercase hostname (host:mal_id:lang) across
+    plugin.video.kanso and service.scraper.kanso
+  * Prevent dead responses on one embed host (zokoanime.video or
+    megaplay.buzz) from poisoning independent hosts (megaplay.buzz or
+    megaplays.se) across Anikoto and HiAnime scrapes
+  * Ignore legacy un-scoped 2-part Window(10000) cache entries on load
+
+========================
 [B]KANSO v1.3.17.piers.1[/B]
 Fix mid-episode outro skip & generic anime chapter detection
 ========================

@@ -16,7 +16,7 @@ Complete audit and reference map of the **plugin.video.kanso** test suite across
 | **Opaque E2E Suite** | `python3 scripts/e2e_v630_suite.py` (or `pytest -m e2e`) | `tests/e2e_v630/` (**`140` runtime tests**: `suite_cr.py` [`72`], `suite_sp.py` [`24`], `suite_nf.py` [`22` AST defs / `24` runtime], plus `20` inherited `test_v630_wave3_features`) | ~86s; strict offline harness |
 | **Coverage Audit** | `python3 scripts/audit_function_coverage.py --fail-below 95` | Live-traced function & module coverage across all **4 add-ons** (`172` source files, `2,517` functions / `1,728` public) | `100.0%` files (`172/172`), **`100.00%` functions (`2,517/2,517`)** |
 | **Headless Real Kodi** | `python3 scripts/test_kodi_installs.py` | Flatpak Kodi 21.3 & 22.0-RC2 under `xvfb-run` across all 4 add-ons (`522/522` settings, `10/10` menus, `10/10` modals incl. `diagnostics_hub.xml`) + `scripts/kodi_e2e_mock_server.py` | Manual / local E2E verification |
-| **ONN Log Audit** | `python3 scripts/audit_onn_logs.py --concerns docs/CONCERNS.md` | Read-only `10.13.0.16` Kodi log pattern, quad-addon version & concern regression check | Read-only HTTP `/tail` |
+| **ONN Log Audit** | `python3 ../development.kanso/scripts/audit_onn_logs.py --concerns docs/CONCERNS.md` | Read-only `<device-ip>` Kodi log pattern, quad-addon version & concern regression check | Read-only HTTP `/tail` |
 
 ### Offline Mock & Harness Layer (`tests/`)
 
@@ -122,8 +122,8 @@ Enforces invariants across all **4 add-ons** (`plugin.video.kanso`, `service.kan
 
 ## 5. Live Coverage Snapshot & Expansion Roadmap
 
-From `python3 scripts/audit_function_coverage.py --fail-below 65` (`1,412` `pytest` main tests at `v6.11.0`):
-- **Overall**: **`172/172` (`100.0%`)** source files covered across all 4 add-ons; **`78.07%`** total function coverage across **`2,517`** functions (**`1,728`** public functions), `+9.48%` above the `v6.4.11` baseline (`68.59%`) and well above the mechanically enforced `--fail-below 65` threshold.
+From `python3 scripts/audit_function_coverage.py --fail-below 95` (`1,412` `pytest` main tests at `v6.11.0`):
+- **Overall**: **`172/172` (`100.0%`)** source files covered across all 4 add-ons; **`78.07%`** total function coverage across **`2,517`** functions (**`1,728`** public functions), `+9.48%` above the `v6.4.11` baseline (`68.59%`) and well above the mechanically enforced `--fail-below 95` threshold.
 
 ### Quad-Addon Source & Coverage Inventory (`v6.11.0`)
 

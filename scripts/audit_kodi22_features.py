@@ -21,8 +21,11 @@ if REPO_ROOT not in sys.path:
 if ADDON_ROOT not in sys.path:
     sys.path.insert(0, ADDON_ROOT)
 
-# Set test profile dataPath to Kodi 22 profile
-KODI22_PROFILE = "/mnt/sharedroot/projects/kodi-test-env/profiles/kodi22"
+# Set test profile dataPath to Kodi 22 profile (override via KODI22_PROFILE env var)
+KODI22_PROFILE = os.environ.get(
+    "KODI22_PROFILE",
+    os.path.join(os.path.dirname(os.path.dirname(REPO_ROOT)), "kodi-test-env", "profiles", "kodi22"),
+)
 KODI22_ADDON_DATA = os.path.join(KODI22_PROFILE, "userdata", "addon_data", "plugin.video.kanso")
 
 os.environ['KANSO_LIVE_AUDIT'] = '1'
