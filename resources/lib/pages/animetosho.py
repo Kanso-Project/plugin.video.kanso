@@ -133,17 +133,24 @@ class Sources(TorrentScraperBase):
         if self.anidb_id:
             search_tasks.append({'params': {'aids': self.anidb_id}, 'name': 'anidb_id'})
 
-        # Season variation search
-        if 'season' in show.lower():
-            show_variations = re.split(r'season\s*\d+', show.lower())
-            cleaned_variations = [self._sphinx_clean(var.strip() + ')') for var in show_variations if var.strip()]
-            params4 = {
-                'q': '|'.join(cleaned_variations),
-                'qx': 1
-            }
-            if self.anidb_id:
-                params4['aids'] = self.anidb_id
-            search_tasks.append({'params': params4, 'name': 'season_variation'})
+        # Season variation / sequel base-title search (strips Season N / Nth Season / Dai N Ki / (YYYY)
+        # and searches with explicit SxxExx so releases omitting MAL sequel suffixes are found cleanly)
+        try:
+            season_int = int(season) if season is not None and str(season).isdigit() else 1
+        except (ValueError, TypeError):
+            season_int = 1
+        if season_int >= 2 or 'season' in show.lower():
+            season_bases = self._strip_season_titles(self._parse_titles(show))
+            if season_bases:
+                base_expr = '|'.join(f'({b})' for b in season_bases)
+                seq_query = f'{base_expr} "S{season_zfill}E{episode_zfill}"|"S{season_zfill}"|"Season {season_int}"'
+                params4 = {
+                    'q': self._sphinx_clean(seq_query),
+                    'qx': 1,
+                    's': 'downloads',
+                    'o': 'desc',
+                }
+                search_tasks.append({'params': params4, 'name': 'season_variation'})
 
         # Split-cour base-title search for absolute-numbered releases (e.g. "Dead Mount Death Play - 14" / "S01E14")
         try:

@@ -1,4 +1,10 @@
-Changelog v1.4.2.omega.1 (2026-12-20):
+Changelog v1.4.3.omega.1 (2026-12-20):
+- Current-Season Multi-Season Torrent Recovery:
+  - Preserve canonical SxxExx torrents (e.g. S03E01) in part_filter.py on non-split multi-season anime (where global episode offset comes from prior seasons rather than a split-cour Part 1/Part 2 inside the same season)
+  - Strip Season N / Nth Season / Dai N Ki / (YYYY) suffixes in Nyaa and AnimeTosho sequel base-title searches (fixing malformed Sphinx parentheses in AnimeTosho and missing sequel SxxExx queries on Nyaa)
+  - Detect scene WEB-DL/WEBRip MULTi and DUAL audio tags in source_utils.py while strictly excluding Multi-Subs-only and non-English-only (VF/VOSTFR) releases
+
+Changelog v1.4.2 (2026-12-20):
 - Fix WatchNixtoons2 Embed Relevance Drop:
   - Prepend episode series_title to bare WCO episode link labels (e.g. "Episode 1 English Dubbed FullHD") when building release_title so WatchNixtoons2 direct embeds score >= 100 and are retained by sortSources alongside torrents
 
