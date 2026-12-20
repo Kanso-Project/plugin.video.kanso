@@ -53,7 +53,7 @@ This document defines the exact source discovery, AST accounting, runtime tracin
 
 ## 2. Live Quad-Addon Coverage Snapshot (`v6.11.0` Headline & Baseline Breakdown)
 
-Measured live at **`v6.11.0`** via `python3 scripts/audit_function_coverage.py --runner pytest --fail-below 65`: **`1,412 passed`**, **`0 failed`**, **`172 / 172` files covered (`100.0%`)**, All Functions = **`1,965 / 2,517` (`78.07%`)**, Public Functions = **`1,728` total** (headroom above the `65.0%` gate = **+13.07 percentage points / +329 functions**). *(Sub-tables 2.2–2.4 below retain the pre-Waves-1–3 baseline breakdown for historical directory deltas.)*
+Measured live at **`v6.11.0`** via `python3 scripts/audit_function_coverage.py --runner pytest --fail-below 95`: **`1,412 passed`**, **`0 failed`**, **`172 / 172` files covered (`100.0%`)**, All Functions = **`1,965 / 2,517` (`78.07%`)**, Public Functions = **`1,728` total** (headroom above the `65.0%` gate = **+13.07 percentage points / +329 functions**). *(Sub-tables 2.2–2.4 below retain the pre-Waves-1–3 baseline breakdown for historical directory deltas.)*
 
 ### 2.1 Per-Add-on Source Inventory (`v6.11.0`, All 4 Add-ons)
 

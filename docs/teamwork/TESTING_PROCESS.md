@@ -1,6 +1,6 @@
 # plugin.video.kanso 4-Tier Testing & QA Process (`docs/teamwork/TESTING_PROCESS.md`)
 
-Defines the mandatory 4-tier verification pipeline for the **plugin.video.kanso Quad-Addon Suite (`v6.11.0`)** (`plugin.video.kanso v6.11.0`, `service.kanso v1.3.4`, `service.subtitles.kanso v1.1.2`, `context.kanso v1.0.51`), enforcing strict separation between the local headless Kodi 21/22 E2E test bed and passive read-only ONN `10.13.0.16` telemetry review.
+Defines the mandatory 4-tier verification pipeline for the **plugin.video.kanso Quad-Addon Suite (`v6.11.0`)** (`plugin.video.kanso v6.11.0`, `service.kanso v1.3.4`, `service.subtitles.kanso v1.1.2`, `context.kanso v1.0.51`), enforcing strict separation between the local headless Kodi 21/22 E2E test bed and passive read-only live Kodi test device (`$KANSO_LOG_HOST`) telemetry review.
 
 ---
 
@@ -38,14 +38,14 @@ Executed continuously by each worker before marking any task complete:
 ---
 
 ## Tier 2: Unified Multi-Silo Pre-Flight Gate (`scripts/verify_all.py`)
-Executed at the end of every wave and identically inside GitHub Actions CI (`ci.yml`, `release.yml`) and `scripts/release_addon.py` (enforcing `--fail-below 65` by default alongside the standalone opaque-box E2E runner):
+Executed at the end of every wave and identically inside GitHub Actions CI (`ci.yml`, `release.yml`) and `scripts/release_addon.py` (enforcing `--fail-below 95` by default alongside the standalone opaque-box E2E runner):
 ```bash
-python3 scripts/verify_all.py --fail-below 65 --json <scratch>/verify_report.json
+python3 scripts/verify_all.py --fail-below 95 --json <scratch>/verify_report.json
 python3 scripts/e2e_v630_suite.py
 ```
 - **Silo 1 (`ruff`)**: `ruff check --select E9,F63,F7,F82,F811,F405,F541` across all **6 target directories**: `plugin.video.kanso`, `context.kanso`, `service.subtitles.kanso`, `service.kanso`, `tests`, `scripts`.
 - **Silo 2 (`compileall`)**: Bytecode syntax validation across all **6 target directories**.
-- **Silo 3 & 4 (`unittest+cov` single-pass PEP 669 on Python 3.12+; split suite + coverage on 3.11)**: Full offline suite via `--runner pytest` default (`--runner unittest` fallback) covering **`1,412` pytest main tests** (`1,485` AST defs across `129` test files) + **`140` E2E tests** via `scripts/e2e_v630_suite.py` with `-W error::DeprecationWarning:resources -W error::ResourceWarning:resources`, and `scripts/audit_function_coverage.py --fail-below 65` enforcing **100% module coverage** (`172` source files) and **`>= 65.0%` function coverage** (live `v6.11.0` baseline: **`78.07%`**).
+- **Silo 3 & 4 (`unittest+cov` single-pass PEP 669 on Python 3.12+; split suite + coverage on 3.11)**: Full offline suite via `--runner pytest` default (`--runner unittest` fallback) covering **`1,412` pytest main tests** (`1,485` AST defs across `129` test files) + **`140` E2E tests** via `scripts/e2e_v630_suite.py` with `-W error::DeprecationWarning:resources -W error::ResourceWarning:resources`, and `scripts/audit_function_coverage.py --fail-below 95` enforcing **100% module coverage** (`172` source files) and **`>= 65.0%` function coverage** (live `v6.11.0` baseline: **`78.07%`**).
 
 ---
 
@@ -73,13 +73,13 @@ Verifies all 15 runtime E2E gates inside real isolated Kodi 21 and Kodi 22 Flatp
 
 ---
 
-## Tier 4: Post-Release Passive Read-Only ONN `10.13.0.16` Telemetry Review (`Two-Stage Graduation`)
+## Tier 4: Post-Release Passive Read-Only live Kodi test device (`$KANSO_LOG_HOST`) Telemetry Review (`Two-Stage Graduation`)
 Code fixes graduate through **two distinct verification stages**:
-1. **`FIXED_VERIFIED_LOCAL_E2E`**: Passed all Tier 1–3 gates including `scripts/verify_all.py --fail-below 65`, `scripts/e2e_v630_suite.py`, and `scripts/test_kodi_installs.py --versions 21 22 --mode hermetic`.
-2. **`PRODUCTION_CONFIRMED`**: Executed **after** GitHub Actions publishes all 4 add-ons to `https://kanso-project.github.io/` and the user updates `10.13.0.16` via Kodi's standard repository update cycle:
+1. **`FIXED_VERIFIED_LOCAL_E2E`**: Passed all Tier 1–3 gates including `scripts/verify_all.py --fail-below 95`, `scripts/e2e_v630_suite.py`, and `scripts/test_kodi_installs.py --versions 21 22 --mode hermetic`.
+2. **`PRODUCTION_CONFIRMED`**: Executed **after** GitHub Actions publishes all 4 add-ons to `https://kanso-project.github.io/` and the user updates `<device-ip>` via Kodi's standard repository update cycle:
 ```bash
-python3 scripts/audit_onn_logs.py --concerns docs/CONCERNS.md
+python3 ../development.kanso/scripts/audit_onn_logs.py --concerns docs/CONCERNS.md
 ```
-- Reads `http://10.13.0.16:8081/tail?offset=<Next review offset>` strictly read-only (with optional `--metrics-out` longitudinal JSONL rollup).
+- Reads `http://<device-ip>:8081/tail?offset=<Next review offset>` strictly read-only (with optional `--metrics-out` longitudinal JSONL rollup).
 - Audits real-world playback, Zero-Wait transitions, canonical concerns (`C-06`, `C-11`, `C-14`, `C-34`–`C-38`), quad-addon version telemetry, and watchlist syncs.
 - Updates `docs/CONCERNS.md` review cursor and graduates `FIXED_VERIFIED_LOCAL_E2E` concerns to `PRODUCTION_CONFIRMED` / Resolved.

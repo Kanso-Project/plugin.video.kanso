@@ -29,3 +29,8 @@ special:/
 special:
 MagicMock/
 
+# Local machine overrides & agent config
+AGENTS.local.md
+.env.local
+.gemini/
+

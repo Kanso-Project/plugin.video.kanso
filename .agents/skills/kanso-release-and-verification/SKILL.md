@@ -11,18 +11,18 @@ description: >-
 
 # Kanso-Project Multi-Channel Verification & Release Runbook
 
-Never push code or modify live Kodi devices (`10.13.0.16`). Every release flows exclusively through GitHub Actions (`v*` tag -> GitHub Releases -> `repository_dispatch` to `repository.kanso` -> incremental orphan Pages deploy to `https://kanso-project.github.io/`).
+Never push code or modify live Kodi devices (`<device-ip>`). Every release flows exclusively through GitHub Actions (`v*` tag -> GitHub Releases -> `repository_dispatch` to `repository.kanso` -> incremental orphan Pages deploy to `https://kanso-project.github.io/`).
 
 ## 1. Primary Single-Command Release Orchestrator (`kanso_release.py`)
 
 Always inspect workspace & live CDN state first:
 ```bash
-python3 /mnt/sharedroot/projects/Kanso-Project/development.kanso/scripts/kanso_status.py
+python3 <workspace-root>/development.kanso/scripts/kanso_status.py
 ```
 
 Then run a dry-run and release via **`kanso_release.py`** (supports single or multi-addon releases across `omega`, `piers`, and `repo` channels):
 ```bash
-python3 /mnt/sharedroot/projects/Kanso-Project/development.kanso/scripts/kanso_release.py \
+python3 <workspace-root>/development.kanso/scripts/kanso_release.py \
   --addons plugin.video.kanso \
   --channels omega piers \
   --bump patch \
@@ -63,15 +63,15 @@ If performing a manual single-repo release or recovering a stalled Pages deploy:
    ```
 4. Sync local mirrors and verify ecosystem parity:
    ```bash
-   git -C /mnt/sharedroot/projects/Kanso-Project/repository.kanso pull --ff-only origin main
-   git -C /mnt/sharedroot/projects/Kanso-Project/kanso-project.github.io fetch origin main && \
-     git -C /mnt/sharedroot/projects/Kanso-Project/kanso-project.github.io reset --hard origin/main
-   python3 /mnt/sharedroot/projects/Kanso-Project/development.kanso/scripts/kanso_status.py
-   python3 /mnt/sharedroot/projects/Kanso-Project/development.kanso/scripts/verify_kanso_ecosystem.py
+   git -C <workspace-root>/repository.kanso pull --ff-only origin main
+   git -C <workspace-root>/kanso-project.github.io fetch origin main && \
+     git -C <workspace-root>/kanso-project.github.io reset --hard origin/main
+   python3 <workspace-root>/development.kanso/scripts/kanso_status.py
+   python3 <workspace-root>/development.kanso/scripts/verify_kanso_ecosystem.py
    ```
 
 ## 4. Archival & References
 
-- Archive all Kanso plans and walkthroughs inside private `/mnt/sharedroot/projects/Kanso-Project/development.kanso/plans/YYYY-MM-DD/<subproject>/`, catalog them in `development.kanso/plans/INDEX.md`, commit (`--no-gpg-sign`), and push to `Kanso-Project/development.kanso`.
+- Archive all Kanso plans and walkthroughs inside `<workspace-root>/development.kanso/plans/YYYY-MM-DD/<subproject>/`, catalog them in `development.kanso/plans/INDEX.md`, commit (`--no-gpg-sign` if required), and push to `Kanso-Project/development.kanso`.
 - Pipeline specification: [docs/AUTOMATION.md](../../../docs/AUTOMATION.md)
 - Release gate checklist: [docs/teamwork/REVIEW_PROCESS.md](../../../docs/teamwork/REVIEW_PROCESS.md)

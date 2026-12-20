@@ -23,7 +23,7 @@ python3 scripts/verify_all.py --fail-below 95
 python3 scripts/audit_branch_coverage.py --top 25
 ```
 
-For strictly read-only post-release production telemetry verification on ONN `10.13.0.16`, use `python3 scripts/audit_onn_logs.py --concerns docs/CONCERNS.md` (see [TESTING_PROCESS.md](teamwork/TESTING_PROCESS.md)).
+For strictly read-only post-release production telemetry verification on live Kodi test device (`$KANSO_LOG_HOST`), use `python3 ../development.kanso/scripts/audit_onn_logs.py --concerns docs/CONCERNS.md` (see [TESTING_PROCESS.md](teamwork/TESTING_PROCESS.md)).
 
 ---
 

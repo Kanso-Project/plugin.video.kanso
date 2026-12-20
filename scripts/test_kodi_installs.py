@@ -59,7 +59,10 @@ from scripts.kodi_e2e_mock_server import LocalMockServer
 ADDON_DIR = REPO_ROOT
 SERVICE_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), "service.kanso")
 SUBTITLE_ADDON_DIR = os.path.join(os.path.dirname(REPO_ROOT), "service.subtitles.kanso")
-KODI_ENV_PROFILES = "/mnt/sharedroot/projects/kodi-test-env/profiles"
+KODI_ENV_PROFILES = os.environ.get(
+    "KODI_ENV_PROFILES",
+    os.path.join(os.path.dirname(os.path.dirname(REPO_ROOT)), "kodi-test-env", "profiles"),
+)
 
 PROFILES = {
     "21": ("stable", os.path.join(KODI_ENV_PROFILES, "kodi21")),

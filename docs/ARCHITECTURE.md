@@ -17,14 +17,16 @@ Detailed reference for developers and contributors working on the quad-addon sui
 plugin.video.kanso/
 ├── plugin.video.kanso/           # v6.12.0 primary video add-on (167 .py modules)
 │   ├── default.py                      # Plugin router dispatch (deferred changelog offload, ?content_type=video/reload ignored, modal/widget guarded)
-│   ├── service.py                      # Thin backwards-compatible shim delegating to kanso_service.{daemon,sync}
+│   ├── service.py                      # Intentionally retained thin backwards-compatible shim delegating to kanso_service.{daemon,sync}
+│   ├── Instructions.txt                # Intentionally retained runtime text asset read by service.py instructions viewer
+│   ├── icon.png, fanart.png, poster.png, logo.png  # Intentionally retained legacy root PNGs referenced by skin XMLs, diagnostics & asset tests (addon.xml <assets> uses resources/kanso_*.png)
 │   └── resources/
 │       ├── settings.xml                # 431 declared settings across 10 categories (312 visible levels 0-3, 119 internal level-4)
 │       ├── data/domains.json           # Dynamic provider domain registry & mirror lists
-│       ├── skins/Default/1080i/        # 43 custom 1080i WindowXML / WindowXMLDialog templates (+ diagnostics_hub.xml)
+│       ├── skins/Default/1080i/        # 43 custom 1080i WindowXML / WindowXMLDialog templates (+ diagnostics_hub.xml, 5-view Source Select filter bar)
 │       └── lib/
-│           ├── Main.py & routes/       # Explicit re-exports, 10-item Tools Menu + modular routes (cloud, history, playback, search, subtitles, tools facade + tools_{auth,db,settings,diagnostics})
-│           ├── pages/                  # TorrentScraperBase (torrent_base.py) + 6 torrent scrapers (nyaa, animetosho, bitsearch, piratebay, nekobt, torrentio), Usenet & embed scrapers + orchestrator (__init__.py)
+│           ├── Main.py & routes/       # Explicit re-exports, Discover Hub (AutoWidget-pure leaf lists), 4 individual watchlist menu slots, 10-item Tools Menu + modular routes (cloud, history, playback, search, subtitles, tools facade + tools_{auth,db,settings,diagnostics})
+│           ├── pages/                  # TorrentScraperBase (torrent_base.py) + curated SeaDex & TsukiHime + torrent/embed bridge via service.scraper.kanso & orchestrator (__init__.py)
 │           ├── debrid/                 # Real-Debrid, Premiumize, AllDebrid, Debrid-Link, TorBox, EasyDebrid, Easynews
 │           ├── ui/                     # control.py (slim facade), database.py (thin facade) + ui/db/{connection,cache,shows,mappings,watchlist,telemetry,jobs,overrides}.py, kodi_dialogs.py, system_info.py, listitem_builder.py, kodi_video_db.py, diagnostics_telemetry.py, player.py, playback_monitor.py, scrobble_dispatcher.py, router.py, database_sync.py, client.py, domains.py, source_utils.py, embed_extractor.py, settings_manager.py
 │           ├── subtitles/              # Subtitle Intelligence v2 (8 providers, Season Pack demotion, S1E21+ search, SDH stripper, chapter calibration, dual BCP 47 / ISO 639-2 matcher)
@@ -39,7 +41,7 @@ plugin.video.kanso/
 │       └── lib/kanso_service/          # 12 modules: __init__, daemon + 10 AST-enforced zero-plugin/zero-3rd-party leaves (circuit_breaker, connectivity, http_client, metrics, migration, safe_json, settings_proxy, sqlite_pool, sync, vfs)
 ├── service.subtitles.kanso/      # v1.1.2 native Kodi xbmc.subtitle.module companion (service.py — no default.py; 29 settings across 2 categories: Subtitle Service, Subtitle Providers; offscreen=True batched items)
 ├── context.kanso/                # v1.0.51 standalone widget-aware context menu add-on (default.py with Home widget ActivateWindow navigation, 18 context items, RO info.db API client keys table `info`, 494 deduplicated studio PNGs/style + 21 genre PNGs)
-├── scripts/                            # verify_all.py, qa_fast.py, e2e_v630_suite.py, audit_onn_logs.py, release_addon.py, audit_function_coverage.py, test_kodi_installs.py
+├── scripts/                            # verify_all.py, qa_fast.py, e2e_v630_suite.py, release_addon.py, audit_function_coverage.py, test_kodi_installs.py (live log auditor lives in ../development.kanso/scripts/audit_onn_logs.py)
 ├── tests/                              # 1,412 pytest main tests across 137 files + 140 e2e_v630_suite.py tests (dual Kodi 21/22 mocks, AST/quality/doc lints, 576-title dataset)
 └── docs/                               # README.md, FEATURES.md, INTEGRATIONS.md, ARCHITECTURE.md, CONFIGURATION_GUIDE.md, DATA_MODELS_AND_STATE.md, ROUTING_AND_UI_MAP.md, ALGORITHMS_AND_LOGIC.md, SCRAPERS_AND_EXTRACTORS.md, PLANS.md, TESTING.md, TESTS.md, AUTOMATION.md, CONCERNS.md
 ```
@@ -75,7 +77,7 @@ Key design principles:
 - **HTTP Transport, WAF, Query Joining & Memory Guard Resilience**:
   - Cast timeouts via `float(timeout)` (never `int(timeout)`), join parameters with `'&' if '?' in url else '?'` (`domains.join_url()` for `translate.goog` `?_x_tr_*`), probe redirects with `Range: bytes=0-0` + `limit=1`, normalize base URLs with `.rstrip('/')` and smart quotes before slugging, and parse JSON strictly via `kanso_service.safe_json` (`control.safe_json()` / `control.loads_json()` / `r.json(default={})`).
   - Probe TCP port `443` HTTPS endpoints before port `53` in `control.is_internet_available()`. Protect `AdaptiveCircuitBreaker` from false escalation during device Wi-Fi/DNS dropouts via the shared 15s `ConnectivityGate` (`>= 2` distinct failing hostnames within 5s or failed internet probe; `kanso.dns_gate_until`), while isolating parallel subtitle provider queries via `client.bypass_connectivity_gate()` so dead subtitle hosts cannot trip the global DNS gate. Use `'returnOnlyCookies': False` for FlareSolverr JA3/JA4 TLS parity with fast-fail on hard Cloudflare WAF blocks.
-  - Record bounded (`<= 20` samples) per-provider scrape latency p90 metrics for conditional embed-grace extensions when cached torrent yield is `0`, guard debrid quota saturation (`debrid.quota_guard`, `NF-17`) with opt-in Tier-3 Lazy Top-N probing (`debrid.lazy_cache_probe`), and emit single-line `KANSO_METRIC` telemetry events (`kanso_service.metrics`) aggregated by `scripts/audit_onn_logs.py`.
+  - Record bounded (`<= 20` samples) per-provider scrape latency p90 metrics for conditional embed-grace extensions when cached torrent yield is `0`, guard debrid quota saturation (`debrid.quota_guard`, `NF-17`) with opt-in Tier-3 Lazy Top-N probing (`debrid.lazy_cache_probe`), and emit single-line `KANSO_METRIC` telemetry events (`kanso_service.metrics`) aggregated by `../development.kanso/scripts/audit_onn_logs.py`.
   - **Hardware-Aware 32-Bit ARM `MemoryWatermarkGuard` (`control.enforce_memory_watermark()`, `C-37`)**: Enforces `900 MB` RSS / `2600 MB` VmSize on `<= 2500 MB` RAM streaming sticks, automatically scaling to `1152 MB` RSS / `3400 MB` VmSize on `> 2500 MB` RAM (`3 GB+`) hosts when the `900 MB` `general.memory_watermark_mb` default is preserved, with `< 85%` hysteresis recovery so background pre-caching stays active without OOM risk.
   - Process WCO SUB/DUB sequentially (`inc/embed/index.php` + `/ad-verify`), retain multi-server fallback lists, check `Goldenfreddy0703/Otaku` history/PRs and evaluate `tmdb_mapping_match()` before fuzzy matching, keep `BrowserBase`/`AniListBrowser`/`MalBrowser`/`OtakuBrowser` signatures synced, reject proxy-only scrapers, and keep defunct scrapers (`animixplay`, `aniwave`, `animekai`) as 0ms `[]` stubs.
 - **Per-Series `episode_offset` Isolation (`MetaBrowser.get_sources`)**: Applies `series_overrides.episode_offset` strictly to outbound scraper `actionArgs['episode']` while keeping `canonical_episode` untouched for local history and remote watchlist scrobbling.
