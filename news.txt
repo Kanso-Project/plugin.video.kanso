@@ -1,5 +1,5 @@
 ========================
-[B]KANSO v1.3.18.omega.1[/B]
+[B]KANSO v1.3.18.omega.2[/B]
 MegaPlay Host Cache Isolation
 ========================
 

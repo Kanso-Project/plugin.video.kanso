@@ -1,4 +1,4 @@
-Changelog v1.3.18.omega.1 (2026-12-19):
+Changelog v1.3.18.omega.2 (2026-12-19):
 - MegaPlay Host Cache Isolation:
   - Scope MegaPlay negative-cache keys (kanso.megaplay.dead) by normalized lowercase hostname (host:mal_id:lang) across plugin.video.kanso and service.scraper.kanso
   - Prevent dead responses on one embed host (zokoanime.video or megaplay.buzz) from poisoning independent hosts (megaplay.buzz or megaplays.se) across Anikoto and HiAnime scrapes
@@ -521,7 +521,7 @@ Changelog v6.2.15 (2026-11-20):
 - Native Kodi Subtitles & Auto-DL:
   - Added companion service.subtitles.kanso (v1.0.0) integrating Kanso's 6 built-in online subtitle providers into Kodi OSD Subtitle Settings > Download Subtitle with full manual search and Settings - Kanso > Subtitles single-source config
   - Added auto-identified subtitle indicators (Kodi SYNC badge, [AUTO • Reason] / [MANUAL] tags, and playback OSD notifications) plus conflicting-episode filename filtering and Kodi 22 subtitle validation
-  - Fixed automatic subtitle downloading in player.py across embed/direct streams and general.kodi_language=true, added 1-click Set as Kodi Default Subtitle Service & Manual Subtitle Search settings buttons, and integrated 10.13.0.16 subtitle config into local Kodi 21/22 test environments
+  - Fixed automatic subtitle downloading in player.py across embed/direct streams and general.kodi_language=true, added 1-click Set as Kodi Default Subtitle Service & Manual Subtitle Search settings buttons, and integrated <device-ip> subtitle config into local Kodi 21/22 test environments
 
 Changelog v6.2.14 (2026-11-20):
 - Testing, CI & Docs Overhaul:
