@@ -1,5 +1,19 @@
 ========================
-[B]KANSO v1.4.3.piers.1[/B]
+[B]KANSO v1.4.4.piers.1[/B]
+Nyaa / Tosho / nekoBT Fix
+========================
+
+v1.4.4 Highlights:
+  * Parse pipe-joined "(Title A)|(Title B)" queries and strip Season N
+    / Dai N Ki / (YYYY) suffixes in source_utils.filter_sources() so
+    Nyaa and AnimeTosho return multi-season sequel torrents cleanly
+  * Preserve canonical SxxExx releases (S03E01) past split_cour_strict
+    on non-split multi-season anime while still blocking Part 1 leaks
+  * Fix nekoBT episode ID lookup and SxxExx hint on Season 2+ shows
+    (resolving S03E01 instead of non-existent S03E25)
+
+========================
+[B]KANSO v1.4.3[/B]
 Current-Season Torrent Fixes
 ========================
 
