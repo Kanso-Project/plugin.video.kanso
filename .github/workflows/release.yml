@@ -63,15 +63,15 @@ jobs:
           path: plugin.video.kanso
 
       - name: Checkout companion repositories
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ needs.classify.outputs.companion_branch }}
         run: |
-          BRANCH="${{ needs.classify.outputs.companion_branch }}"
           gh repo clone Kanso-Project/service.kanso service.kanso -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/context.kanso context.kanso -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/service.subtitles.kanso service.subtitles.kanso -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/service.kanso.megacloud service.kanso.megacloud -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/service.scraper.kanso service.scraper.kanso -- --depth=1 --branch "$BRANCH"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v6
@@ -86,8 +86,10 @@ jobs:
 
       - name: Run Release Verification Gate
         working-directory: plugin.video.kanso
+        env:
+          IS_CHANNEL_FAST_PATH: ${{ needs.classify.outputs.is_channel_fast_path }}
         run: |
-          if [ "${{ needs.classify.outputs.is_channel_fast_path }}" = "true" ]; then
+          if [ "$IS_CHANNEL_FAST_PATH" = "true" ]; then
             python3 scripts/verify_all.py --fast --workers auto
             python3 scripts/release_addon.py --version "${GITHUB_REF_NAME#v}" --dry-run --skip-tests
           else
@@ -106,15 +108,15 @@ jobs:
           path: plugin.video.kanso
 
       - name: Checkout companion repositories
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ needs.classify.outputs.companion_branch }}
         run: |
-          BRANCH="${{ needs.classify.outputs.companion_branch }}"
           gh repo clone Kanso-Project/service.kanso service.kanso -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/context.kanso context.kanso -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/service.subtitles.kanso service.subtitles.kanso -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/service.kanso.megacloud service.kanso.megacloud -- --depth=1 --branch "$BRANCH"
           gh repo clone Kanso-Project/service.scraper.kanso service.scraper.kanso -- --depth=1 --branch "$BRANCH"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v6

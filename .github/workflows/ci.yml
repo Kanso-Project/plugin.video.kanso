@@ -49,8 +49,10 @@ jobs:
 
       - name: Run Unified Multi-Silo Verification Gate
         working-directory: plugin.video.kanso
+        env:
+          PY_VERSION: ${{ matrix.python-version }}
         run: |
-          if [ "${{ matrix.python-version }}" = "3.11" ]; then
+          if [ "$PY_VERSION" = "3.11" ]; then
             V_ARGS="--skip-coverage --workers auto --verbose"
           else
             V_ARGS="--fail-below 95 --workers auto --verbose"
