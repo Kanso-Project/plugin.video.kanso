@@ -575,6 +575,14 @@ class Sources(BrowserBase):
             )
         return player_html, player_url
 
+    @staticmethod
+    def _normalize_episode_title(raw_title):
+        """Strip WCO 'Watch ... online' link wrapper text so relevance scoring sees the clean series/episode title."""
+        text = str(raw_title or '').strip()
+        text = re.sub(r'^\s*watch\s+', '', text, flags=re.IGNORECASE)
+        text = re.sub(r'\s+online\s*$', '', text, flags=re.IGNORECASE)
+        return text.strip()
+
     def _build_direct_source(self, title, version_type, lang, video_url, referer, quality_num, info_label):
         video_url = self._follow_redirect_url(video_url, referer)
         video_headers = {
@@ -582,8 +590,9 @@ class Sources(BrowserBase):
             'Referer': referer,
             'Accept': '*/*',
         }
+        clean_title = self._normalize_episode_title(title) or str(title or '').strip()
         return {
-            'release_title': f"{title} - {version_type}",
+            'release_title': f"{clean_title} - {version_type}",
             'hash': f"{video_url}|{urllib.parse.urlencode(video_headers)}",
             'type': 'direct',
             'quality': quality_num,
@@ -1147,7 +1156,8 @@ class Sources(BrowserBase):
 
             for link in episode_links:
                 href = link.get('href')
-                title_text = link.get('title') or link.text.strip()
+                raw_title = link.get('title') or link.text.strip()
+                title_text = self._normalize_episode_title(raw_title)
 
                 if href and title_text:
                     episodes.append({
