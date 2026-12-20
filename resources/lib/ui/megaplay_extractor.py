@@ -16,10 +16,17 @@ _DEAD_SERIES_PROP = 'kanso.megaplay.dead'
 def _series_cache_key(embed_url):
     if not embed_url:
         return None
-    m = _MEGAPLAY_MAL_RE.search(str(embed_url))
+    raw = str(embed_url).strip()
+    m = _MEGAPLAY_MAL_RE.search(raw)
     if not m:
         return None
-    return f"{m.group(1)}:{m.group(2).lower()}"
+    parsed = urllib.parse.urlparse(raw)
+    host = (parsed.hostname or '').strip().lower()
+    if host.startswith('www.'):
+        host = host[4:]
+    if not host:
+        return None
+    return f"{host}:{m.group(1)}:{m.group(2).lower()}"
 
 
 def _load_dead_series():
@@ -30,7 +37,12 @@ def _load_dead_series():
             parsed = control.loads_json(raw, default={})
             if isinstance(parsed, dict):
                 for k, exp in parsed.items():
-                    if isinstance(exp, (int, float)) and exp > now:
+                    if (
+                        isinstance(k, str)
+                        and k.count(':') >= 2
+                        and isinstance(exp, (int, float))
+                        and exp > now
+                    ):
                         _DEAD_SERIES_CACHE[k] = max(float(_DEAD_SERIES_CACHE.get(k, 0.0)), float(exp))
     except Exception:
         pass
@@ -56,7 +68,7 @@ def _save_dead_series():
 
 
 def is_dead_megaplay_series(embed_url):
-    """Return True if (mal_id, lang) recently returned no player id on megaplay.buzz."""
+    """Return True if (host, mal_id, lang) recently returned no player id."""
     key = _series_cache_key(embed_url)
     if not key:
         return False
@@ -65,7 +77,7 @@ def is_dead_megaplay_series(embed_url):
 
 
 def mark_dead_megaplay_series(embed_url, ttl_secs=None):
-    """Negative-cache a (mal_id, lang) pair whose embed page lacked a player id."""
+    """Negative-cache a (host, mal_id, lang) tuple whose embed page lacked a player id."""
     key = _series_cache_key(embed_url)
     if not key:
         return

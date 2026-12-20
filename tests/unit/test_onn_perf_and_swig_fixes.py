@@ -414,12 +414,21 @@ class TestComponent4MegaPlayNegativeCache(unittest.TestCase):
     def test_series_cache_key_parsing(self):
         self.assertEqual(
             megaplay_extractor._series_cache_key('https://megaplay.buzz/stream/mal/60285/1/sub'),
-            '60285:sub',
+            'megaplay.buzz:60285:sub',
         )
         self.assertEqual(
-            megaplay_extractor._series_cache_key('https://megaplay.buzz/stream/mal/60285/12/DUB'),
-            '60285:dub',
+            megaplay_extractor._series_cache_key('https://WWW.MegaPlay.Buzz:443/stream/mal/60285/12/DUB'),
+            'megaplay.buzz:60285:dub',
         )
+        self.assertEqual(
+            megaplay_extractor._series_cache_key('https://megaplays.se/stream/mal/60285/1/sub'),
+            'megaplays.se:60285:sub',
+        )
+        self.assertEqual(
+            megaplay_extractor._series_cache_key('https://zokoanime.video/stream/mal/60285/1/dub'),
+            'zokoanime.video:60285:dub',
+        )
+        self.assertIsNone(megaplay_extractor._series_cache_key('/stream/mal/60285/1/sub'))
         self.assertIsNone(megaplay_extractor._series_cache_key('https://megaplay.buzz/other'))
         self.assertIsNone(megaplay_extractor._series_cache_key(''))
 
@@ -438,7 +447,7 @@ class TestComponent4MegaPlayNegativeCache(unittest.TestCase):
 
         self.assertIsNone(res1)
         self.assertIsNone(res2)
-        self.assertEqual(mock_get.call_count, 1, "Second episode of same (mal_id, sub) must hit negative cache")
+        self.assertEqual(mock_get.call_count, 1, "Second episode of same (host, mal_id, sub) must hit negative cache")
         self.assertEqual(mock_get.call_args.kwargs.get('timeout'), 10)
         self.assertTrue(megaplay_extractor.is_dead_megaplay_series(url_ep2))
         self.assertFalse(megaplay_extractor.is_dead_megaplay_series(url_dub))
@@ -452,6 +461,71 @@ class TestComponent4MegaPlayNegativeCache(unittest.TestCase):
         domains.clear_mirror_failures()
         self.assertFalse(megaplay_extractor.is_dead_megaplay_series(url_ep1))
         self.assertEqual(malsync._FAILURE_COOLDOWN_UNTIL, 0.0)
+
+    def test_dead_zokoanime_host_does_not_poison_megaplay_buzz_or_megaplays_se(self):
+        zoko_ep9 = 'https://zokoanime.video/stream/mal/61987/9/dub'
+        zoko_ep10 = 'https://zokoanime.video/stream/mal/61987/10/dub'
+        buzz_ep10 = 'https://megaplay.buzz/stream/mal/61987/10/dub'
+        alt_ep10 = 'https://megaplays.se/stream/mal/61987/10/dub'
+
+        dead_resp = MagicMock(status_code=200, text='<html><body>No player</body></html>')
+        buzz_embed = MagicMock(status_code=200, text='<div id="megaplay-player" data-id="999"></div>')
+        buzz_api = MagicMock(status_code=200, text='{"sources":[{"file":"https://cdn.example/ep10.m3u8"}]}')
+        buzz_api.json.return_value = {'sources': [{'file': 'https://cdn.example/ep10.m3u8'}]}
+
+        def fake_get(url, **kwargs):
+            if 'zokoanime.video' in url:
+                return dead_resp
+            if 'getSources?id=999' in url:
+                return buzz_api
+            if 'megaplay.buzz' in url:
+                return buzz_embed
+            raise AssertionError(f'Unexpected URL: {url}')
+
+        with patch.object(megaplay_extractor.client, 'get', side_effect=fake_get) as mock_get:
+            self.assertIsNone(megaplay_extractor.extract_megaplay_sources(zoko_ep9))
+            self.assertIsNone(megaplay_extractor.extract_megaplay_sources(zoko_ep10))
+            res = megaplay_extractor.extract_megaplay_sources(buzz_ep10)
+
+        self.assertTrue(megaplay_extractor.is_dead_megaplay_series(zoko_ep10))
+        self.assertFalse(megaplay_extractor.is_dead_megaplay_series(buzz_ep10))
+        self.assertFalse(megaplay_extractor.is_dead_megaplay_series(alt_ep10))
+        self.assertIsNotNone(res)
+        self.assertEqual(res['sources'][0]['file'], 'https://cdn.example/ep10.m3u8')
+        # 1 call for zoko_ep9 (zoko_ep10 skipped), 1 for buzz_ep10 embed, 1 for buzz getSources
+        self.assertEqual(mock_get.call_count, 3)
+
+    def test_dead_megaplay_buzz_does_not_poison_megaplays_se_fallback(self):
+        buzz_ep11 = 'https://megaplay.buzz/stream/mal/61987/11/dub'
+        alt_ep11 = 'https://megaplays.se/stream/mal/61987/11/dub'
+
+        dead_resp = MagicMock(status_code=200, text='<html><body>No player</body></html>')
+        alt_resp = MagicMock(
+            status_code=200,
+            text='<script>window.MP_CFG = {"qualities":{"1080p":"https://cdn.example/ep11.m3u8"},"subs":[]};</script>',
+        )
+
+        with patch.object(megaplay_extractor.client, 'get', side_effect=[dead_resp, alt_resp]) as mock_get:
+            self.assertIsNone(megaplay_extractor.extract_megaplay_sources(buzz_ep11))
+            res = megaplay_extractor.extract_megaplay_sources(alt_ep11)
+
+        self.assertTrue(megaplay_extractor.is_dead_megaplay_series(buzz_ep11))
+        self.assertFalse(megaplay_extractor.is_dead_megaplay_series(alt_ep11))
+        self.assertIsNotNone(res)
+        self.assertEqual(res['sources'][0]['file'], 'https://cdn.example/ep11.m3u8')
+        self.assertEqual(mock_get.call_count, 2)
+
+    def test_legacy_unscoped_window_property_entries_ignored(self):
+        import json as _json
+        future = time.time() + 1800.0
+        megaplay_extractor.control.homeWindow.setProperty(
+            megaplay_extractor._DEAD_SERIES_PROP,
+            _json.dumps({'61987:dub': future, 'zokoanime.video:61987:dub': future}),
+        )
+        self.assertFalse(megaplay_extractor.is_dead_megaplay_series('https://megaplay.buzz/stream/mal/61987/10/dub'))
+        self.assertFalse(megaplay_extractor.is_dead_megaplay_series('https://megaplays.se/stream/mal/61987/10/dub'))
+        self.assertTrue(megaplay_extractor.is_dead_megaplay_series('https://zokoanime.video/stream/mal/61987/10/dub'))
+        self.assertNotIn('61987:dub', megaplay_extractor._DEAD_SERIES_CACHE)
 
     def test_transient_500_does_not_poison_negative_cache(self):
         url = 'https://megaplay.buzz/stream/mal/12345/1/sub'
