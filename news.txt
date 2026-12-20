@@ -1,4 +1,18 @@
 ========================
+[B]KANSO v1.4.0[/B]
+Scraper & Icon Consolidation
+========================
+
+v1.4.0 Highlights:
+  * Consolidate SeaDex and TsukiHime exclusively into
+    service.scraper.kanso with full episode-matching, NCOP/NCED
+    filtering, and exact per-episode batch sizing (retiring duplicate
+    plugin.video.kanso copies via scraper_bridge)
+  * Deduplicate 33 byte-identical icon PNGs across context.kanso themes
+    (-255.4 KB) with fallback-only _ICON_ALIASES in plugin.video.kanso
+    preserving distinct per-theme icons
+
+========================
 [B]KANSO v1.3.18[/B]
 MegaPlay Host Cache Isolation
 ========================
