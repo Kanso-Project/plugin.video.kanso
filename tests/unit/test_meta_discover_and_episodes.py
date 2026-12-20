@@ -664,7 +664,7 @@ class TestMetaEpisodeApiUpgrades(unittest.TestCase):
         self.assertEqual(len(eps), 1)
         self.assertEqual(eps[0]['length'], '24')
 
-    def test_parse_view_attaches_op_ed_themes_context_menu(self):
+    def test_parse_view_omits_op_ed_themes_context_menu(self):
         base = {
             'name': 'Frieren',
             'url': 'animes/52991/',
@@ -672,7 +672,7 @@ class TestMetaEpisodeApiUpgrades(unittest.TestCase):
             'info': {'title': 'Frieren', 'UniqueIDs': {'mal_id': '52991'}},
         }
         item = utils.parse_view(base, True, False, dub=False)
-        self.assertTrue(any('anime_themes/52991' in cmd for _lbl, cmd in item['cm']))
+        self.assertFalse(any('anime_themes/' in cmd for _lbl, cmd in item['cm']))
 
     def test_check_database_version_runs_menu_migrations_even_when_schema_unchanged(self):
         """Hot-updates without a DB schema bump must still run idempotent menu migrations."""

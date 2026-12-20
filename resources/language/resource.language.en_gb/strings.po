@@ -3675,3 +3675,11 @@ msgctxt "#30956"
 msgid "Recent Years"
 msgstr ""
 
+msgctxt "#30978"
+msgid "Mark as Unwatched [COLOR deepskyblue]WatchList[/COLOR]"
+msgstr ""
+
+msgctxt "#30979"
+msgid "Show 'Mark as Unwatched' in the context menu for episodes and movies to revert WatchList progress."
+msgstr ""
+
