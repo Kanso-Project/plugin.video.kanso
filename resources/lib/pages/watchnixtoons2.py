@@ -280,9 +280,10 @@ class Sources(BrowserBase):
                 control.log(f"Failed to get episode page: {episode_data['url']}")
                 return None
 
+            source_title = self._format_source_title(episode_data)
             for attempt in (1, 2):
                 advanced_sources = self._extract_advanced_sources(
-                    episode_data['url'], resp, version_type, lang, episode_data['title']
+                    episode_data['url'], resp, version_type, lang, source_title
                 )
                 if advanced_sources:
                     return (advanced_sources, lang)
@@ -582,6 +583,18 @@ class Sources(BrowserBase):
         text = re.sub(r'^\s*watch\s+', '', text, flags=re.IGNORECASE)
         text = re.sub(r'\s+online\s*$', '', text, flags=re.IGNORECASE)
         return text.strip()
+
+    @classmethod
+    def _format_source_title(cls, episode_data):
+        """Prepend series_title when WCO episode link text omits the show name (e.g. 'Episode 1 English Dubbed FullHD')."""
+        ep_title = cls._normalize_episode_title(episode_data.get('title') or '')
+        series_title = cls._normalize_episode_title(episode_data.get('series_title') or '')
+        if series_title:
+            if not ep_title:
+                return series_title
+            if series_title.lower() not in ep_title.lower():
+                return f"{series_title} - {ep_title}"
+        return ep_title or 'Unknown'
 
     def _build_direct_source(self, title, version_type, lang, video_url, referer, quality_num, info_label):
         video_url = self._follow_redirect_url(video_url, referer)
@@ -1344,7 +1357,7 @@ class Sources(BrowserBase):
     def _extract_iframe_sources(self, page_content, version_type, lang, episode_data):
         """Fallback extraction if advanced resolution returned nothing."""
         episode_url = episode_data.get('url', '')
-        title = episode_data.get('title', 'Unknown')
+        title = self._format_source_title(episode_data)
         embed_url, is_m3u8_player = self._find_embed_url(page_content, episode_url)
         if not embed_url:
             return []

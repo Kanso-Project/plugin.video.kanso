@@ -1,3 +1,7 @@
+Changelog v1.4.2 (2026-12-20):
+- Fix WatchNixtoons2 Embed Relevance Drop:
+  - Prepend episode series_title to bare WCO episode link labels (e.g. "Episode 1 English Dubbed FullHD") when building release_title so WatchNixtoons2 direct embeds score >= 100 and are retained by sortSources alongside torrents
+
 Changelog v1.4.1 (2026-12-20):
 - Gatecrasher Vault Routing & WatchNixtoons2 Relevance Fix:
   - Route Cloudflare 403/503 responses to configured Gatecrasher /v1 when Gatecrasher holds an active vaulted session for the host (fixing AnimePahe bypassing Gatecrasher on Attention Required! / cf-alert-error pages while preserving 0ms fast-fail for unconfigured hard WAF blocks)

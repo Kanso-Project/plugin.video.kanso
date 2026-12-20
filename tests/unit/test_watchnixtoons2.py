@@ -165,6 +165,23 @@ class TestWatchNixtoons2Scraper(unittest.TestCase):
         score = source_utils.score_title_candidate('Cop Craft', src['release_title'])
         self.assertGreaterEqual(score, 100)
 
+        # Bare WCO episode link text without series name ('Episode 1 English Dubbed FullHD')
+        bare_ep = {
+            'title': 'Episode 1 English Dubbed FullHD',
+            'series_title': 'Goblin Slayer',
+            'url': 'https://www.wcostream.tv/goblin-slayer-episode-1-english-dubbed',
+        }
+        formatted = self.scraper._format_source_title(bare_ep)
+        self.assertEqual(formatted, 'Goblin Slayer - Episode 1 English Dubbed FullHD')
+        bare_src = self.scraper._build_direct_source(
+            formatted, 'DUB', 3,
+            'https://cdn.example/getvid?evid=def', 'https://embed.example/', 3, 'API FHD DUB'
+        )
+        self.assertGreaterEqual(
+            source_utils.score_title_candidate('Goblin Slayer', bare_src['release_title']),
+            100,
+        )
+
 
 if __name__ == '__main__':
     unittest.main()
