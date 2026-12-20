@@ -256,7 +256,6 @@ def build_top_episode_items(res, page):
             info['duration'] = int(dur)
         cm = [
             ('Browse All Episodes', f'ActivateWindow(Videos,plugin://{control.ADDON_ID}/animes/{show_mal_id}/)'),
-            (control.lang(30953), f'RunPlugin(plugin://{control.ADDON_ID}/anime_themes/{show_mal_id})'),
         ]
         items.append(
             utils.allocate_item(
@@ -353,7 +352,6 @@ def build_recently_aired_items(schedules, include_adult=False):
             info['duration'] = int(dur) * 60
         cm = [
             ('Browse All Episodes', f'ActivateWindow(Videos,plugin://{control.ADDON_ID}/animes/{mal_id}/)'),
-            (control.lang(30953), f'RunPlugin(plugin://{control.ADDON_ID}/anime_themes/{mal_id})'),
         ]
         items.append(
             utils.allocate_item(

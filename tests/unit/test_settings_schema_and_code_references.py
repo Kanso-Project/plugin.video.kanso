@@ -588,7 +588,15 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
                     if help_val and help_val.strip():
                         level4_with_help.append((f"{label}:{sid}", help_val))
 
-        self.assertEqual(counts['plugin'], [303, 119], f"Expected plugin [303 visible, 119 level-4], found {counts['plugin']}")
+        self.assertEqual(counts['plugin'], [304, 119], f"Expected plugin [304 visible, 119 level-4], found {counts['plugin']}")
+        # All user-visible settings in plugin.video.kanso must be level 1 (Standard) for skin compatibility
+        plugin_root = ET.parse(self.settings_xml_path).getroot()
+        non_lvl1 = [
+            (s.attrib.get('id', '?'), s.findtext('level', default='?'))
+            for s in plugin_root.iter('setting')
+            if s.findtext('level', default='0').strip() not in ('1', '4')
+        ]
+        self.assertEqual(non_lvl1, [], f"User-visible plugin settings must be <level>1</level>: {non_lvl1[:20]}")
         self.assertEqual(counts['service'], [53, 9], f"Expected service [53 visible, 9 level-4], found {counts['service']}")
         self.assertEqual(counts['subtitles'], [28, 1], f"Expected subtitles [28 visible, 1 level-4], found {counts['subtitles']}")
         self.assertEqual(counts['scraper'], [36, 1], f"Expected scraper [36 visible, 1 level-4], found {counts['scraper']}")
@@ -754,7 +762,7 @@ class TestSettingsSchemaAndCodeReferences(unittest.TestCase):
         service_active_ids = clean_settings.get_active_setting_ids(self.service_settings_xml_path)
         subtitle_active_ids = clean_settings.get_active_setting_ids(self.subtitle_settings_xml_path)
         scraper_active_ids = clean_settings.get_active_setting_ids(self.scraper_settings_xml_path)
-        self.assertEqual(len(plugin_active_ids), 422, f"Expected 422 plugin active setting IDs, got {len(plugin_active_ids)}")
+        self.assertEqual(len(plugin_active_ids), 423, f"Expected 423 plugin active setting IDs, got {len(plugin_active_ids)}")
         self.assertEqual(len(service_active_ids), 62, f"Expected 62 service active setting IDs, got {len(service_active_ids)}")
         self.assertEqual(len(subtitle_active_ids), 29, f"Expected 29 subtitle active setting IDs, got {len(subtitle_active_ids)}")
         self.assertEqual(len(scraper_active_ids), 37, f"Expected 37 scraper active setting IDs, got {len(scraper_active_ids)}")

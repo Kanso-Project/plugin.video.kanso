@@ -4,14 +4,14 @@
         <category id="general" label="30098" help="30959">
             <group id="1" label="30415">
                 <setting id="setup.wizard" type="action" label="30416" help="30716">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/setup_wizard?setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="showchangelog" type="integer" label="30274" help="30717">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -22,12 +22,12 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.verify_ssl" type="boolean" label="30669" help="30670">
-                    <level>3</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="open_service_settings" type="action" label="30102" help="30125">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/open_service_settings)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -36,7 +36,7 @@
             </group>
             <group id="2" label="30290">
                 <setting id="titlelanguage" type="integer" label="30099" help="30718">
-                    <level>0</level>
+                    <level>1</level>
                     <default>1</default>
                     <constraints>
                         <options>
@@ -47,7 +47,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="searchhistory" type="integer" label="30100" help="30719">
-                    <level>0</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -58,7 +58,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.smart.scroll.enable" type="boolean" label="30101" help="30720">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
@@ -68,7 +68,7 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="interface.watchhistory.click" type="integer" label="30529" help="30530">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -80,27 +80,27 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="interface.aired_episodes" type="boolean" label="30448" help="30722">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="interface.aired.show_countdown" type="boolean" label="30553" help="30554">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="interface.content_type" type="boolean" label="30387" help="30388">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="interface.viewtype" type="boolean" label="30282" help="30723">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="interface.viewidswitch" type="boolean" label="30258" help="30657" parent="interface.viewtype">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <dependencies>
                         <dependency type="visible">
@@ -110,7 +110,7 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="interface.addon.view" type="string" label="30259" help="30724" parent="interface.viewtype">
-                    <level>2</level>
+                    <level>1</level>
                     <default>Default</default>
                     <constraints>
                         <options>
@@ -136,7 +136,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="interface.show.view" type="string" label="30260" help="30725" parent="interface.viewtype">
-                    <level>2</level>
+                    <level>1</level>
                     <default>Default</default>
                     <constraints>
                         <options>
@@ -162,7 +162,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="interface.episode.view" type="string" label="30261" help="30726" parent="interface.viewtype">
-                    <level>2</level>
+                    <level>1</level>
                     <default>Default</default>
                     <constraints>
                         <options>
@@ -188,7 +188,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="interface.addon.view.id" type="integer" label="30262" help="30727" parent="interface.viewtype">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <dependencies>
                         <dependency type="visible">
@@ -203,7 +203,7 @@
                     </control>
                 </setting>
                 <setting id="interface.show.view.id" type="integer" label="30263" help="30728" parent="interface.viewtype">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <dependencies>
                         <dependency type="visible">
@@ -218,7 +218,7 @@
                     </control>
                 </setting>
                 <setting id="interface.episode.view.id" type="integer" label="30264" help="30729" parent="interface.viewtype">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <dependencies>
                         <dependency type="visible">
@@ -235,7 +235,7 @@
             </group>
             <group id="3" label="30128">
                 <setting id="browser.api" type="string" label="30129" help="30730">
-                    <level>3</level>
+                    <level>1</level>
                     <default>kanso</default>
                     <constraints>
                         <options>
@@ -247,12 +247,12 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="override.meta.api" type="boolean" label="30103" help="30731">
-                    <level>3</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="meta.api" type="string" label="30103" help="30732" parent="override.meta.api">
-                    <level>3</level>
+                    <level>1</level>
                     <default>simkl</default>
                     <constraints>
                         <options>
@@ -270,7 +270,7 @@
                     </dependencies>
                 </setting>
                 <setting id="override.meta.notify" type="boolean" label="30320" help="30733" parent="override.meta.api">
-                    <level>3</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -280,7 +280,7 @@
             </group>
             <group id="4" label="30175">
                 <setting id="interface.perpage.general.anilist" type="integer" label="30105" help="30734">
-                    <level>2</level>
+                    <level>1</level>
                     <default>20</default>
                     <constraints>
                         <minimum>1</minimum>
@@ -295,7 +295,7 @@
                     </dependencies>
                 </setting>
                 <setting id="interface.perpage.general.mal" type="integer" label="30105" help="30735">
-                    <level>2</level>
+                    <level>1</level>
                     <default>20</default>
                     <constraints>
                         <minimum>1</minimum>
@@ -315,12 +315,12 @@
                     </dependencies>
                 </setting>
                 <setting id="jz.dub" type="boolean" label="30118" help="30736">
-                    <level>3</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="jz.dub.api" type="integer" label="30119" help="30737" parent="jz.dub">
-                    <level>3</level>
+                    <level>1</level>
                     <default>1</default>
                     <constraints>
                         <options>
@@ -336,7 +336,7 @@
             </group>
             <group id="5" label="30104">
                 <setting id="interface.icons" type="string" label="30117" help="30739">
-                    <level>2</level>
+                    <level>1</level>
                     <default>colouredv2</default>
                     <constraints>
                         <options>
@@ -353,7 +353,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="artwork.studios" type="string" label="30560" help="30561">
-                    <level>2</level>
+                    <level>1</level>
                     <default>coloured</default>
                     <constraints>
                         <options>
@@ -365,7 +365,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.dialog" type="integer" label="30279" help="30740">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -381,7 +381,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.malposters" type="boolean" label="30390" help="30741">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -389,12 +389,12 @@
                     </dependencies>
                 </setting>
                 <setting id="interface.spoilers.hide_thumbs" type="boolean" label="30544" help="30545">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="interface.spoilers.shield_mode" type="integer" label="30546" help="30742">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -408,12 +408,12 @@
                     </dependencies>
                 </setting>
                 <setting id="interface.anichart.inline_trailers" type="boolean" label="30277" help="30154">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="artwork.preference" type="integer" label="30115" help="30743">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -426,17 +426,17 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="artwork.titlesearch" type="boolean" label="30452" help="30744">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="artwork.advanced" type="boolean" label="30444" help="30745">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="artwork.fanart.count" type="integer" label="30627" help="30628">
-                    <level>2</level>
+                    <level>1</level>
                     <default>5</default>
                     <constraints>
                         <minimum>1</minimum>
@@ -451,7 +451,7 @@
                     </dependencies>
                 </setting>
                 <setting id="artwork.fanart" type="boolean" label="20445" help="30746">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -459,7 +459,7 @@
                     </dependencies>
                 </setting>
                 <setting id="artwork.landscape" type="boolean" label="30445" help="30747">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -467,7 +467,7 @@
                     </dependencies>
                 </setting>
                 <setting id="artwork.clearlogo" type="boolean" label="30116" help="30748">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -475,7 +475,7 @@
                     </dependencies>
                 </setting>
                 <setting id="artwork.clearart" type="boolean" label="30446" help="30749">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -483,7 +483,7 @@
                     </dependencies>
                 </setting>
                 <setting id="artwork.banner" type="boolean" label="20020" help="30750">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -493,12 +493,12 @@
             </group>
             <group id="6" label="30255">
                 <setting id="widget.hide.nextpage" type="boolean" label="30256" help="30751">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="widgets.delay" type="integer" label="30426" help="30427">
-                    <level>2</level>
+                    <level>1</level>
                     <default>1000</default>
                     <constraints>
                         <minimum>0</minimum>
@@ -519,14 +519,14 @@
             </group>
             <group id="7" label="30122">
                 <setting id="reuselanguageinvoker.toggle" type="action" label="30123" help="30629">
-                    <level>3</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/toggleLanguageInvoker?setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="reuselanguageinvoker.status" type="string" label="30124" help="30947">
-                    <level>3</level>
+                    <level>1</level>
                     <default>Disabled</default>
                     <enable>false</enable>
                     <control type="edit" format="string" />
@@ -985,7 +985,7 @@
         <category id="Providers" label="30097" help="30960">
             <group id="1" label="30130" help="">
                 <setting id="open_scraper_service_settings" type="action" label="30976" help="30977">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/open_scraper_service_settings)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -1031,7 +1031,7 @@
                     </control>
                 </setting>
                 <setting id="scraper.concurrency.workers" type="integer" label="30508" help="30515">
-                    <level>2</level>
+                    <level>1</level>
                     <default>8</default>
                     <constraints>
                         <minimum>2</minimum>
@@ -1043,7 +1043,7 @@
                     </control>
                 </setting>
                 <setting id="general.fuzzy" type="integer" label="30321" help="30322">
-                    <level>2</level>
+                    <level>1</level>
                     <default>60</default>
                     <constraints>
                         <minimum>1</minimum>
@@ -1056,17 +1056,17 @@
                     </control>
                 </setting>
                 <setting id="general.terminate.oncloud" type="boolean" label="30144" help="30770">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="general.terminate.onlocal" type="boolean" label="30285" help="30771">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="general.terminate.ontorrent" type="boolean" label="30527" help="30528">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
@@ -1085,7 +1085,7 @@
             </group>
             <group id="4" label="30286" help="">
                 <setting id="realdebrid.cloudInspection" type="boolean" label="30214" help="30773">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1093,7 +1093,7 @@
                     </dependencies>
                 </setting>
                 <setting id="premiumize.cloudInspection" type="boolean" label="30215" help="30774">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1101,7 +1101,7 @@
                     </dependencies>
                 </setting>
                 <setting id="alldebrid.cloudInspection" type="boolean" label="30216" help="30775">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1109,7 +1109,7 @@
                     </dependencies>
                 </setting>
                 <setting id="torbox.cloudInspection" type="boolean" label="30369" help="30776">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1119,12 +1119,12 @@
             </group>
             <group id="5" label="30287" help="">
                 <setting id="provider.localfiles" type="boolean" label="30240" help="30777">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="folder.location" type="path" label="30288" help="30778" parent="provider.localfiles">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <writable>true</writable>
@@ -1154,7 +1154,7 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="smartplay.reuse_season_pack" type="boolean" label="30521" help="30522">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1162,7 +1162,7 @@
                     </dependencies>
                 </setting>
                 <setting id="smartplay.match_quality" type="boolean" label="30523" help="30524">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1178,7 +1178,7 @@
                     </dependencies>
                 </setting>
                 <setting id="smartplay.prescrape" type="boolean" label="30565" help="30566">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1186,7 +1186,7 @@
                     </dependencies>
                 </setting>
                 <setting id="smartplay.preresolve" type="boolean" label="30575" help="30576">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1194,7 +1194,7 @@
                     </dependencies>
                 </setting>
                 <setting id="smartplay.stream_failover" type="boolean" label="30435" help="30436">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
@@ -1204,7 +1204,7 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="animeskip.apikey" type="string" label="30993" help="30994">
-                    <level>2</level>
+                    <level>1</level>
                     <default>OyThx3MHD7dKuaNOk9c6N2LeR4fOmiRw</default>
                     <constraints>
                         <allowempty>true</allowempty>
@@ -1222,7 +1222,7 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="general.playstyle.movie" type="integer" label="30139" help="30788">
-                    <level>0</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1233,7 +1233,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.playstyle.episode" type="integer" label="30140" help="30789">
-                    <level>0</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1247,19 +1247,19 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="interface.source_select.badges" type="boolean" label="30509" help="30516">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
             </group>
             <group id="2" label="30275">
                 <setting id="general.kodi_language" type="boolean" label="30295" help="30790">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="general.audio" type="integer" label="30296" help="30791">
-                    <level>0</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1273,12 +1273,12 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="playlist.unaired" type="boolean" label="30391" help="30792">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="smartplay.continue_sequel" type="boolean" label="30592" help="30593">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
@@ -1300,12 +1300,12 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="ffprobe.chapters.enable" type="boolean" label="30467" help="30468">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="ffprobe.path" type="string" label="30469" help="30470" parent="ffprobe.chapters.enable">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -1334,7 +1334,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipintro.aniskip.auto" type="boolean" label="30424" help="30795">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1342,7 +1342,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipintro.aniskip.offset" type="integer" label="30190" help="30796">
-                    <level>2</level>
+                    <level>1</level>
                     <default>-3</default>
                     <constraints>
                         <minimum>-10</minimum>
@@ -1362,7 +1362,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipintro.animeskip.enable" type="boolean" label="30997" help="30998">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1376,7 +1376,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipintro.introdb.enable" type="boolean" label="30989" help="30990">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1390,7 +1390,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipintro.time" type="integer" label="30150" help="30797">
-                    <level>2</level>
+                    <level>1</level>
                     <default>80</default>
                     <constraints>
                         <minimum>10</minimum>
@@ -1405,7 +1405,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipintro.delay" type="integer" label="30184" help="30798">
-                    <level>2</level>
+                    <level>1</level>
                     <default>2</default>
                     <constraints>
                         <minimum>1</minimum>
@@ -1420,7 +1420,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipintro.duration" type="integer" label="30188" help="30799">
-                    <level>2</level>
+                    <level>1</level>
                     <default>2</default>
                     <constraints>
                         <minimum>1</minimum>
@@ -1437,12 +1437,12 @@
             </group>
             <group id="5" label="30145">
                 <setting id="smartplay.playingnextdialog" type="boolean" label="30146" help="30800">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="smartplay.binge_mode" type="boolean" label="30534" help="30535">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1450,7 +1450,7 @@
                     </dependencies>
                 </setting>
                 <setting id="smartplay.stillwatching_count" type="integer" label="30571" help="30570">
-                    <level>2</level>
+                    <level>1</level>
                     <default>3</default>
                     <constraints>
                         <options>
@@ -1464,7 +1464,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="smartplay.stillwatching_timeout" type="integer" label="30572" help="30971">
-                    <level>2</level>
+                    <level>1</level>
                     <default>30</default>
                     <constraints>
                         <minimum>10</minimum>
@@ -1479,7 +1479,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipoutro.aniskip.enable" type="boolean" label="30108" help="30801">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1487,7 +1487,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipoutro.aniskip.auto" type="boolean" label="30425" help="30802">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1495,7 +1495,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipoutro.aniskip.offset" type="integer" label="30109" help="30803">
-                    <level>2</level>
+                    <level>1</level>
                     <default>-3</default>
                     <constraints>
                         <minimum>-10</minimum>
@@ -1515,7 +1515,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipoutro.animeskip.enable" type="boolean" label="30110" help="30111">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1529,7 +1529,7 @@
                     </dependencies>
                 </setting>
                 <setting id="skipoutro.introdb.enable" type="boolean" label="30114" help="30121">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1543,7 +1543,7 @@
                     </dependencies>
                 </setting>
                 <setting id="playingnext.time" type="integer" label="30147" help="30804">
-                    <level>2</level>
+                    <level>1</level>
                     <default>120</default>
                     <constraints>
                         <minimum>10</minimum>
@@ -1558,7 +1558,7 @@
                     </dependencies>
                 </setting>
                 <setting id="playingnext.defaultaction" type="integer" label="30323" help="30805">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1571,22 +1571,22 @@
             </group>
             <group id="6" label="30594">
                 <setting id="interface.filler.badges" type="boolean" label="30582" help="30583">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="jz.filler" type="boolean" label="30120" help="30738">
-                    <level>3</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="smartplay.skip_filler" type="boolean" label="30584" help="30585">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="smartplay.skip_mixed_filler" type="boolean" label="30595" help="30596" parent="smartplay.skip_filler">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1603,12 +1603,12 @@
             </group>
             <group id="7" label="30342">
                 <setting id="inputstreamadaptive.enabled" type="boolean" label="30343" help="30944">
-                    <level>3</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="inputstreamadaptive.settings" type="action" label="30344" help="30945" parent="inputstreamadaptive.enabled">
-                    <level>3</level>
+                    <level>1</level>
                     <dependencies>
                         <dependency type="enable">
                             <condition setting="inputstreamadaptive.enabled" operator="is">true</condition>
@@ -1620,7 +1620,7 @@
                     </control>
                 </setting>
                 <setting id="inputstreamhelper" type="action" label="30345" help="30946" parent="inputstreamadaptive.enabled">
-                    <level>3</level>
+                    <level>1</level>
                     <dependencies>
                         <dependency type="enable">
                             <condition setting="inputstreamadaptive.enabled" operator="is">true</condition>
@@ -1636,7 +1636,7 @@
         <category id="Subtitles" label="30600" help="30964">
             <group id="1" label="30600">
                 <setting id="general.subtitles" type="integer" label="30297" help="30648">
-                    <level>0</level>
+                    <level>1</level>
                     <default>1</default>
                     <constraints>
                         <options>
@@ -1668,7 +1668,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="open_subtitle_service_settings" type="action" label="30601" help="30806">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/open_subtitle_service_settings)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -1677,7 +1677,7 @@
             </group>
             <group id="2" label="30647">
                 <setting id="general.subtitles.type" type="boolean" label="30417" help="30649">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1685,7 +1685,7 @@
                     </dependencies>
                 </setting>
                 <setting id="subtitles.types" type="integer" label="30418" help="30808" parent="general.subtitles.type">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1700,7 +1700,7 @@
                     </dependencies>
                 </setting>
                 <setting id="general.subtitles.keyword" type="boolean" label="30370" help="30650">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1708,7 +1708,7 @@
                     </dependencies>
                 </setting>
                 <setting id="subtitles.keywords" type="integer" label="30371" help="30809" parent="general.subtitles.keyword">
-                    <level>2</level>
+                    <level>1</level>
                     <default>1</default>
                     <constraints>
                         <options>
@@ -1724,7 +1724,7 @@
                     </dependencies>
                 </setting>
                 <setting id="subtitles.customkeyword" type="string" label="30375" help="30810" parent="general.subtitles.keyword">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -1743,7 +1743,7 @@
                     </dependencies>
                 </setting>
                 <setting id="general.dubsubtitles" type="boolean" label="30298" help="30651">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1764,12 +1764,12 @@
         <category id="Sort and Filter" label="30151" help="30965">
             <group id="1" label="30632">
                 <setting id="contentyear.bool" type="boolean" label="30352" help="30633">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="contentyear.menu" type="integer" label="30353" help="30821" parent="contentyear.bool">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <dependencies>
                         <dependency type="visible">
@@ -1781,12 +1781,12 @@
                     </control>
                 </setting>
                 <setting id="contentseason.bool" type="boolean" label="30354" help="30634">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="contentseason.menu" type="integer" label="30355" help="30822" parent="contentseason.bool">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1804,12 +1804,12 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="contentformat.bool" type="boolean" label="30165" help="30635">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="contentformat.menu" type="integer" label="30166" help="30823" parent="contentformat.bool">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1828,12 +1828,12 @@
                     </dependencies>
                 </setting>
                 <setting id="contentstatus.bool" type="boolean" label="30326" help="30636">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="contentstatus.menu.anilist" type="integer" label="30327" help="30824" parent="contentstatus.bool">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1854,7 +1854,7 @@
                     </dependencies>
                 </setting>
                 <setting id="contentstatus.menu.mal" type="integer" label="30327" help="30825" parent="contentstatus.bool">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1877,7 +1877,7 @@
                     </dependencies>
                 </setting>
                 <setting id="contentrating.bool" type="boolean" label="30334" help="30637">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1890,7 +1890,7 @@
                     </dependencies>
                 </setting>
                 <setting id="contentrating.menu.mal" type="integer" label="30335" help="30826" parent="contentrating.bool">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1916,7 +1916,7 @@
                     </dependencies>
                 </setting>
                 <setting id="contentorigin.bool" type="boolean" label="30178" help="30638">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -1924,7 +1924,7 @@
                     </dependencies>
                 </setting>
                 <setting id="contentorigin.menu" type="integer" label="30179" help="30827" parent="contentorigin.bool">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -1945,12 +1945,12 @@
                     </dependencies>
                 </setting>
                 <setting id="contentgenre.bool" type="boolean" label="30360" help="30828">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="contentgenre.menu" type="action" label="30361" help="30639" parent="contentgenre.bool">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/update_genre_settings?setting=true)</data>
                     <control type="button" format="action">
                         <close>false</close>
@@ -1960,7 +1960,7 @@
                     </dependencies>
                 </setting>
                 <setting id="divflavors.dubonly" type="boolean" label="30186" help="30640">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
@@ -1970,21 +1970,21 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="search.adult" type="boolean" label="30641" help="30642">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
             </group>
             <group id="2" label="30152">
                 <setting id="source.filter" type="action" label="30447" help="30830">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/source_filter)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="general.maxResolution" type="integer" label="30153" help="30831">
-                    <level>2</level>
+                    <level>1</level>
                     <default>4</default>
                     <constraints>
                         <options>
@@ -1998,7 +1998,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.minResolution" type="integer" label="30293" help="30832">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -2012,7 +2012,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.fileFilter" type="integer" label="30299" help="30833">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -2024,7 +2024,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.webspeed" type="integer" label="30300" help="30834" parent="general.fileFilter">
-                    <level>2</level>
+                    <level>1</level>
                     <default>20</default>
                     <dependencies>
                         <dependency type="visible">
@@ -2036,7 +2036,7 @@
                     </control>
                 </setting>
                 <setting id="general.movie.maxGB" type="integer" label="30301" help="30658" parent="general.fileFilter">
-                    <level>2</level>
+                    <level>1</level>
                     <default>10</default>
                     <constraints>
                         <minimum>0</minimum>
@@ -2052,7 +2052,7 @@
                     </control>
                 </setting>
                 <setting id="general.movie.minGB" type="number" label="30302" help="30835" parent="general.fileFilter">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <minimum>0</minimum>
@@ -2069,7 +2069,7 @@
                     </control>
                 </setting>
                 <setting id="general.episode.maxGB" type="integer" label="30303" help="30659" parent="general.fileFilter">
-                    <level>2</level>
+                    <level>1</level>
                     <default>10</default>
                     <constraints>
                         <minimum>0</minimum>
@@ -2085,7 +2085,7 @@
                     </control>
                 </setting>
                 <setting id="general.episode.minGB" type="number" label="30304" help="30836" parent="general.fileFilter">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <minimum>0</minimum>
@@ -2104,7 +2104,7 @@
             </group>
             <group id="3" label="30156">
                 <setting id="sort_select" type="action" label="30156" help="30837">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/sort_select?setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2125,12 +2125,12 @@
             </group>
             <group id="4" label="30308">
                 <setting id="general.release_title_filter.enabled" type="boolean" label="30308" help="30839">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="general.release_title_filter.selection" type="integer" label="30309" help="30840" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -2149,7 +2149,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.release_title_filter.logic" type="integer" label="30315" help="30841" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -2165,7 +2165,7 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.release_title_filter.value1" type="string" label="30310" help="30842" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2183,7 +2183,7 @@
                     </control>
                 </setting>
                 <setting id="general.release_title_filter.value2" type="string" label="30311" help="30843" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2201,7 +2201,7 @@
                     </control>
                 </setting>
                 <setting id="general.release_title_filter.value3" type="string" label="30312" help="30844" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2219,7 +2219,7 @@
                     </control>
                 </setting>
                 <setting id="general.release_title_filter.value4" type="string" label="30313" help="30845" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2237,7 +2237,7 @@
                     </control>
                 </setting>
                 <setting id="general.release_title_filter.value5" type="string" label="30314" help="30846" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2255,7 +2255,7 @@
                     </control>
                 </setting>
                 <setting id="general.release_title_filter.exclude1" type="boolean" label="30318" help="30847" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <dependencies>
                         <dependency type="visible">
@@ -2268,7 +2268,7 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="general.release_title_filter.exclude2" type="boolean" label="30318" help="30848" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <dependencies>
                         <dependency type="visible">
@@ -2281,7 +2281,7 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="general.release_title_filter.exclude3" type="boolean" label="30318" help="30849" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <dependencies>
                         <dependency type="visible">
@@ -2294,7 +2294,7 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="general.release_title_filter.exclude4" type="boolean" label="30318" help="30850" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <dependencies>
                         <dependency type="visible">
@@ -2307,7 +2307,7 @@
                     <control type="toggle" />
                 </setting>
                 <setting id="general.release_title_filter.exclude5" type="boolean" label="30318" help="30851" parent="general.release_title_filter.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <dependencies>
                         <dependency type="visible">
@@ -2322,14 +2322,14 @@
             </group>
             <group id="5" label="30132">
                 <setting id="general.release_group.select_preferred" type="action" label="30174" help="30176">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/select_release_groups/preferred)</data>
                     <control type="button" format="action">
                         <close>false</close>
                     </control>
                 </setting>
                 <setting id="general.release_group.preferred" type="string" label="30217" help="30226">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2339,7 +2339,7 @@
                     </control>
                 </setting>
                 <setting id="general.release_group.tiebreak" type="integer" label="30362" help="30380">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -2350,14 +2350,14 @@
                     <control type="spinner" format="string" />
                 </setting>
                 <setting id="general.release_group.select_excluded" type="action" label="30440" help="30455">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/select_release_groups/excluded)</data>
                     <control type="button" format="action">
                         <close>false</close>
                     </control>
                 </setting>
                 <setting id="general.release_group.excluded" type="string" label="30489" help="30498">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2435,12 +2435,12 @@
         <category id="Accounts" label="30158" help="30966">
             <group id="1" label="30191" help="">
                 <setting id="realdebrid.enabled" type="boolean" label="30192" help="30857">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="realdebrid.username" type="string" label="30193" help="30858">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2452,7 +2452,7 @@
                     </dependencies>
                 </setting>
                 <setting id="realdebrid.auth.status" type="string" label="30194" help="30859">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2464,7 +2464,7 @@
                     </dependencies>
                 </setting>
                 <setting id="realdebrid.auth_start" type="action" label="30195" help="30860">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/auth/realdebrid)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2474,7 +2474,7 @@
                     </dependencies>
                 </setting>
                 <setting id="realdebrid.refresh.token" type="action" label="30196" help="30861">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/refresh/realdebrid)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2484,7 +2484,7 @@
                     </dependencies>
                 </setting>
                 <setting id="realdebrid.autodelete" type="boolean" label="30381" help="30862">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -2494,12 +2494,12 @@
             </group>
             <group id="2" label="30209" help="">
                 <setting id="premiumize.enabled" type="boolean" label="30210" help="30863">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="premiumize.username" type="string" label="30211" help="30864">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2511,7 +2511,7 @@
                     </dependencies>
                 </setting>
                 <setting id="premiumize.auth.status" type="string" label="30212" help="30865">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2523,7 +2523,7 @@
                     </dependencies>
                 </setting>
                 <setting id="premiumize.auth_start" type="action" label="30213" help="30866">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/auth/premiumize)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2533,7 +2533,7 @@
                     </dependencies>
                 </setting>
                 <setting id="premiumize.addToCloud" type="boolean" label="30382" help="30867" parent="">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                     <dependencies>
@@ -2541,7 +2541,7 @@
                     </dependencies>
                 </setting>
                 <setting id="premiumize.autodelete" type="boolean" label="30383" help="30868">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -2549,7 +2549,7 @@
                     </dependencies>
                 </setting>
                 <setting id="premiumize.threshold" type="integer" label="30384" help="30869" parent="">
-                    <level>2</level>
+                    <level>1</level>
                     <default>750</default>
                     <constraints>
                         <minimum>50</minimum>
@@ -2571,12 +2571,12 @@
             </group>
             <group id="3" label="30197" help="">
                 <setting id="alldebrid.enabled" type="boolean" label="30198" help="30870">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="alldebrid.username" type="string" label="30199" help="30871">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2588,7 +2588,7 @@
                     </dependencies>
                 </setting>
                 <setting id="alldebrid.auth.status" type="string" label="30200" help="30872">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2600,7 +2600,7 @@
                     </dependencies>
                 </setting>
                 <setting id="alldebrid.auth_start" type="action" label="30201" help="30873">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/auth/alldebrid)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2610,7 +2610,7 @@
                     </dependencies>
                 </setting>
                 <setting id="alldebrid.autodelete" type="boolean" label="30381" help="30874">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -2620,12 +2620,12 @@
             </group>
             <group id="4" label="30203" help="">
                 <setting id="debridlink.enabled" type="boolean" label="30204" help="30875">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="debridlink.username" type="string" label="30205" help="30876">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2637,7 +2637,7 @@
                     </dependencies>
                 </setting>
                 <setting id="debridlink.auth.status" type="string" label="30206" help="30877">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2649,7 +2649,7 @@
                     </dependencies>
                 </setting>
                 <setting id="debridlink.auth_start" type="action" label="30207" help="30878">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/auth/debridlink)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2659,7 +2659,7 @@
                     </dependencies>
                 </setting>
                 <setting id="dl.refresh.token" type="action" label="30208" help="30879">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/refresh/debridlink)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2669,7 +2669,7 @@
                     </dependencies>
                 </setting>
                 <setting id="debridlink.autodelete" type="boolean" label="30381" help="30880">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -2679,12 +2679,12 @@
             </group>
             <group id="5" label="30363" help="">
                 <setting id="torbox.enabled" type="boolean" label="30364" help="30881">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="torbox.username" type="string" label="30365" help="30882">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2696,7 +2696,7 @@
                     </dependencies>
                 </setting>
                 <setting id="torbox.auth.status" type="string" label="30366" help="30883">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2708,7 +2708,7 @@
                     </dependencies>
                 </setting>
                 <setting id="torbox.auth_start" type="action" label="30367" help="30884">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/auth/torbox)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2718,7 +2718,7 @@
                     </dependencies>
                 </setting>
                 <setting id="torbox.autodelete" type="boolean" label="30381" help="30885">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -2728,12 +2728,12 @@
             </group>
             <group id="6" label="30398" help="">
                 <setting id="easydebrid.enabled" type="boolean" label="30399" help="30886">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="easydebrid.username" type="string" label="30400" help="30887">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2745,7 +2745,7 @@
                     </dependencies>
                 </setting>
                 <setting id="easydebrid.auth.status" type="string" label="30401" help="30888">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2757,7 +2757,7 @@
                     </dependencies>
                 </setting>
                 <setting id="easydebrid.auth_start" type="action" label="30402" help="30889">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/auth/easydebrid)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2769,12 +2769,12 @@
             </group>
             <group id="8" label="30472" help="">
                 <setting id="easynews.enabled" type="boolean" label="30478" help="30890">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="easynews.user" type="string" label="30474" help="30891">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2785,7 +2785,7 @@
                     </dependencies>
                 </setting>
                 <setting id="easynews.password" type="string" label="30475" help="30892">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2796,7 +2796,7 @@
                     </dependencies>
                 </setting>
                 <setting id="easynews.auth.status" type="string" label="30480" help="30893">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -2808,7 +2808,7 @@
                     </dependencies>
                 </setting>
                 <setting id="easynews.auth_start" type="action" label="30481" help="30894">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/auth/easynews)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2818,7 +2818,7 @@
                     </dependencies>
                 </setting>
                 <setting id="easynews.moderation" type="boolean" label="30476" help="30895">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -2826,12 +2826,12 @@
                     </dependencies>
                 </setting>
                 <setting id="debrid.quota_guard" type="boolean" label="30062" help="30063">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="debrid.lazy_cache_probe" type="boolean" label="30064" help="30065">
-                    <level>3</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
@@ -2847,12 +2847,12 @@
         <category id="Watchlist" label="30162" help="30967">
             <group id="1" label="30653">
                 <setting id="watchlist.update.enabled" type="boolean" label="30163" help="30896">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="watchlist.sync.enabled" type="boolean" label="30161" help="30897">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                     <dependencies>
@@ -2860,7 +2860,7 @@
                     </dependencies>
                 </setting>
                 <setting id="watchlist.sync.conflict_policy" type="integer" label="30588" help="30589">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -2872,24 +2872,24 @@
                     <control type="spinner" format="integer" />
                 </setting>
                 <setting id="watchlist.prefetch.enabled" type="boolean" label="30450" help="30898">
-                    <level>0</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="watchlist.precache.all" type="boolean" label="30710" help="30855">
-                    <level>0</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="watchlist.precache.now" type="action" label="30711" help="30856">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/precache_watchlist_now)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="watchlist.update.percent" type="integer" label="30159" help="30160">
-                    <level>2</level>
+                    <level>1</level>
                     <default>80</default>
                     <constraints>
                         <minimum>70</minimum>
@@ -2904,7 +2904,7 @@
                     </dependencies>
                 </setting>
                 <setting id="nextup.flavor" type="integer" label="30453" help="30899">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -2921,17 +2921,17 @@
                     </dependencies>
                 </setting>
                 <setting id="interface.watchlist.data" type="boolean" label="30112" help="30646">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="interface.watchlist.paging" type="boolean" label="30449" help="30643">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="interface.perpage.watchlist" type="integer" label="30106" help="30644" parent="interface.watchlist.paging">
-                    <level>2</level>
+                    <level>1</level>
                     <default>50</default>
                     <constraints>
                         <minimum>10</minimum>
@@ -2946,7 +2946,7 @@
                     </dependencies>
                 </setting>
                 <setting id="interface.check.updates" type="integer" label="30107" help="30645">
-                    <level>2</level>
+                    <level>1</level>
                     <default>5</default>
                     <constraints>
                         <minimum>1</minimum>
@@ -2960,12 +2960,12 @@
             </group>
             <group id="2" label="30220">
                 <setting id="anilist.enabled" type="boolean" label="30221" help="30900">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="anilist.username" type="string" label="30229" help="30901">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <enable>false</enable>
                     <constraints>
@@ -2977,7 +2977,7 @@
                     </dependencies>
                 </setting>
                 <setting id="anilist.login" type="action" label="30230" help="30902">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/watchlist_login/anilist?auth_dialog=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -2987,7 +2987,7 @@
                     </dependencies>
                 </setting>
                 <setting id="anilist.sort" type="integer" label="30231" help="30903">
-                    <level>2</level>
+                    <level>1</level>
                     <default>3</default>
                     <constraints>
                         <options>
@@ -3006,7 +3006,7 @@
                     </dependencies>
                 </setting>
                 <setting id="anilist.order" type="integer" label="30232" help="30904">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -3022,12 +3022,12 @@
             </group>
             <group id="3" label="30222">
                 <setting id="kitsu.enabled" type="boolean" label="30223" help="30905">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="kitsu.username" type="string" label="30229" parent="kitsu.enabled" help="30906">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <enable>false</enable>
                     <constraints>
@@ -3039,7 +3039,7 @@
                     </dependencies>
                 </setting>
                 <setting id="kitsu.authvar" type="string" label="30224" parent="kitsu.enabled" help="30907">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -3052,7 +3052,7 @@
                     </dependencies>
                 </setting>
                 <setting id="kitsu.password" type="string" label="30225" parent="kitsu.enabled" help="30908">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
@@ -3066,7 +3066,7 @@
                     </dependencies>
                 </setting>
                 <setting id="kitsu.login" type="action" label="30230" parent="kitsu.enabled" help="30909">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/watchlist_login/kitsu)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -3076,7 +3076,7 @@
                     </dependencies>
                 </setting>
                 <setting id="kitsu.sort" type="integer" label="30231" parent="kitsu.enabled" help="30910">
-                    <level>2</level>
+                    <level>1</level>
                     <default>3</default>
                     <constraints>
                         <options>
@@ -3095,7 +3095,7 @@
                     </dependencies>
                 </setting>
                 <setting id="kitsu.order" type="integer" label="30232" parent="kitsu.enabled" help="30911">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -3111,12 +3111,12 @@
             </group>
             <group id="4" label="30218">
                 <setting id="mal.enabled" type="boolean" label="30219" help="30912">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="mal.username" type="string" label="30229" help="30913">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <enable>false</enable>
                     <constraints>
@@ -3128,7 +3128,7 @@
                     </dependencies>
                 </setting>
                 <setting id="mal.login" type="action" label="30230" help="30914">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/watchlist_login/mal?auth_dialog=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -3138,7 +3138,7 @@
                     </dependencies>
                 </setting>
                 <setting id="mal.sort" type="integer" label="30231" help="30915">
-                    <level>2</level>
+                    <level>1</level>
                     <default>3</default>
                     <constraints>
                         <options>
@@ -3157,7 +3157,7 @@
                     </dependencies>
                 </setting>
                 <setting id="mal.order" type="integer" label="30232" help="30916">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -3173,12 +3173,12 @@
             </group>
             <group id="5" label="30227">
                 <setting id="simkl.enabled" type="boolean" label="30228" help="30917">
-                    <level>0</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="simkl.username" type="string" label="30229" parent="simkl.enabled" help="30918">
-                    <level>2</level>
+                    <level>1</level>
                     <default />
                     <enable>false</enable>
                     <constraints>
@@ -3191,7 +3191,7 @@
                     </dependencies>
                 </setting>
                 <setting id="simkl.login" type="action" label="30230" parent="simkl.enabled" help="30919">
-                    <level>2</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/watchlist_login/simkl)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -3201,7 +3201,7 @@
                     </dependencies>
                 </setting>
                 <setting id="simkl.sort" type="integer" label="30231" parent="simkl.enabled" help="30920">
-                    <level>2</level>
+                    <level>1</level>
                     <default>3</default>
                     <constraints>
                         <options>
@@ -3220,7 +3220,7 @@
                     </dependencies>
                 </setting>
                 <setting id="simkl.order" type="integer" label="30232" parent="simkl.enabled" help="30921">
-                    <level>2</level>
+                    <level>1</level>
                     <default>0</default>
                     <constraints>
                         <options>
@@ -3236,12 +3236,12 @@
             </group>
             <group id="6" label="30392">
                 <setting id="trakt.enabled" type="boolean" label="30393" help="30394">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="trakt.settings" type="action" label="30395" help="30922" parent="trakt.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <dependencies>
                         <dependency type="visible" setting="trakt.enabled">true</dependency>
                     </dependencies>
@@ -3251,7 +3251,7 @@
                     </control>
                 </setting>
                 <setting id="trakt.script" type="action" label="30396" help="30923" parent="trakt.enabled">
-                    <level>2</level>
+                    <level>1</level>
                     <dependencies>
                         <dependency type="visible" setting="trakt.enabled">true</dependency>
                     </dependencies>
@@ -3272,21 +3272,21 @@
         <category id="Menu Customization" label="30291" help="30968">
             <group id="1" label="30407" help="">
                 <setting id="menu.mainmenu.order_action" type="action" label="30404" help="30674">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=menu.mainmenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="menu.submenu.action" type="action" label="30405" help="30972">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=menu.submenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="menu.genres.action" type="action" label="30406" help="30973">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=menu.genres&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -3431,21 +3431,21 @@
             </group>
             <group id="2" label="30408" help="">
                 <setting id="movie.mainmenu.action" type="action" label="30404" help="30674">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=movie.mainmenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="movie.submenu.action" type="action" label="30405" help="30972">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=movie.submenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="movie.genres.action" type="action" label="30406" help="30973">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=movie.genres&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -3574,21 +3574,21 @@
             </group>
             <group id="3" label="30409" help="">
                 <setting id="tv_show.mainmenu.action" type="action" label="30404" help="30674">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=tv_show.mainmenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="tv_show.submenu.action" type="action" label="30405" help="30972">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=tv_show.submenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="tv_show.genres.action" type="action" label="30406" help="30973">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=tv_show.genres&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -3717,21 +3717,21 @@
             </group>
             <group id="4" label="30410" help="">
                 <setting id="tv_short.mainmenu.action" type="action" label="30404" help="30674">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=tv_short.mainmenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="tv_short.submenu.action" type="action" label="30405" help="30972">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=tv_short.submenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="tv_short.genres.action" type="action" label="30406" help="30973">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=tv_short.genres&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -3860,21 +3860,21 @@
             </group>
             <group id="5" label="30411" help="">
                 <setting id="special.mainmenu.action" type="action" label="30404" help="30674">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=special.mainmenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="special.submenu.action" type="action" label="30405" help="30972">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=special.submenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="special.genres.action" type="action" label="30406" help="30973">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=special.genres&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -4003,21 +4003,21 @@
             </group>
             <group id="6" label="30412" help="">
                 <setting id="ova.mainmenu.action" type="action" label="30404" help="30674">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=ova.mainmenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="ova.submenu.action" type="action" label="30405" help="30972">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=ova.submenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="ova.genres.action" type="action" label="30406" help="30973">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=ova.genres&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -4146,21 +4146,21 @@
             </group>
             <group id="7" label="30413" help="">
                 <setting id="ona.mainmenu.action" type="action" label="30404" help="30674">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=ona.mainmenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="ona.submenu.action" type="action" label="30405" help="30972">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=ona.submenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="ona.genres.action" type="action" label="30406" help="30973">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=ona.genres&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -4289,21 +4289,21 @@
             </group>
             <group id="8" label="30414" help="">
                 <setting id="music.mainmenu.action" type="action" label="30404" help="30674">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=music.mainmenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="music.submenu.action" type="action" label="30405" help="30972">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=music.submenu&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
                     </control>
                 </setting>
                 <setting id="music.genres.action" type="action" label="30406" help="30973">
-                    <level>0</level>
+                    <level>1</level>
                     <data>RunPlugin(plugin://plugin.video.kanso/menu_order?menu=music.genres&amp;setting=true)</data>
                     <control type="button" format="action">
                         <close>true</close>
@@ -4441,82 +4441,87 @@
         <category id="Context Customization" label="30245" help="30969">
             <group id="1" label="30257" help="">
                 <setting id="context.kanso.findrecommendations" type="boolean" label="30246" help="30924">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.findrelations" type="boolean" label="30247" help="30925">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.getwatchorder" type="boolean" label="30351" help="30926">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.viewreviews" type="boolean" label="30460" help="30927">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.viewstatistics" type="boolean" label="30462" help="30928">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.rescrape" type="boolean" label="30248" help="30929">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.sourceselect" type="boolean" label="30249" help="30930">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.logout" type="boolean" label="30250" help="30931">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.deletefromdatabase" type="boolean" label="30251" help="30932">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.watchlist" type="boolean" label="30252" help="30933">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.markedaswatched" type="boolean" label="30253" help="30934">
-                    <level>2</level>
+                    <level>1</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="context.kanso.markedasunwatched" type="boolean" label="30978" help="30979">
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.markpreviouswatched" type="boolean" label="30549" help="30550">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.fanartselect" type="boolean" label="30254" help="30935">
-                    <level>2</level>
+                    <level>1</level>
                     <default>false</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.clearcache" type="boolean" label="30072" help="30936">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.inspectmappings" type="boolean" label="30590" help="30591">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
                 <setting id="context.kanso.seriesprofile" type="boolean" label="30238" help="30278">
-                    <level>2</level>
+                    <level>1</level>
                     <default>true</default>
                     <control type="toggle" />
                 </setting>

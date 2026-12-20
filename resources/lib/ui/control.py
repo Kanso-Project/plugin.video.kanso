@@ -519,6 +519,7 @@ def process_context():
         "context.kanso.deletefromdatabase",
         "context.kanso.watchlist",
         "context.kanso.markedaswatched",
+        "context.kanso.markedasunwatched",
         "context.kanso.markpreviouswatched",
         "context.kanso.fanartselect",
         "context.kanso.clearcache",
@@ -532,10 +533,6 @@ def process_context():
                 prop_id = s_id.replace('context.kanso', prefix)
                 if homeWindow.getProperty(prop_id) != val_str:
                     homeWindow.setProperty(prop_id, val_str)
-                if s_id == 'context.kanso.markedaswatched':
-                    unw_prop = f'{prefix}.markedasunwatched'
-                    if homeWindow.getProperty(unw_prop) != val_str:
-                        homeWindow.setProperty(unw_prop, val_str)
         except Exception:
             log(f'Failed to cache context setting: {s_id}', 'error')
 
