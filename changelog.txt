@@ -1,3 +1,9 @@
+Changelog v1.4.4 (2026-12-20):
+- Fix Nyaa, AnimeTosho, and nekoBT Multi-Season Filtering:
+  - Parse pipe-joined "(Title A)|(Title B)" query strings in source_utils.filter_sources() and strip Season N / Dai N Ki / (YYYY) suffixes in sequel/split-cour alias expansion so Nyaa and AnimeTosho sequel torrents score cleanly instead of returning 0
+  - Allow explicit SxxExx releases matching non-split Season 2+ (e.g. S03E01) past split_cour_strict in source_utils.filter_sources() while keeping split-cour Part 1 leaks rejected
+  - Fix nekoBT _get_episode_ids() and SxxExx search hints to resolve Season 2+ local episode IDs (e.g. S03E01 instead of non-existent S03E25) and strip season suffixes during media search
+
 Changelog v1.4.3 (2026-12-20):
 - Current-Season Multi-Season Torrent Recovery:
   - Preserve canonical SxxExx torrents (e.g. S03E01) in part_filter.py on non-split multi-season anime (where global episode offset comes from prior seasons rather than a split-cour Part 1/Part 2 inside the same season)

@@ -43,7 +43,7 @@ class Sources(TorrentScraperBase):
                 return cached[1]
         tvdb_id = self._get_tvdb_id(mal_id)
         search_titles = list(titles or [])
-        for base in self._strip_part_titles(search_titles):
+        for base in self._strip_part_titles(search_titles) + self._strip_season_titles(search_titles):
             if base not in search_titles:
                 search_titles.append(base)
         best_fallback_id = None
@@ -105,10 +105,15 @@ class Sources(TorrentScraperBase):
                 matched = [str(ep['id']) for ep in episodes if ep.get('season') == season_int and ep.get('episode') == se_int]
 
             episode_int = int(absolute_episode) if absolute_episode is not None else int(episode)
+            local_ep_int = int(episode) if episode is not None and str(episode).isdigit() else episode_int
 
-            # Strategy 1: Exact season + episode match
+            # Strategy 1a: Exact season + episode_int match (e.g. split-cour S01E14)
             if not matched:
                 matched = [str(ep['id']) for ep in episodes if ep.get('season') == season_int and ep.get('episode') == episode_int]
+
+            # Strategy 1b: Exact season + local episode match for multi-season shows (e.g. S03E01 when abs_ep=25)
+            if not matched and season_int >= 2 and local_ep_int != episode_int:
+                matched = [str(ep['id']) for ep in episodes if ep.get('season') == season_int and ep.get('episode') == local_ep_int]
 
             # Strategy 2: Try season 0 (absolute numbering) if no match
             if not matched:
@@ -187,7 +192,13 @@ class Sources(TorrentScraperBase):
     def get_episode_sources(self, titles, mal_id, episode, season, part, status):
         season_zfill = str(season).zfill(2) if season else '01'
         episode_zfill = str(episode).zfill(2) if episode is not None else '01'
-        hint_ep_zfill = str(self.absolute_episode).zfill(2) if self.absolute_episode else episode_zfill
+        season_int = int(season) if season and str(season).isdigit() else 1
+        if self.season_episode is not None and str(self.season_episode).isdigit():
+            hint_ep_zfill = str(self.season_episode).zfill(2)
+        elif season_int >= 2:
+            hint_ep_zfill = episode_zfill
+        else:
+            hint_ep_zfill = str(self.absolute_episode).zfill(2) if self.absolute_episode else episode_zfill
         ep_hint = f'S{season_zfill}E{hint_ep_zfill}'
 
         # Include secondary groups, parent groups, and contributions for full coverage
