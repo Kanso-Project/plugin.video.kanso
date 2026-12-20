@@ -73,6 +73,11 @@ class TorrentScraperBase(BrowserBase):
         """Extract individual titles from the '(Title1)|(Title2)' format."""
         return source_utils.parse_query_titles(query)
 
+    _RE_SEASON_SUFFIX = re.compile(
+        r'(?:\s*[-:|]\s*|\s+)(?:season\s*\d+|\d+(?:st|nd|rd|th)\s+season|dai\s+\d+\s+ki|s0*\d{1,2}|\(\d{4}\))\s*$',
+        re.IGNORECASE,
+    )
+
     @staticmethod
     def _strip_part_titles(titles):
         """Return deduplicated base titles with trailing Part/Cour suffixes removed (only those that changed)."""
@@ -85,6 +90,38 @@ class TorrentScraperBase(BrowserBase):
                 if key not in seen:
                     seen.add(key)
                     out.append(base)
+        return out
+
+    @classmethod
+    def _strip_season_titles(cls, titles):
+        """Return deduplicated base franchise titles with Season N / Nth Season / Dai N Ki / (YYYY) / arc subtitles stripped."""
+        out = []
+        seen = set()
+        for raw in (titles or []):
+            orig = str(raw or '').strip()
+            if orig.startswith('(') and orig.endswith(')'):
+                orig = orig[1:-1].strip()
+            if not orig:
+                continue
+            cand = orig
+            for _ in range(3):
+                nxt = cls._RE_SEASON_SUFFIX.sub('', cand).strip(' -:|')
+                if nxt == cand:
+                    break
+                cand = nxt
+            if ':' in cand:
+                prefix = cand.split(':', 1)[0].strip()
+                if len(prefix) >= 3:
+                    cand = prefix
+            elif ' - ' in cand:
+                prefix = cand.split(' - ', 1)[0].strip()
+                if len(prefix) >= 3:
+                    cand = prefix
+            if cand and cand.lower() != orig.lower() and len(cand) >= 3:
+                key = cand.lower()
+                if key not in seen:
+                    seen.add(key)
+                    out.append(cand)
         return out
 
     @staticmethod

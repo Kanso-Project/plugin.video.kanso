@@ -32,6 +32,14 @@ _RE_SINGLE_EP_MARKER = re.compile(
     r'(?:^|[\s._\-\[])(?:s\d{1,2}[._\s-]?e0*(\d{1,4})|-\s*0*(\d{1,4}))(?:v\d)?(?:[\s._\-\]\(\[]|$)',
     re.IGNORECASE,
 )
+_RE_SEASON_EP_MARKER = re.compile(
+    r'(?:^|[\s._\-\[])s0*(\d{1,2})[._\s-]?e0*(\d{1,4})(?:v\d)?(?:[\s._\-\]\(\[]|$)',
+    re.IGNORECASE,
+)
+_RE_EXPLICIT_SEASON_TAG = re.compile(
+    r'(?:^|[\s._\-\[\(])(?:s0*(\d{1,2})(?=[\s._\-\]\)]|$)|season\s*0*(\d{1,2})\b|(\d{1,2})(?:st|nd|rd|th)\s+season\b)',
+    re.IGNORECASE,
+)
 _RE_BATCH_RANGE = re.compile(r'[\(\[\s]([0-9]{1,4})\s*[-~–]\s*([0-9]{1,4})[\)\]\s]')
 _EP_TITLE = re.compile(r'(?i)s\d{1,2}[ ._-]?e\d{1,4}[ ._-]+(.+)')
 _TITLE_END = re.compile(
@@ -170,6 +178,7 @@ def _get_mappings_info(mal_id):
             return None
 
         return {
+            'thetvdb_id': mapping.get('thetvdb_id'),
             'thetvdb_season': mapping.get('thetvdb_season'),
             'thetvdb_part': mapping.get('thetvdb_part'),
             'anime_media_episodes': mapping.get('anime_media_episodes') or '',
@@ -241,6 +250,59 @@ def _extract_batch_range(title_lower):
     return None, None
 
 
+def _extract_explicit_season(title_lower):
+    """Extract explicit season number from S03 / Season 3 / 3rd Season markers."""
+    m = _RE_EXPLICIT_SEASON_TAG.search(title_lower)
+    if not m:
+        return None
+    for g in m.groups():
+        if g and g.isdigit():
+            val = int(g)
+            if 1 <= val <= 50:
+                return val
+    return None
+
+
+def _is_same_season_split_cour(mal_id, target_season, mapping_info, offset, g_start):
+    """Return True only when *offset* represents a split-cour Part 2+ inside *target_season* itself.
+
+    Regular multi-season shows (e.g. Season 3 with cumulative global episodes 25-36 or 49-60)
+    have a single entry for TVDB Season 3 and MUST NOT treat canonical S03E01 releases as
+    unmarked Part 1 leaks.
+    """
+    if offset <= 0:
+        return False
+    mal_title = (mapping_info or {}).get('mal_title') or ''
+    if (_extract_part_from_title(mal_title.lower()) or 0) >= 2:
+        return True
+    if target_season is None or target_season <= 1:
+        return True
+    tvdb_id = (mapping_info or {}).get('thetvdb_id')
+    if not tvdb_id or not mal_id:
+        return False
+    try:
+        from resources.lib.ui import database
+        with database.SQL(control.mappingDB, is_readonly=True) as cur:
+            cur.execute(
+                "SELECT mal_id, global_media_episodes, anime_media_type FROM anime "
+                "WHERE thetvdb_id=? AND thetvdb_season=?",
+                (tvdb_id, target_season),
+            )
+            rows = cur.fetchall() or []
+        for r in rows:
+            if r.get('mal_id') == int(mal_id):
+                continue
+            if r.get('anime_media_type') not in _SERIES_TYPES:
+                continue
+            prev_s, prev_e = _parse_range(r.get('global_media_episodes'))
+            if prev_s is not None and prev_e is not None and g_start is not None:
+                if prev_e + 1 == g_start:
+                    return True
+    except Exception:
+        return False
+    return False
+
+
 def filter_sources(sources, mal_id=None, episode=1, season=None, part=None):
     """
     Filter a list of source dictionaries based on franchise part metadata and subtitle language.
@@ -267,8 +329,14 @@ def filter_sources(sources, mal_id=None, episode=1, season=None, part=None):
 
     # Calculate part and global episode offset if mapping info is available
     target_part = part
+    target_season = None
+    for cand_s in (season, mapping_info.get('thetvdb_season') if mapping_info else None):
+        if cand_s is not None and str(cand_s).isdigit():
+            target_season = int(cand_s)
+            break
     global_ep = ep_num
     offset = 0
+    g_start = None
 
     if mapping_info:
         if target_part is None:
@@ -294,6 +362,8 @@ def filter_sources(sources, mal_id=None, episode=1, season=None, part=None):
         target_part = int(target_part) if target_part is not None else None
     except (ValueError, TypeError):
         target_part = None
+
+    same_season_split = _is_same_season_split_cour(mal_id, target_season, mapping_info, offset, g_start)
 
     filtered = []
     dropped_chinese = 0
@@ -334,8 +404,11 @@ def filter_sources(sources, mal_id=None, episode=1, season=None, part=None):
             found_part = _extract_part_from_title(title_lower)
             batch_start, batch_end = _extract_batch_range(title_lower)
             if batch_start is not None and batch_end is not None:
-                if found_part == target_part:
-                    # Batch explicitly declared for this part, so verify either local ep_num or global_ep
+                explicit_s = _extract_explicit_season(title_lower)
+                if found_part == target_part or (
+                    not same_season_split and target_season is not None and explicit_s == target_season
+                ):
+                    # Batch explicitly declared for this part or non-split season (e.g. S3 [01-12])
                     if not (batch_start <= ep_num <= batch_end or batch_start <= global_ep <= batch_end):
                         dropped_batch_mismatch += 1
                         continue
@@ -345,6 +418,15 @@ def filter_sources(sources, mal_id=None, episode=1, season=None, part=None):
                         dropped_batch_mismatch += 1
                         continue
             elif found_part != target_part:
+                # Canonical SxxExx matching target_season on a non-split multi-season show
+                # (e.g. S03E01 for Season 3 Ep 1) is NOT a Part 1 leak.
+                se_m = _RE_SEASON_EP_MARKER.search(title_lower)
+                if se_m and not same_season_split and target_season is not None:
+                    rel_season = int(se_m.group(1))
+                    rel_ep_se = int(se_m.group(2))
+                    if rel_season == target_season and rel_ep_se == ep_num:
+                        filtered.append(src)
+                        continue
                 # Reject unmarked Part 1 single-episode leaks (e.g. S01E02 or "- 02" when Part 2 Ep 2 = global 14)
                 ep_m = _RE_SINGLE_EP_MARKER.search(title_lower)
                 if ep_m:

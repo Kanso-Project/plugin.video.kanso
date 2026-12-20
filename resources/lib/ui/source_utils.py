@@ -219,13 +219,40 @@ def score_intro_chapter(title, duration=0.0):
 #  Quality & Info Detection
 # ═══════════════════════════════════════════════════════════════════════════
 
+_RE_WEBDL_MULTI_AUDIO = re.compile(
+    r'\b(?:web[\s.-]?dl|webrip)\s+multi\b(?!\s*[\s._-]?sub)',
+    re.IGNORECASE,
+)
+_RE_WEBDL_DUAL_AUDIO = re.compile(
+    r'\b(?:web[\s.-]?dl|webrip)\s+dual\b(?!\s*[\s._-]?sub)',
+    re.IGNORECASE,
+)
+_RE_NON_ENG_MULTI_EXCL = re.compile(
+    r'\b(?:vostfr|subfrench|french|vf|vff|vfq|german|ger|italian|ita|spanish|esp|castellano|latino|russian|rus|polish|napisy)\b',
+    re.IGNORECASE,
+)
+
+
+def _is_webdl_multi_audio(raw_title):
+    """Match scene WEB-DL/WEBRip MULTi audio tags while strictly rejecting Multi-Subs-only and non-English-only tags."""
+    raw = str(raw_title or '')
+    return bool(_RE_WEBDL_MULTI_AUDIO.search(raw)) and not bool(_RE_NON_ENG_MULTI_EXCL.search(raw))
+
+
+def _is_webdl_dual_audio(raw_title):
+    """Match scene WEB-DL/WEBRip DUAL audio tags while strictly rejecting Dual-Subs-only and non-English-only tags."""
+    raw = str(raw_title or '')
+    return bool(_RE_WEBDL_DUAL_AUDIO.search(raw)) and not bool(_RE_NON_ENG_MULTI_EXCL.search(raw))
+
+
 def getAudio_lang(release_title):
-    release_title = cleanTitle(release_title)
-    if any(i in release_title for i in ['multi audio', 'multi lang', 'multiple audio', 'multiple lang']):
+    raw = str(release_title or '')
+    cleaned = cleanTitle(raw)
+    if any(i in cleaned for i in ['multi audio', 'multi lang', 'multiple audio', 'multiple lang']) or _is_webdl_multi_audio(raw):
         lang = 0
-    elif any(i in release_title for i in ['dual audio']):
+    elif any(i in cleaned for i in ['dual audio']) or _is_webdl_dual_audio(raw):
         lang = 1
-    elif any(i in release_title for i in ['dub', 'dubbed']):
+    elif any(i in cleaned for i in ['dub', 'dubbed']):
         lang = 3
     else:
         lang = 2
@@ -329,9 +356,15 @@ _INFO_TAGS = (
 
 
 def getInfo(release_title):
-    release_title = cleanTitle(release_title)
-    return [label for label, keywords in _INFO_TAGS
-            if any(kw in release_title for kw in keywords)]
+    raw = str(release_title or '')
+    cleaned = cleanTitle(raw)
+    info = [label for label, keywords in _INFO_TAGS
+            if any(kw in cleaned for kw in keywords)]
+    if 'MULTI-AUDIO' not in info and _is_webdl_multi_audio(raw):
+        info.append('MULTI-AUDIO')
+    if 'DUAL-AUDIO' not in info and _is_webdl_dual_audio(raw):
+        info.append('DUAL-AUDIO')
+    return info
 
 
 # ═══════════════════════════════════════════════════════════════════════════

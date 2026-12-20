@@ -131,24 +131,15 @@ class Sources(TorrentScraperBase):
             'name': 'additional'
         })
 
-        # C-23: For arc-subtitled sequels (season >= 2 with ':' or ' - '), also search
-        # franchise base + SxxExx / Sxx / Season N in parallel so English Dub/Dual-Audio
-        # releases omitting the MAL arc subtitle are found on the first pass.
+        # C-23: For sequels (season >= 2 with arc subtitles OR Season N / Nth Season / Dai N Ki / (YYYY)),
+        # search franchise base + SxxExx / Sxx / Season N in parallel so English Dub/Dual-Audio
+        # releases omitting MAL sequel suffixes are found on the first pass.
         try:
             season_int = int(season) if season is not None and str(season).isdigit() else 1
         except (ValueError, TypeError):
             season_int = 1
-        if season_int >= 2 and (':' in show or ' - ' in show):
-            base_titles = []
-            for raw_part in show.split('|'):
-                cleaned_p = raw_part.strip('() ')
-                base = None
-                if ':' in cleaned_p:
-                    base = cleaned_p.split(':', 1)[0].strip()
-                elif ' - ' in cleaned_p:
-                    base = cleaned_p.split(' - ', 1)[0].strip()
-                if base and len(base) >= 3 and base not in base_titles:
-                    base_titles.append(base)
+        if season_int >= 2:
+            base_titles = self._strip_season_titles(self._parse_titles(show))
             if base_titles:
                 base_expr = '|'.join(f'({b})' for b in base_titles)
                 query5 = f'{base_expr} "S{season_zfill}E{episode_zfill}"|"S{season_zfill}"|"Season {season_int}"|"Season {season_zfill}"'

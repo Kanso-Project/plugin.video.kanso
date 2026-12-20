@@ -1,4 +1,19 @@
 ========================
+[B]KANSO v1.4.3[/B]
+Current-Season Torrent Fixes
+========================
+
+v1.4.3 Highlights:
+  * Preserve canonical SxxExx torrents (e.g. S03E01) in part_filter on
+    multi-season anime so Season 2/3 Dual-Audio/Dub releases are no
+    longer dropped as Part 1 leaks
+  * Strip Season N / Dai N Ki / (YYYY) suffixes in Nyaa and AnimeTosho
+    sequel searches (fixing AnimeTosho Sphinx query syntax and missing
+    SxxExx sequel matches)
+  * Detect CR/NF WEB-DL MULTi and DUAL audio releases while strictly
+    excluding Multi-Subs-only and non-English (VF/VOSTFR) torrents
+
+========================
 [B]KANSO v1.4.2[/B]
 WatchNixtoons2 Embed Fix
 ========================
