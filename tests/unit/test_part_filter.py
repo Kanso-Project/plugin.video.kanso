@@ -165,6 +165,47 @@ class TestPartFilter(unittest.TestCase):
         self.assertIn('Kusuriya no Hitorigoto', stripped)
         self.assertIn('Blue Exorcist', stripped)
 
+    def test_filter_sources_parses_pipe_query_and_keeps_non_split_s03e01_and_abs_ep(self):
+        """Pipe-joined (A)|(B) queries on Season 3 must keep S03E01 & - 25 while dropping S01E01 & bare - 01."""
+        from resources.lib.ui import source_utils
+
+        show = (
+            "(Tensei Kizoku, Kantei Skill de Nariagaru Dai 3 Ki)|"
+            "(As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World Season 3)"
+        )
+        torrents = [
+            {'name': '[ToonsHub] As a Reincarnated Aristocrat Ill Use My Appraisal Skill to Rise in the World S03E01 1080p CR WEB-DL DUAL AAC2.0', 'hash': 'h1'},
+            {'name': "[Yameii] As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World - S03E01 [English Dub]", 'hash': 'h2'},
+            {'name': 'As a Reincarnated Aristocrat Ill Use My Appraisal Skill to Rise in the World S03E01 Headman 1080p CR WEB-DL DUAL-VARYG', 'hash': 'h3'},
+            {'name': '[ASW] Tensei Kizoku, Kantei Skill de Nariagaru - 25 [1080p HEVC]', 'hash': 'h4'},
+            {'name': "[Yameii] As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World - S01E01 [English Dub]", 'hash': 'bad_s1'},
+            {'name': '[SubsPlease] Tensei Kizoku, Kantei Skill de Nariagaru - 01 [1080p]', 'hash': 'bad_ep1'},
+        ]
+        kept = source_utils.filter_sources(
+            'nyaa', torrents, 60601, season='03', episode='01', part=2, show_title=show, absolute_episode=25
+        )
+        kept_hashes = {x['hash'] for x in kept}
+        self.assertEqual(kept_hashes, {'h1', 'h2', 'h3', 'h4'})
+
+    def test_nekobt_get_episode_ids_resolves_season3_ep1_when_absolute_episode_is_25(self):
+        """nekoBT must match S03E01 (local episode=1) when absolute_episode=25 is absent from season 3."""
+        from resources.lib.pages import nekobt
+
+        fake_resp = MagicMock(status_code=200)
+        fake_resp.json.return_value = {
+            'data': {
+                'episodes': [
+                    {'id': 358691, 'season': 1, 'episode': 1},
+                    {'id': 358703, 'season': 2, 'episode': 1},
+                    {'id': 358715, 'season': 3, 'episode': 1},
+                ]
+            }
+        }
+        src = nekobt.Sources()
+        with patch('resources.lib.pages.nekobt.client.get', return_value=fake_resp):
+            ids = src._get_episode_ids('s8146', season=3, episode=1, absolute_episode=25, season_episode=None)
+        self.assertEqual(ids, ['358715'])
+
 
 if __name__ == '__main__':
     unittest.main()

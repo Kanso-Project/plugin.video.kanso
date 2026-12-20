@@ -1198,10 +1198,31 @@ def get_release_info(res):
     return info
 
 
+_RE_SEASON_SUFFIX_ALIAS = re.compile(
+    r'(?:\s*[-:|]\s*|\s+)(?:season\s*\d+|\d+(?:st|nd|rd|th)\s+season|dai\s+\d+\s+ki|s0*\d{1,2}|\(\d{4}\))\s*$',
+    re.IGNORECASE,
+)
+
+
+def strip_season_suffix(title):
+    """Strip trailing Season N / Nth Season / Dai N Ki / Sxx / (YYYY) suffix from an anime title."""
+    if not title or not isinstance(title, str):
+        return ''
+    cand = title.strip()
+    if cand.startswith('(') and cand.endswith(')'):
+        cand = cand[1:-1].strip()
+    for _ in range(3):
+        nxt = _RE_SEASON_SUFFIX_ALIAS.sub('', cand).strip(' :-–—|')
+        if nxt == cand:
+            break
+        cand = nxt
+    return cand if len(cand) >= 3 else title.strip()
+
+
 def expand_sequel_season_aliases(target_title, aliases, season):
-    """For sequel seasons (season >= 2) with arc subtitles (e.g. 'Blue Exorcist: Beyond the Snow Saga'),
-    append '<Title> Season N' and '<Franchise Base> Season N' aliases so season-numbered releases
-    ('Blue Exorcist S04', '[TRC] Blue Exorcist - S04') match cleanly while Season 1 stays isolated.
+    """For sequel seasons (season >= 2) with arc subtitles or season suffixes (e.g. 'Blue Exorcist: Beyond the Snow Saga',
+    'Tensei Kizoku ... Dai 3 Ki'), append '<Title> Season N' and '<Franchise Base> Season N' aliases so season-numbered
+    releases ('Blue Exorcist S04', 'Tensei Kizoku ... S03E01') match cleanly while Season 1 stays isolated.
     """
     out = list(aliases) if aliases else []
     try:
@@ -1211,7 +1232,12 @@ def expand_sequel_season_aliases(target_title, aliases, season):
     if not season_int or season_int < 2:
         return out
 
-    seen = {str(target_title).strip().lower()} if target_title else set()
+    parsed_targets = (
+        parse_query_titles(target_title)
+        if isinstance(target_title, str) and '|' in target_title
+        else ([target_title] if target_title else [])
+    )
+    seen = {str(t).strip().lower() for t in parsed_targets if isinstance(t, str) and t.strip()}
     for a in out:
         if isinstance(a, str) and a.strip():
             seen.add(a.strip().lower())
@@ -1222,7 +1248,7 @@ def expand_sequel_season_aliases(target_title, aliases, season):
             seen.add(cleaned.lower())
             out.append(cleaned)
 
-    seed_titles = ([target_title] if target_title else []) + list(out)
+    seed_titles = list(parsed_targets) + list(out)
     for t in seed_titles:
         if not isinstance(t, str):
             continue
@@ -1231,11 +1257,14 @@ def expand_sequel_season_aliases(target_title, aliases, season):
             continue
         if f"season {season_int}" not in t_clean.lower():
             _add(f"{t_clean} Season {season_int}")
+        stripped_s = strip_season_suffix(t_clean)
+        if stripped_s and stripped_s.lower() != t_clean.lower() and len(stripped_s) >= 3:
+            _add(f"{stripped_s} Season {season_int}")
         base = None
-        if ':' in t_clean:
-            base = t_clean.split(':', 1)[0].strip()
-        elif ' - ' in t_clean:
-            base = t_clean.split(' - ', 1)[0].strip()
+        if ':' in stripped_s:
+            base = stripped_s.split(':', 1)[0].strip()
+        elif ' - ' in stripped_s:
+            base = stripped_s.split(' - ', 1)[0].strip()
         if base and len(base) >= 3:
             _add(f"{base} Season {season_int}")
     return out
@@ -1270,7 +1299,12 @@ def expand_split_cour_aliases(target_title, aliases, part=None, absolute_episode
     except (ValueError, TypeError):
         part_int = None
 
-    seed_titles = ([target_title] if target_title else []) + list(out)
+    parsed_targets = (
+        parse_query_titles(target_title)
+        if isinstance(target_title, str) and '|' in target_title
+        else ([target_title] if target_title else [])
+    )
+    seed_titles = list(parsed_targets) + list(out)
     if not part_int:
         for t in seed_titles:
             if not isinstance(t, str):
@@ -1286,7 +1320,7 @@ def expand_split_cour_aliases(target_title, aliases, part=None, absolute_episode
     if not ((part_int and part_int >= 2) or absolute_episode is not None):
         return out
 
-    seen = {str(target_title).strip().lower()} if target_title else set()
+    seen = {str(t).strip().lower() for t in parsed_targets if isinstance(t, str) and t.strip()}
     for a in out:
         if isinstance(a, str) and a.strip():
             seen.add(a.strip().lower())
@@ -1310,6 +1344,10 @@ def expand_split_cour_aliases(target_title, aliases, part=None, absolute_episode
                 _add(f"{base} Part {part_int}")
                 _add(f"{base} Cour {part_int}")
                 _add(f"{base} {_ordinal_word(part_int)} Cour")
+        if absolute_episode is not None:
+            s_base = strip_season_suffix(t_clean)
+            if s_base and s_base.lower() != t_clean.lower() and len(s_base) >= 3:
+                _add(s_base)
     return out
 
 
@@ -1331,9 +1369,22 @@ def filter_sources(provider, torrent_list, mal_id, season=None, episode=None, pa
             if thetvdb_season == 'a' or thetvdb_season == 0:
                 season = None
 
+    resolved_show_title = show_title
     merged_aliases = list(aliases) if aliases else []
-    if mal_id and (show_title or merged_aliases):
+    if resolved_show_title and isinstance(resolved_show_title, str) and '|' in resolved_show_title:
+        parsed_q = parse_query_titles(resolved_show_title)
+        if parsed_q:
+            resolved_show_title = parsed_q[0]
+            seen_q = {resolved_show_title.lower()} | {str(a).strip().lower() for a in merged_aliases if a}
+            for extra_t in parsed_q[1:]:
+                if extra_t and extra_t.lower() not in seen_q:
+                    seen_q.add(extra_t.lower())
+                    merged_aliases.append(extra_t)
+
+    if mal_id and (resolved_show_title or merged_aliases):
         seen_a = {str(a).strip().lower() for a in merged_aliases if a}
+        if resolved_show_title:
+            seen_a.add(str(resolved_show_title).strip().lower())
         try:
             for db_alias in (database.get_mapping_aliases(mal_id, limit=8) or []):
                 s_alias = str(db_alias or '').strip()
@@ -1343,16 +1394,29 @@ def filter_sources(provider, torrent_list, mal_id, season=None, episode=None, pa
         except Exception:
             pass
     effective_aliases = (
-        expand_sequel_season_aliases(show_title, merged_aliases, season)
-        if (show_title or merged_aliases)
+        expand_sequel_season_aliases(resolved_show_title, merged_aliases, season)
+        if (resolved_show_title or merged_aliases)
         else merged_aliases
     )
-    if alt_season and (show_title or effective_aliases):
-        effective_aliases = expand_sequel_season_aliases(show_title, effective_aliases, alt_season)
-    if show_title or effective_aliases:
+    if alt_season and (resolved_show_title or effective_aliases):
+        effective_aliases = expand_sequel_season_aliases(resolved_show_title, effective_aliases, alt_season)
+    if resolved_show_title or effective_aliases:
         effective_aliases = expand_split_cour_aliases(
-            show_title, effective_aliases, part=part, absolute_episode=absolute_episode
+            resolved_show_title, effective_aliases, part=part, absolute_episode=absolute_episode
         )
+
+    _show_declares_part2_plus = False
+    for _t_chk in ([resolved_show_title] if resolved_show_title else []) + list(merged_aliases):
+        if not isinstance(_t_chk, str):
+            continue
+        _pm = _RE_FILTER_PART.search(_t_chk)
+        if _pm:
+            _rp = (_pm.group(1) or _pm.group(3) or '').lower()
+            _rp = _PART_ROMAN_TO_NUM.get(_rp, _rp)
+            if _rp.isdigit() and int(_rp) >= 2:
+                _show_declares_part2_plus = True
+                break
+
     check_season = (provider not in _ID_BASED_PROVIDERS) and (season_source != 'default')
 
     def _run_pass(enforce_season):
@@ -1400,8 +1464,8 @@ def filter_sources(provider, torrent_list, mal_id, season=None, episode=None, pa
             )
             title = raw_title.lower()
 
-            if show_title or effective_aliases:
-                target_query = show_title or (effective_aliases[0] if effective_aliases else '')
+            if resolved_show_title or effective_aliases:
+                target_query = resolved_show_title or (effective_aliases[0] if effective_aliases else '')
                 title_score = score_title_candidate(target_query, raw_title, aliases=effective_aliases)
                 if title_score <= 40:
                     continue
@@ -1496,12 +1560,30 @@ def filter_sources(provider, torrent_list, mal_id, season=None, episode=None, pa
                 except (ValueError, TypeError):
                     has_explicit_target_part = False
 
+            has_explicit_non_split_season = False
+            if (
+                season is not None
+                and str(season).isdigit()
+                and int(season) >= 2
+                and extracted_seasons
+                and not _show_declares_part2_plus
+            ):
+                try:
+                    req_s_i = int(season)
+                    has_explicit_non_split_season = any(
+                        s.strip().isdigit() and int(s.strip()) == req_s_i
+                        for s in extracted_seasons.split(",")
+                    )
+                except (ValueError, TypeError):
+                    has_explicit_non_split_season = False
+
             split_cour_strict = (
                 absolute_episode is not None
                 and episode is not None
                 and str(episode).isdigit()
                 and int(absolute_episode) != int(episode)
                 and not has_explicit_target_part
+                and not has_explicit_non_split_season
                 and provider not in _ID_BASED_PROVIDERS
             )
 
