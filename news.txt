@@ -1,4 +1,16 @@
 ========================
+[B]KANSO v1.4.7[/B]
+Memory & Lazy-Dispatch Perf
+========================
+
+v1.4.7 Highlights:
+  * Harden 32-bit Android ARM memory/VACUUM guards (960/2900 MB, 60s
+    watchdog, RO 2 MiB SQLite cap, critical tier)
+  * Cut static menu cold-start fan-out by 93% (+30 to +2 app modules)
+    and lazy-load watchlist flavors
+  * Fix invoker-reuse plugin_url tracking and zero-import route teardown
+
+========================
 [B]KANSO v1.4.6[/B]
 Settings & Context Cleanup
 ========================
