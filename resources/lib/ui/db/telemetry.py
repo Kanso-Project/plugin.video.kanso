@@ -576,6 +576,13 @@ def vacuum_all_databases():
     ]
 
     total_reclaimed = 0
+    defer_vacuum, defer_reason = control.should_defer_heavy_db_maintenance()
+    if defer_vacuum:
+        control.log(
+            f"Skipping SQLite VACUUM under 32-bit memory pressure ({defer_reason}); "
+            "running low-memory PASSIVE WAL checkpoint + PRAGMA optimize instead",
+            'warning',
+        )
 
     for path in db_paths:
         if path and os.path.exists(path):
@@ -584,9 +591,14 @@ def vacuum_all_databases():
                 size_before = os.path.getsize(path) + (os.path.getsize(wal_path) if os.path.exists(wal_path) else 0)
 
                 with _db().SQL(path) as cur:
-                    cur.execute("VACUUM")
-                    cur.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-                    cur.execute("PRAGMA optimize")
+                    if defer_vacuum:
+                        cur.execute("PRAGMA wal_checkpoint(PASSIVE)")
+                        cur.execute("PRAGMA optimize")
+                        cur.execute("PRAGMA shrink_memory")
+                    else:
+                        cur.execute("VACUUM")
+                        cur.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                        cur.execute("PRAGMA optimize")
 
                 size_after = os.path.getsize(path) + (os.path.getsize(wal_path) if os.path.exists(wal_path) else 0)
                 reclaimed = max(0, size_before - size_after)

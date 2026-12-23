@@ -102,9 +102,10 @@ class TestSystemInfoSubmodule(unittest.TestCase):
             # 1200 MB RSS -> above 1152 MB 3GB+ scaled watermark
             tmp_hi.write("VmRSS:\t1228800 kB\nVmSize:\t2048000 kB\n")
             # 1000 MB RSS -> ~86.8% of 1152 MB (above 85% hysteresis clear threshold)
-            tmp_mid.write("VmRSS:\t1024000 kB\nVmSize:\t2048000 kB\n")
-            # 900 MB RSS -> ~78.1% of 1152 MB (below 85% hysteresis clear threshold)
-            tmp_lo.write("VmRSS:\t921600 kB\nVmSize:\t2048000 kB\n")
+            # 860 MB RSS -> ~89.6% of 960 MB (above 85% hysteresis threshold, remains throttled)
+            tmp_mid.write("VmRSS:\t880640 kB\nVmSize:\t2048000 kB\n")
+            # 750 MB RSS -> ~78.1% of 960 MB (below 85% hysteresis clear threshold)
+            tmp_lo.write("VmRSS:\t768000 kB\nVmSize:\t2048000 kB\n")
             p_hi, p_mid, p_lo = tmp_hi.name, tmp_mid.name, tmp_lo.name
         try:
             props = {}
@@ -120,8 +121,8 @@ class TestSystemInfoSubmodule(unittest.TestCase):
                     status_path=p_hi, force_32bit=True, trim_fn=lambda: True
                 )
                 self.assertTrue(r_hi['triggered'])
-                self.assertEqual(r_hi['watermark_mb'], 1152.0)
-                self.assertEqual(r_hi['vmsize_guard_mb'], 3400.0)
+                self.assertEqual(r_hi['watermark_mb'], 960.0)
+                self.assertEqual(r_hi['vmsize_guard_mb'], 2900.0)
                 self.assertEqual(r_hi['action'], 'throttle_gc_trim')
                 self.assertEqual(props.get(system_info._MEMORY_PRESSURE_PROP), 'true')
 
