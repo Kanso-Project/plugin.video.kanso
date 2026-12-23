@@ -361,7 +361,13 @@ def cache_clear():
     with _db().SQL(control.cacheFile) as cur:
         cur.execute("DELETE FROM cache")
         cur.connection.commit()
-        cur.execute("VACUUM")
+        defer_vacuum, defer_reason = control.should_defer_heavy_db_maintenance()
+        if defer_vacuum:
+            control.log(f"cache_clear: deferring SQLite VACUUM under 32-bit memory pressure ({defer_reason})", 'warning')
+            cur.execute("PRAGMA wal_checkpoint(PASSIVE)")
+            cur.execute("PRAGMA shrink_memory")
+        else:
+            cur.execute("VACUUM")
         cur.connection.commit()
 
     # Clear debrid cache as well

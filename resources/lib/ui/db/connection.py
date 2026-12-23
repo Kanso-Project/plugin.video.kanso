@@ -93,6 +93,14 @@ def prune_dead_thread_connections():
     """Close and remove SQLite connections belonging to worker threads that have exited."""
     _sqlite_pool.prune_dead_thread_connections(log_fn=control.log)
 
+def shrink_thread_connections():
+    """Execute PRAGMA shrink_memory on open thread-local SQLite connections."""
+    fn = getattr(_sqlite_pool, 'shrink_thread_connections', None)
+    if callable(fn):
+        return fn(log_fn=control.log)
+    return 0
+
+
 def close_thread_connections(path=None):
     """Close cached SQLite connections for the current thread and prune dead worker threads."""
     _sqlite_pool.close_thread_connections(path=path, log_fn=control.log)
@@ -224,14 +232,24 @@ class SQL:
 
                 if acquired_conn is None:
                     low_mem = control.is_low_memory()
+                    mem_pressure = low_mem and (control.getGlobalProp(control._MEMORY_PRESSURE_PROP) == 'true')
+                    if not is_readonly:
+                        cache_mb = control.getInt('db.sqlite.cache_size_mb') or (16 if low_mem else 32)
+                        temp_store_ram = control.getBool('db.sqlite.temp_store_ram', default=True)
+                        if mem_pressure:
+                            cache_mb = min(int(cache_mb), 4)
+                            temp_store_ram = False
+                    else:
+                        cache_mb = 0
+                        temp_store_ram = False
                     conn = _sqlite_pool.open_sqlite_connection(
                         self.path,
                         timeout=self.timeout,
                         is_readonly=is_readonly,
                         synchronous=control.getSetting('db.sqlite.synchronous') if not is_readonly else '1',
-                        cache_mb=(control.getInt('db.sqlite.cache_size_mb') or (16 if low_mem else 32)) if not is_readonly else 0,
+                        cache_mb=cache_mb,
                         mmap_size_bytes=_resolve_mmap_size_bytes() if not is_readonly else 0,
-                        temp_store_ram=control.getBool('db.sqlite.temp_store_ram', default=True) if not is_readonly else False,
+                        temp_store_ram=temp_store_ram,
                         low_memory=low_mem,
                         log_fn=control.log,
                     )

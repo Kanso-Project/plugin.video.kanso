@@ -38,6 +38,8 @@ _artwork_cache = {}
 # — System / Hardware / Memory Watermark / Web-PDB / CEC Re-exports —
 _32BIT_VMSIZE_GUARD_MB = _system_info._32BIT_VMSIZE_GUARD_MB
 _MEMORY_PRESSURE_PROP = _system_info._MEMORY_PRESSURE_PROP
+_MEMORY_CRITICAL_PROP = _system_info._MEMORY_CRITICAL_PROP
+_MEMORY_CRITICAL_NOTIFIED_PROP = _system_info._MEMORY_CRITICAL_NOTIFIED_PROP
 _MEMORY_CONCURRENCY_PROP = _system_info._MEMORY_CONCURRENCY_PROP
 _CEC_INT_POWER_MAP = _system_info._CEC_INT_POWER_MAP
 _STANDBY_POWER_STATES = _system_info._STANDBY_POWER_STATES
@@ -51,6 +53,7 @@ _detect_max_threads = _system_info._detect_max_threads
 is_32bit_process = _system_info.is_32bit_process
 get_process_memory_mb = _system_info.get_process_memory_mb
 _trim_native_heap = _system_info._trim_native_heap
+should_defer_heavy_db_maintenance = _system_info.should_defer_heavy_db_maintenance
 enforce_memory_watermark = _system_info.enforce_memory_watermark
 clean_memory = _system_info.clean_memory
 _load_webpdb = _system_info._load_webpdb
@@ -673,17 +676,21 @@ def cleanup():
     end_directory(succeeded=True, cacheToDisc=False)
     _directory_ended = False
     clearSettingsCache()
-    try:
-        from resources.lib.ui import database
-        database.close_thread_connections()
-    except Exception:
-        pass
+    if 'resources.lib.ui.database' in sys.modules:
+        try:
+            db_mod = sys.modules['resources.lib.ui.database']
+            shrink_fn = getattr(db_mod, 'shrink_thread_connections', None)
+            if callable(shrink_fn):
+                shrink_fn()
+            db_mod.close_thread_connections()
+        except Exception:
+            pass
     release_kodi_proxies()
-    try:
-        from resources.lib.windows.base_window import BaseWindow
-        BaseWindow.cleanup_all()
-    except Exception:
-        pass
+    if 'resources.lib.windows.base_window' in sys.modules:
+        try:
+            sys.modules['resources.lib.windows.base_window'].BaseWindow.cleanup_all()
+        except Exception:
+            pass
     clean_memory()
 
 
