@@ -1,6 +1,24 @@
+import importlib
+
 from resources.lib.ui import control
-from resources.lib.WatchlistFlavor import AniList, Kitsu, MyAnimeList, Simkl  # noQA
 from resources.lib.WatchlistFlavor.WatchlistFlavorBase import WatchlistFlavorBase
+
+_FLAVOR_MODULES = {
+    'anilist': 'AniList',
+    'kitsu': 'Kitsu',
+    'mal': 'MyAnimeList',
+    'simkl': 'Simkl',
+}
+_FLAVOR_ATTR_NAMES = frozenset(_FLAVOR_MODULES.values())
+
+
+def __getattr__(name):
+    """PEP 562 lazy flavor submodule lookup preserving `from WatchlistFlavor import AniList`."""
+    if name in _FLAVOR_ATTR_NAMES:
+        mod = importlib.import_module(f'resources.lib.WatchlistFlavor.{name}')
+        globals()[name] = mod
+        return mod
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 class WatchlistFlavor:
@@ -389,6 +407,14 @@ class WatchlistFlavor:
         for flav in WatchlistFlavorBase.__subclasses__():
             if flav.name() == name:
                 return flav
+        mod_name = _FLAVOR_MODULES.get(name)
+        if mod_name:
+            mod = importlib.import_module(f'resources.lib.WatchlistFlavor.{mod_name}')
+            globals()[mod_name] = mod
+            for flav in WatchlistFlavorBase.__subclasses__():
+                if flav.name() == name:
+                    return flav
+        return None
 
     @staticmethod
     def __is_flavor_valid(name):

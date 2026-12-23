@@ -18,17 +18,81 @@
     Core menu registry, anime browser/genre dispatch, and modular route re-exports.
 """
 
+import importlib
 import json
 import sys
 import random
 
-from resources.lib import MetaBrowser
-from resources.lib.ui import control, database, utils
+from resources.lib.ui import control, router as _router_mod, utils
 from resources.lib.ui.router import Route, multi_route
-from resources.lib.WatchlistIntegration import add_watchlist
 
-BROWSER = MetaBrowser.BROWSER
-plugin_url = control.get_plugin_url(sys.argv[0])
+
+class _LazyModuleProxy:
+    """Defer heavy module imports (MetaBrowser, database) during default.py lazy menu dispatch."""
+
+    def __init__(self, mod_path):
+        object.__setattr__(self, '_mod_path', mod_path)
+        object.__setattr__(self, '_mod', None)
+
+    def _load(self):
+        mod = object.__getattribute__(self, '_mod')
+        if mod is None:
+            mod = importlib.import_module(object.__getattribute__(self, '_mod_path'))
+            object.__setattr__(self, '_mod', mod)
+        return mod
+
+    def __getattr__(self, name):
+        return getattr(self._load(), name)
+
+
+class _LazyBrowserProxy:
+    """Defer MetaBrowser import until an attribute on BROWSER is actually accessed."""
+
+    def __getattribute__(self, name):
+        return getattr(MetaBrowser.BROWSER, name)
+
+
+_WATCHLIST_MENU_META = {
+    'anilist': ('AniList', 'anilist.png'),
+    'kitsu': ('Kitsu', 'kitsu.png'),
+    'mal': ('MyAnimeList', 'myanimelist.png'),
+    'simkl': ('Simkl', 'simkl.png'),
+}
+
+
+def add_watchlist(items, flavor_name=None):
+    """Append enabled watchlist menu entries without importing WatchlistFlavor/endpoints on static menus."""
+    for name in (control.enabled_watchlists() or []):
+        if flavor_name and name != flavor_name:
+            continue
+        meta = _WATCHLIST_MENU_META.get(name)
+        if not meta:
+            continue
+        title, image = meta
+        username = control.getSetting(f'{name}.username')
+        label = f"{username}'s {title}" if username else f"{title} Watchlist"
+        items.append((label, f"watchlist/{name}", image, {}))
+    return items
+
+
+if _router_mod.is_lazy_dispatch():
+    MetaBrowser = _LazyModuleProxy('resources.lib.MetaBrowser')
+    database = _LazyModuleProxy('resources.lib.ui.database')
+    BROWSER = _LazyBrowserProxy()
+else:
+    from resources.lib import MetaBrowser
+    from resources.lib.ui import database
+    BROWSER = MetaBrowser.BROWSER
+
+_INITIAL_PLUGIN_URL = control.get_plugin_url(sys.argv[0])
+plugin_url = _INITIAL_PLUGIN_URL
+
+
+def _current_plugin_url():
+    """Return active sys.argv[0] plugin URL (invoker-reuse safe) while honoring test patches on Main.plugin_url."""
+    if plugin_url != _INITIAL_PLUGIN_URL:
+        return plugin_url
+    return control.get_plugin_url(sys.argv[0])
 
 # --- Browser list routes (mal/kanso vs AniList format codes) ------------------
 _MAL_KANSO_APIS = frozenset(('mal', 'kanso', 'otaku'))
@@ -70,7 +134,7 @@ def _suffix_route_mapping(route_prefix):
 
 
 def _resolve_browser_format(route_prefix):
-    base_key = plugin_url.split('?', 1)[0]
+    base_key = _current_plugin_url().split('?', 1)[0]
     pair = _suffix_route_mapping(route_prefix).get(base_key)
     if not pair:
         return None
@@ -80,13 +144,13 @@ def _resolve_browser_format(route_prefix):
 def _draw_browser_page(browser_method, route_prefix, params):
     page = int(params.get('page', 1))
     fmt = _resolve_browser_format(route_prefix)
-    prefix = plugin_url.split('?', 1)[0]
+    prefix = _current_plugin_url().split('?', 1)[0]
     filter_text = params.get('filter_text') or params.get('filter_query') or ''
     if isinstance(filter_text, list):
         filter_text = filter_text[0] if filter_text else ''
 
-    # Background pre-caching enqueue on page 1
-    if page == 1:
+    # Background pre-caching enqueue on page 1 (paused under 32-bit C-55 memory pressure)
+    if page == 1 and control.getGlobalProp(control._MEMORY_PRESSURE_PROP) != 'true':
         try:
             from resources.lib.ui import multipage
             mp_settings = multipage.get_multipage_settings()
@@ -678,11 +742,12 @@ def GENRES(payload, params):
     tags = parts[1] if len(parts) > 1 else ''
     page = int(params.get('page', 1))
     format = None
-    base_key = plugin_url.split('/', 1)[0] + '//'
+    cur_url = _current_plugin_url()
+    base_key = cur_url.split('/', 1)[0] + '//'
     if base_key in mapping:
         format = mapping[base_key][0] if control.getStr('browser.api') in _MAL_KANSO_APIS else mapping[base_key][1]
     if genres or tags:
-        prefix = plugin_url.split('/', 1)[0]
+        prefix = cur_url.split('/', 1)[0]
         items = BROWSER.genres_payload(genres, tags, page, format, prefix)
         control.draw_items(items, 'tvshows')
         control.schedule_next_page_prefetch(
@@ -1168,7 +1233,6 @@ _register_ui_menu_routes()
 # --- Re-export domain route modules for single-import-surface compatibility ---
 # During default.py lazy single-module dispatch, skip eager re-exports so menu/widget
 # routes never pay the import cost of playback/player/tools/search/cloud/subtitles.
-from resources.lib.ui import router as _router_mod  # noqa: E402
 
 _LAZY_SUBMODULES = (
     'resources.lib.routes.cloud',

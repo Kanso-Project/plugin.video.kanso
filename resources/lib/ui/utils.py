@@ -11,12 +11,34 @@ Season Detection  - get_season (regex-based from title list)
 Parallel Helpers  - parallel_fetch, parallel_process
 """
 
+import importlib
 import os
 import re
 import concurrent.futures
 
 from functools import partial
-from resources.lib.ui import control, database
+from resources.lib.ui import control, router as _router_mod
+
+
+class _LazyUtilsModule:
+    """Defer resources.lib.ui.database import on lightweight static menu routes."""
+
+    def __init__(self, mod_path):
+        object.__setattr__(self, '_mod_path', mod_path)
+        object.__setattr__(self, '_mod', None)
+
+    def __getattr__(self, name):
+        mod = object.__getattribute__(self, '_mod')
+        if mod is None:
+            mod = importlib.import_module(object.__getattribute__(self, '_mod_path'))
+            object.__setattr__(self, '_mod', mod)
+        return getattr(mod, name)
+
+
+if _router_mod.is_lazy_dispatch():
+    database = _LazyUtilsModule('resources.lib.ui.database')
+else:
+    from resources.lib.ui import database
 
 
 # ═══════════════════════════════════════════════════════════════════════════

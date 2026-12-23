@@ -43,6 +43,7 @@ from resources.lib.ui.db.connection import (  # noqa: F401
     _is_db_corruption_error,
     execute_write_with_retry,
     prune_dead_thread_connections,
+    shrink_thread_connections,
     close_thread_connections,
     close_all_connections,
     _quarantine_and_recover_db,

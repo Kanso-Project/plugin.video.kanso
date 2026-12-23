@@ -23,7 +23,11 @@ def _ctrl():
 # ═══════════════════════════════════════════════════════════════════════════
 
 _32BIT_VMSIZE_GUARD_MB = 2600.0
+_32BIT_3GB_WATERMARK_MB = 960.0
+_32BIT_3GB_VMSIZE_GUARD_MB = 2900.0
 _MEMORY_PRESSURE_PROP = 'kanso.memory_pressure'
+_MEMORY_CRITICAL_PROP = 'kanso.memory_critical'
+_MEMORY_CRITICAL_NOTIFIED_PROP = 'kanso.memory_critical_notified'
 _MEMORY_CONCURRENCY_PROP = 'kanso.memory_concurrency_limit'
 
 
@@ -81,11 +85,13 @@ def is_32bit_process(force_override=None) -> bool:
 
 
 def get_process_memory_mb(status_path='/proc/self/status'):
-    """Read Linux /proc/self/status VmRSS and VmSize in MB, returning None on unsupported platforms."""
+    """Read Linux /proc/self/status VmRSS, VmSize, VmPeak, and Threads, returning None on unsupported platforms."""
     try:
         with open(status_path, 'r', encoding='utf-8', errors='replace') as f:
             rss_kb = None
             vmsize_kb = None
+            vmpeak_kb = None
+            threads = None
             for line in f:
                 if line.startswith('VmRSS:'):
                     parts = line.split()
@@ -95,14 +101,27 @@ def get_process_memory_mb(status_path='/proc/self/status'):
                     parts = line.split()
                     if len(parts) >= 2:
                         vmsize_kb = int(parts[1])
-                if rss_kb is not None and vmsize_kb is not None:
+                elif line.startswith('VmPeak:'):
+                    parts = line.split()
+                    if len(parts) >= 2:
+                        vmpeak_kb = int(parts[1])
+                elif line.startswith('Threads:'):
+                    parts = line.split()
+                    if len(parts) >= 2:
+                        threads = int(parts[1])
+                if rss_kb is not None and vmsize_kb is not None and vmpeak_kb is not None and threads is not None:
                     break
             if rss_kb is None and vmsize_kb is None:
                 return None
-            return {
+            out = {
                 'rss_mb': round((rss_kb or 0) / 1024.0, 2),
                 'vmsize_mb': round((vmsize_kb or 0) / 1024.0, 2),
             }
+            if vmpeak_kb is not None:
+                out['vmpeak_mb'] = round(vmpeak_kb / 1024.0, 2)
+            if threads is not None:
+                out['threads'] = threads
+            return out
     except (OSError, ValueError, TypeError, IndexError):
         return None
 
@@ -138,6 +157,47 @@ def _trim_native_heap(trim_fn=None) -> bool:
     return False
 
 
+def _resolve_32bit_memory_limits(ctrl):
+    """Return ``(watermark_mb, vmsize_guard_mb)`` tuned for 32-bit Android ARM RAM tiers.
+
+    Keeps 900/2600 MB on <= 2.5 GB sticks and scales conservatively to 960/2900 MB
+    on 3 GB+ 32-bit devices (below observed 1.0–1.2 GB RSS / 3.4–3.7 GB VmSize
+    steady-state SIGABRT/SIGSEGV ceilings in C-55/C-59).
+    """
+    watermark_mb = float(ctrl.getInt('general.memory_watermark_mb', default=900) or 900)
+    if watermark_mb <= 0:
+        watermark_mb = 900.0
+    vmsize_guard_mb = ctrl._32BIT_VMSIZE_GUARD_MB
+    ram_mb = ctrl.get_device_ram_mb()
+    if ram_mb is not None and ram_mb > 2500:
+        if watermark_mb == 900.0:
+            watermark_mb = _32BIT_3GB_WATERMARK_MB
+        vmsize_guard_mb = _32BIT_3GB_VMSIZE_GUARD_MB
+    return watermark_mb, vmsize_guard_mb
+
+
+def should_defer_heavy_db_maintenance(status_path='/proc/self/status', force_32bit=None):
+    """Return ``(defer: bool, reason: str)`` to prevent 32-bit ARM SQLite VACUUM SIGABRT (C-55/C-59)."""
+    ctrl = _ctrl()
+    if not ctrl.is_32bit_process(force_override=force_32bit):
+        return False, ''
+    if ctrl.getGlobalProp(_MEMORY_CRITICAL_PROP) == 'true':
+        return True, 'memory_critical_prop'
+    if ctrl.getGlobalProp(_MEMORY_PRESSURE_PROP) == 'true':
+        return True, 'memory_pressure_prop'
+    mem = ctrl.get_process_memory_mb(status_path=status_path)
+    if not mem:
+        return False, ''
+    watermark_mb, vmsize_guard_mb = _resolve_32bit_memory_limits(ctrl)
+    rss_mb = mem.get('rss_mb', 0.0)
+    vmsize_mb = mem.get('vmsize_mb', 0.0)
+    if rss_mb >= (watermark_mb * 0.85):
+        return True, f'rss={rss_mb:.1f}MB>=85%({watermark_mb:.0f}MB)'
+    if vmsize_mb >= (vmsize_guard_mb * 0.85):
+        return True, f'vmsize={vmsize_mb:.1f}MB>=85%({vmsize_guard_mb:.0f}MB)'
+    return False, ''
+
+
 def enforce_memory_watermark(
     context='service',
     multipage_worker=None,
@@ -145,20 +205,11 @@ def enforce_memory_watermark(
     force_32bit=None,
     trim_fn=None,
 ):
-    """Enforce C-37 32-bit Android ARM RSS/VmSize watermark guard with hysteresis recovery."""
+    """Enforce C-37/C-55/C-59 32-bit Android ARM RSS/VmSize watermark guard with critical tier & hysteresis."""
     ctrl = _ctrl()
     is_32bit = ctrl.is_32bit_process(force_override=force_32bit)
     mem = ctrl.get_process_memory_mb(status_path=status_path)
-    watermark_mb = float(ctrl.getInt('general.memory_watermark_mb', default=900) or 900)
-    if watermark_mb <= 0:
-        watermark_mb = 900.0
-    vmsize_guard_mb = ctrl._32BIT_VMSIZE_GUARD_MB
-    ram_mb = ctrl.get_device_ram_mb()
-    if ram_mb is not None and ram_mb > 2500:
-        # Scale 32-bit Android guards on 3GB+ RAM devices (e.g. 2912 MB) when user keeps 900 MB default
-        if watermark_mb == 900.0:
-            watermark_mb = 1152.0
-        vmsize_guard_mb = 3400.0
+    watermark_mb, vmsize_guard_mb = _resolve_32bit_memory_limits(ctrl)
 
     result = {
         'is_32bit': is_32bit,
@@ -167,6 +218,7 @@ def enforce_memory_watermark(
         'watermark_mb': watermark_mb,
         'vmsize_guard_mb': vmsize_guard_mb,
         'triggered': False,
+        'critical': False,
         'recovered': False,
         'action': 'none',
     }
@@ -177,10 +229,13 @@ def enforce_memory_watermark(
     vmsize_mb = mem.get('vmsize_mb', 0.0)
     rss_hit = rss_mb >= watermark_mb
     vmsize_hit = vmsize_mb >= vmsize_guard_mb
+    is_critical = (rss_mb >= watermark_mb * 1.15) or (vmsize_mb >= vmsize_guard_mb * 1.10)
 
     if rss_hit or vmsize_hit:
         ctrl.setGlobalProp(_MEMORY_PRESSURE_PROP, 'true')
         ctrl.setGlobalProp(_MEMORY_CONCURRENCY_PROP, '1')
+        if is_critical:
+            ctrl.setGlobalProp(_MEMORY_CRITICAL_PROP, 'true')
         if multipage_worker is not None and hasattr(multipage_worker, 'set_memory_pressure'):
             try:
                 multipage_worker.set_memory_pressure(True, max_workers=1)
@@ -190,28 +245,54 @@ def enforce_memory_watermark(
         trimmed = ctrl._trim_native_heap(trim_fn=trim_fn)
         action = 'throttle_gc_trim' if trimmed else 'throttle_gc_only'
         result['triggered'] = True
+        result['critical'] = is_critical
         result['action'] = action
+        severity = 'critical' if is_critical else 'warning'
+        extra_bits = []
+        if 'vmpeak_mb' in mem:
+            extra_bits.append(f"VmPeak={mem['vmpeak_mb']:.1f}MB")
+        if 'threads' in mem:
+            extra_bits.append(f"Threads={mem['threads']}")
+        extra_str = f", {', '.join(extra_bits)}" if extra_bits else ''
         ctrl.log(
-            f"MemoryWatermarkGuard: 32-bit memory pressure ({context}) "
+            f"MemoryWatermarkGuard: 32-bit memory pressure ({context}, {severity}) "
             f"VmRSS={rss_mb:.1f}MB (watermark={watermark_mb:.0f}MB), "
-            f"VmSize={vmsize_mb:.1f}MB (guard={vmsize_guard_mb:.0f}MB) -> {action}",
+            f"VmSize={vmsize_mb:.1f}MB (guard={vmsize_guard_mb:.0f}MB){extra_str} -> {action}",
             'warning',
         )
-        ctrl.log_metric(
-            'memory_guard',
-            level='warning',
-            context=context,
-            rss_mb=rss_mb,
-            vmsize_mb=vmsize_mb,
-            watermark_mb=watermark_mb,
-            action=action,
-        )
+        metric_kw = {
+            'context': context,
+            'severity': severity,
+            'rss_mb': rss_mb,
+            'vmsize_mb': vmsize_mb,
+            'watermark_mb': watermark_mb,
+            'vmsize_guard_mb': vmsize_guard_mb,
+            'action': action,
+        }
+        if 'vmpeak_mb' in mem:
+            metric_kw['vmpeak_mb'] = mem['vmpeak_mb']
+        if 'threads' in mem:
+            metric_kw['threads'] = mem['threads']
+        ctrl.log_metric('memory_guard', level='warning', **metric_kw)
+        if is_critical and ctrl.getGlobalProp(_MEMORY_CRITICAL_NOTIFIED_PROP) != 'true':
+            try:
+                if not xbmc.Player().isPlaying():
+                    ctrl.setGlobalProp(_MEMORY_CRITICAL_NOTIFIED_PROP, 'true')
+                    ctrl.notify(
+                        ctrl.ADDON_NAME,
+                        'High 32-bit memory usage detected; consider restarting Kodi soon.',
+                        time=5000,
+                        sound=False,
+                    )
+            except Exception:
+                pass
         return result
 
     # Hysteresis clear when pressure flag is currently active and both RSS & VmSize drop < 85%
-    if ctrl.getGlobalProp(_MEMORY_PRESSURE_PROP) == 'true':
+    if ctrl.getGlobalProp(_MEMORY_PRESSURE_PROP) == 'true' or ctrl.getGlobalProp(_MEMORY_CRITICAL_PROP) == 'true':
         if rss_mb < (watermark_mb * 0.85) and vmsize_mb < (vmsize_guard_mb * 0.85):
             ctrl.clearGlobalProp(_MEMORY_PRESSURE_PROP)
+            ctrl.clearGlobalProp(_MEMORY_CRITICAL_PROP)
             ctrl.clearGlobalProp(_MEMORY_CONCURRENCY_PROP)
             if multipage_worker is not None and hasattr(multipage_worker, 'set_memory_pressure'):
                 try:
@@ -233,24 +314,31 @@ def enforce_memory_watermark(
 
 
 def clean_memory(trim_fn=None):
-    """Trigger Python garbage collection, close idle connections, and release heap via malloc_trim/mallopt."""
+    """Trigger Python garbage collection, shrink/close loaded SQLite pools, and release heap via malloc_trim/mallopt."""
     ctrl = _ctrl()
     # 1. Clear excessive in-memory artwork cache
     if len(ctrl._artwork_cache) > 200:
         ctrl._artwork_cache.clear()
 
-    try:
-        from resources.lib.windows import base_window
-        base_window.clear_artwork_cache()
-    except (ImportError, AttributeError):
-        pass
+    if 'resources.lib.windows.base_window' in sys.modules:
+        try:
+            sys.modules['resources.lib.windows.base_window'].clear_artwork_cache()
+        except AttributeError:
+            pass
 
-    # 2. Close thread-local SQLite connections for this thread
-    try:
-        from resources.lib.ui import database
-        database.close_thread_connections()
-    except (ImportError, AttributeError):
-        pass
+    # 2. Shrink and close thread-local SQLite connections only when database module was actually loaded
+    if 'resources.lib.ui.database' in sys.modules:
+        db_mod = sys.modules['resources.lib.ui.database']
+        try:
+            shrink_fn = getattr(db_mod, 'shrink_thread_connections', None)
+            if callable(shrink_fn):
+                shrink_fn()
+        except Exception:
+            pass
+        try:
+            db_mod.close_thread_connections()
+        except AttributeError:
+            pass
 
     # 3. Garbage collection
     try:
